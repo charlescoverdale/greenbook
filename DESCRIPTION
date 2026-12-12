@@ -2,7 +2,8 @@ Package: greenbook
 Title: HM Treasury Green Book Cost-Benefit Analysis Primitives
 Version: 0.2.0
 Authors@R:
-    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"))
+    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
+      comment = c(ORCID = "0009-0005-0405-6153"))
 Description: Implements cost-benefit analysis primitives from HM
     Treasury Green Book guidance (HM Treasury, 2026): the kinked
     Social Time Preference Rate (STPR) as revised in October 2026,
