@@ -13,7 +13,7 @@ gb_appraise(
   ob_dimension = "capex",
   ob_mitigation = 0,
   metb = FALSE,
-  metb_rate = 0.2,
+  metb_rate = NULL,
   base_year = NULL,
   vintage = "2026-10"
 )
@@ -29,21 +29,26 @@ Same length as \code{costs}.}
 \item{years}{Optional integer vector of years. Defaults to
 \code{0:(length(costs) - 1)}.}
 
-\item{schedule}{One of \code{"standard"}, \code{"health"}, \code{"catastrophic"}.}
+\item{schedule}{One of \code{"standard"} (default), \code{"health"} or
+\code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
 
 \item{ob}{Optional. Either a category name (character) or a
 numeric percentage. If supplied, optimism bias uplift is
 applied to \code{costs}.}
 
-\item{ob_dimension}{One of \code{"capex"} (default) or \code{"duration"}.
-Only used when \code{ob} is a category name.}
+\item{ob_dimension}{One of \code{"capex"} (default), \code{"duration"} or
+\code{"opex"}. Only used when \code{ob} is a category name. See
+\code{\link[=gb_optimism_bias]{gb_optimism_bias()}}.}
 
 \item{ob_mitigation}{Numeric in \verb{[0, 1]}. Mitigation fraction.}
 
-\item{metb}{Logical. If \code{TRUE}, applies METB uplift to costs.}
+\item{metb}{Logical. If \code{TRUE}, applies a marginal excess tax burden
+uplift to costs. The Green Book sets no METB and says the costs of
+raising public funds should not generally be included, so leave this
+\code{FALSE} for Green Book appraisal. See \code{\link[=gb_metb]{gb_metb()}}.}
 
-\item{metb_rate}{Numeric. METB rate when \code{metb = TRUE}. Default
-\code{0.20} per Green Book 2022.}
+\item{metb_rate}{Numeric. The METB rate, required when \code{metb = TRUE}.
+No default: take it from the framework that sets one.}
 
 \item{base_year}{Optional integer base year.}
 
@@ -58,7 +63,8 @@ A \code{gb_appraisal} object with extra fields \code{bcr},
 }
 \description{
 Runs an end-to-end appraisal: optionally applies optimism bias to
-costs, optionally applies METB, computes NPV under the kinked
+costs, optionally applies a marginal excess tax burden (METB),
+computes NPV under the kinked
 STPR, and returns BCR alongside provenance.
 }
 \examples{

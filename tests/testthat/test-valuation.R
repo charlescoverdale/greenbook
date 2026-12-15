@@ -23,39 +23,44 @@ test_that("gb_wellby errors on bad scenario", {
   expect_error(gb_wellby(1, 1, scenario = "wrong"))
 })
 
-test_that("gb_vpf 2023 anchor matches DfT TAG A4.1.1 WTP", {
-  expect_equal(gb_vpf(2023), 2474341)
+test_that("gb_vpf returns the TAG v2.03 figures in 2023 prices", {
+  # TAG data book v2.03 (May 2026), Table A4.1.1, fatal row: willingness to
+  # pay 2,483,359.51 (cell E27); total 2,652,796.19 (cell G27).
+  expect_equal(gb_vpf(), 2483360)
+  expect_equal(gb_vpf(2023), 2483360)
+  expect_equal(gb_vpf(series = "total"), 2652796)
 })
 
-test_that("gb_vpf default (2024) is uplifted at 2 percent real", {
-  expect_equal(gb_vpf(), round(2474341 * 1.02))
+test_that("gb_vpf rebases the price year with the deflator only", {
+  expect_equal(gb_vpf(2025), 2483360 * gb_deflator(2023, 2025))
+  expect_equal(gb_vpf(2018, series = "total"),
+               2652796 * gb_deflator(2023, 2018))
 })
 
-test_that("gb_vpf 2018 is downlifted from 2023 anchor", {
-  expect_equal(gb_vpf(2018), round(2474341 / 1.02 ^ 5))
-})
-
-test_that("gb_vpf monotonically increases over time", {
-  out <- vapply(2018:2030, gb_vpf, numeric(1))
-  expect_true(all(diff(out) > 0))
-})
-
-test_that("gb_vpf errors outside bundled range", {
-  expect_error(gb_vpf(2010))
+test_that("gb_vpf errors outside the deflator range and on bad input", {
+  expect_error(gb_vpf(1950))
   expect_error(gb_vpf(2050))
-})
-
-test_that("gb_vpf errors on non-scalar year", {
   expect_error(gb_vpf(c(2020, 2024)))
+  expect_error(gb_vpf(series = "wrong"))
 })
 
-test_that("gb_qaly default is DHSC GBP 70k per QALY", {
+test_that("gb_qaly default is the Green Book GBP 70,000 in 2020-21 prices", {
   expect_equal(gb_qaly(1), 70000)
+  # Green Book (October 2026) paragraph 8.57: 2020-21 prices, rebased from
+  # calendar 2020. Before 0.3.0 this was treated as 2024 prices (about
+  # GBP 72,488 in 2025 prices).
+  expect_equal(gb_qaly(1, base_year = 2025), 70000 * gb_deflator(2020, 2025))
+  expect_gt(gb_qaly(1, base_year = 2025), 85000)
 })
 
-test_that("gb_qaly NICE thresholds match published values", {
-  expect_equal(gb_qaly(1, scenario = "nice_lower"), 20000)
-  expect_equal(gb_qaly(1, scenario = "nice_upper"), 30000)
+test_that("gb_qaly NICE thresholds match the March 2026 manual and are not rebased", {
+  expect_equal(gb_qaly(1, scenario = "nice_lower"), 25000)
+  expect_equal(gb_qaly(1, scenario = "nice_upper"), 35000)
+  expect_warning(
+    out <- gb_qaly(1, scenario = "nice_upper", base_year = 2025),
+    "not in a price base"
+  )
+  expect_equal(out, 35000)
 })
 
 test_that("gb_qaly scales linearly", {
@@ -68,8 +73,22 @@ test_that("gb_qaly rebases via deflator", {
   v_2020 <- gb_qaly(1, base_year = 2020)
   factor <- gb_deflator(2024, 2020)
   expect_equal(v_2020, v_2024 * factor, tolerance = 1e-6)
+  expect_equal(v_2020, 70000)
 })
 
 test_that("gb_qaly errors on bad scenario", {
   expect_error(gb_qaly(1, scenario = "wrong"))
+})
+
+test_that("gb_health_uplift applies 2 percent a year from year 0", {
+  # Green Book (October 2026) paragraph 8.58.
+  expect_equal(gb_health_uplift(c(100, 100, 100)), 100 * 1.02^(0:2))
+  expect_equal(gb_health_uplift(100, years = 10), 100 * 1.02^10)
+  expect_equal(gb_health_uplift(c(1, 1), rate = 0), c(1, 1))
+})
+
+test_that("gb_health_uplift validates its input", {
+  expect_error(gb_health_uplift(c(1, 2), years = 0))
+  expect_error(gb_health_uplift(1, years = -1))
+  expect_error(gb_health_uplift(1, rate = c(0.01, 0.02)))
 })

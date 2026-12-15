@@ -1,10 +1,13 @@
-#' Optimism bias upper bound for a project category
+#' Optimism bias for a project category
 #'
-#' Returns the indicative upper-bound optimism bias percentage from
-#' HM Treasury Supplementary Green Book Guidance: Optimism Bias
-#' (Mott MacDonald 2002, Annex A1). The upper bound is the starting
-#' value for ex-ante uplift; mitigation factors reduce it as project
-#' definition matures through SOC, OBC, and FBC stages.
+#' Returns an optimism bias adjustment from Table 1 of HM Treasury's
+#' Supplementary Green Book Guidance: Optimism Bias (2003), prepared
+#' from Mott MacDonald (2002). The table gives an upper and a lower
+#' bound for each project type. The upper bounds are the average
+#' optimism bias found at outline business case stage for traditionally
+#' procured projects (paragraph 3.3): earlier stages may need a higher
+#' adjustment, and the guidance treats the upper bound as the starting
+#' point, reduced as risks are managed.
 #'
 #' @param category Character. One of
 #'   `"standard_buildings"`, `"non_standard_buildings"`,
@@ -12,14 +15,25 @@
 #'   `"non_standard_civil_engineering"`,
 #'   `"equipment_development"`, `"outsourcing"`.
 #' @param dimension Character. `"capex"` (default) for capital
-#'   expenditure uplift, or `"duration"` for works-duration uplift.
+#'   expenditure, `"duration"` for works duration, or `"opex"` for
+#'   operating expenditure. Outsourcing has only `"opex"`; every other
+#'   category has only `"capex"` and `"duration"`.
+#' @param bound Character. `"upper"` (default) or `"lower"`.
 #'
-#' @return Numeric scalar: the upper-bound percentage as a decimal
-#'   (e.g. 0.51 for 51 percent).
+#' @return Numeric scalar: the adjustment as a decimal (e.g. 0.51 for
+#'   51 percent).
+#'
+#' @details
+#' Table 1 measures optimism bias for outsourcing projects on operating
+#' expenditure (41 percent upper, 0 percent lower) and gives no works
+#' duration figure. Before version 0.3.0 this function returned 41
+#' percent as a capital expenditure figure for outsourcing, and 15
+#' percent for its duration, a figure the table does not contain.
+#' Asking for a dimension the table does not cover is now an error.
 #'
 #' @references
 #' HM Treasury (2003). Supplementary Green Book Guidance: Optimism
-#' Bias.
+#' Bias, Table 1 and paragraphs 3.3 and 3.10.
 #'
 #' Mott MacDonald (2002). Review of Large Public Procurement in the
 #' UK. Report commissioned by HM Treasury.
@@ -30,13 +44,28 @@
 #' @export
 #' @examples
 #' gb_optimism_bias("non_standard_buildings")
+#' gb_optimism_bias("non_standard_buildings", bound = "lower")
 #' gb_optimism_bias("standard_civil_engineering", dimension = "duration")
-gb_optimism_bias <- function(category, dimension = "capex") {
-  dimension <- match.arg(dimension, c("capex", "duration"))
+#' gb_optimism_bias("outsourcing", dimension = "opex")
+gb_optimism_bias <- function(category, dimension = "capex", bound = "upper") {
+  dimension <- match.arg(dimension, c("capex", "duration", "opex"))
+  bound <- match.arg(bound, c("upper", "lower"))
   tbl <- .read_optimism_bias()
   category <- match.arg(category, tbl$category)
-  col <- if (dimension == "capex") "capex_upper" else "duration_upper"
-  tbl[[col]][tbl$category == category]
+  value <- tbl[[paste(dimension, bound, sep = "_")]][tbl$category == category]
+  if (is.na(value)) {
+    if (identical(category, "outsourcing")) {
+      cli::cli_abort(c(
+        "Table 1 has no {.val {dimension}} adjustment for outsourcing projects.",
+        "i" = "Optimism bias for outsourcing is measured for operating expenditure: use {.code dimension = \"opex\"}."
+      ))
+    }
+    cli::cli_abort(c(
+      "Table 1 has no {.val {dimension}} adjustment for {.val {category}}.",
+      "i" = "Only outsourcing projects have an operating expenditure ({.val opex}) adjustment."
+    ))
+  }
+  value
 }
 
 #' Apply an optimism bias uplift to a cost stream
@@ -83,13 +112,17 @@ gb_apply_ob <- function(values, ob_pct, mitigation = 0) {
 
 #' Available optimism bias categories
 #'
-#' Returns the bundled OB category lookup as a data frame.
+#' Returns Table 1 of the optimism bias guidance as a data frame, one
+#' row per project type.
 #'
 #' @return A data frame with columns `category`, `description`,
-#'   `capex_upper`, `duration_upper`.
+#'   `capex_upper`, `capex_lower`, `duration_upper`, `duration_lower`,
+#'   `opex_upper` and `opex_lower`. Entries the table does not give are
+#'   `NA`: outsourcing has only operating expenditure bounds, and no
+#'   other category has them.
 #'
 #' @references HM Treasury (2003). Supplementary Green Book Guidance:
-#'   Optimism Bias.
+#'   Optimism Bias, Table 1.
 #'
 #' @family optimism bias
 #' @seealso [gb_optimism_bias()].
@@ -99,5 +132,6 @@ gb_apply_ob <- function(values, ob_pct, mitigation = 0) {
 #' gb_categories()
 gb_categories <- function() {
   tbl <- .read_optimism_bias()
-  tbl[, c("category", "description", "capex_upper", "duration_upper")]
+  tbl[, c("category", "description", "capex_upper", "capex_lower",
+          "duration_upper", "duration_lower", "opex_upper", "opex_lower")]
 }

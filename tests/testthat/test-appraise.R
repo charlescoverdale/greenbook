@@ -51,9 +51,11 @@ test_that("gb_appraise applies METB to costs", {
   costs <- c(100, 0)
   benefits <- c(0, 200)
   app_no_metb <- gb_appraise(costs, benefits)
-  app_metb <- gb_appraise(costs, benefits, metb = TRUE)
+  app_metb <- gb_appraise(costs, benefits, metb = TRUE, metb_rate = 0.2)
   expect_lt(app_metb$npv, app_no_metb$npv)
   expect_true(app_metb$metb_applied)
+  # The Green Book sets no METB, so there is no default rate.
+  expect_error(gb_appraise(costs, benefits, metb = TRUE), "metb_rate")
 })
 
 test_that("gb_appraise errors on length mismatch", {
@@ -71,11 +73,29 @@ test_that("gb_appraise stores schedule, base year, vintage", {
   expect_equal(app$base_year, 2024)
   expect_equal(app$vintage, "2026-02")
   expect_error(gb_appraise(c(100, 0), c(0, 200), schedule = "health"),
-               "withdrawn")
+               "no health discount rate")
+})
+
+test_that("gb_appraise maps the old catastrophic name to reduced", {
+  expect_warning(
+    app <- gb_appraise(c(100, 0), c(0, 200), schedule = "catastrophic",
+                       vintage = "2003"),
+    "now called"
+  )
+  expect_equal(app$schedule, "reduced")
+})
+
+test_that("gb_appraise takes the outsourcing adjustment on operating expenditure", {
+  app <- gb_appraise(c(100, 100), c(0, 300), ob = "outsourcing",
+                     ob_dimension = "opex")
+  expect_equal(app$optimism_bias, 0.41)
+  expect_error(gb_appraise(c(100, 100), c(0, 300), ob = "outsourcing"),
+               "operating expenditure")
 })
 
 test_that("gb_appraise summary prints BCR and OB", {
-  app <- gb_appraise(c(100, 50), c(0, 200), ob = "standard_buildings", metb = TRUE)
+  app <- gb_appraise(c(100, 50), c(0, 200), ob = "standard_buildings",
+                     metb = TRUE, metb_rate = 0.2)
   out <- capture.output(summary(app))
   expect_true(any(grepl("BCR", out)))
   expect_true(any(grepl("Optimism bias", out)))

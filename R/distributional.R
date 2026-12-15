@@ -80,7 +80,8 @@ gb_dist_weight <- function(income, eta = 1.25, reference = "median",
 #'   recipient (or representative recipient cell) in each period.
 #'   Must have the same length as `cashflow`.
 #' @param eta Numeric scalar. Default `1.25`.
-#' @param schedule One of `"standard"`, `"health"`, `"catastrophic"`.
+#' @param schedule One of `"standard"` (default), `"health"` or
+#'   `"reduced"`. See [gb_stpr()].
 #' @param reference Reference income strategy passed to
 #'   `gb_dist_weight()`.
 #' @param income_data Optional reference income distribution.

@@ -2,9 +2,9 @@
 % Please edit documentation in R/optimism_bias.R
 \name{gb_optimism_bias}
 \alias{gb_optimism_bias}
-\title{Optimism bias upper bound for a project category}
+\title{Optimism bias for a project category}
 \usage{
-gb_optimism_bias(category, dimension = "capex")
+gb_optimism_bias(category, dimension = "capex", bound = "upper")
 }
 \arguments{
 \item{category}{Character. One of
@@ -14,26 +14,43 @@ gb_optimism_bias(category, dimension = "capex")
 \code{"equipment_development"}, \code{"outsourcing"}.}
 
 \item{dimension}{Character. \code{"capex"} (default) for capital
-expenditure uplift, or \code{"duration"} for works-duration uplift.}
+expenditure, \code{"duration"} for works duration, or \code{"opex"} for
+operating expenditure. Outsourcing has only \code{"opex"}; every other
+category has only \code{"capex"} and \code{"duration"}.}
+
+\item{bound}{Character. \code{"upper"} (default) or \code{"lower"}.}
 }
 \value{
-Numeric scalar: the upper-bound percentage as a decimal
-(e.g. 0.51 for 51 percent).
+Numeric scalar: the adjustment as a decimal (e.g. 0.51 for
+51 percent).
 }
 \description{
-Returns the indicative upper-bound optimism bias percentage from
-HM Treasury Supplementary Green Book Guidance: Optimism Bias
-(Mott MacDonald 2002, Annex A1). The upper bound is the starting
-value for ex-ante uplift; mitigation factors reduce it as project
-definition matures through SOC, OBC, and FBC stages.
+Returns an optimism bias adjustment from Table 1 of HM Treasury's
+Supplementary Green Book Guidance: Optimism Bias (2003), prepared
+from Mott MacDonald (2002). The table gives an upper and a lower
+bound for each project type. The upper bounds are the average
+optimism bias found at outline business case stage for traditionally
+procured projects (paragraph 3.3): earlier stages may need a higher
+adjustment, and the guidance treats the upper bound as the starting
+point, reduced as risks are managed.
+}
+\details{
+Table 1 measures optimism bias for outsourcing projects on operating
+expenditure (41 percent upper, 0 percent lower) and gives no works
+duration figure. Before version 0.3.0 this function returned 41
+percent as a capital expenditure figure for outsourcing, and 15
+percent for its duration, a figure the table does not contain.
+Asking for a dimension the table does not cover is now an error.
 }
 \examples{
 gb_optimism_bias("non_standard_buildings")
+gb_optimism_bias("non_standard_buildings", bound = "lower")
 gb_optimism_bias("standard_civil_engineering", dimension = "duration")
+gb_optimism_bias("outsourcing", dimension = "opex")
 }
 \references{
 HM Treasury (2003). Supplementary Green Book Guidance: Optimism
-Bias.
+Bias, Table 1 and paragraphs 3.3 and 3.10.
 
 Mott MacDonald (2002). Review of Large Public Procurement in the
 UK. Report commissioned by HM Treasury.

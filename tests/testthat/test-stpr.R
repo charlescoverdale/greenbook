@@ -23,9 +23,9 @@ test_that("gb_stpr 2026-10 refuses to discount beyond year 125", {
   expect_error(gb_discount_factor(0:130), "125-year horizon")
 })
 
-test_that("gb_stpr 2026-10 has no health or catastrophic schedule", {
-  expect_error(gb_stpr(0, "health"), "withdrawn")
-  expect_error(gb_stpr(0, "catastrophic"), "withdrawn")
+test_that("gb_stpr 2026-10 has no health or reduced schedule", {
+  expect_error(gb_stpr(0, "health"), "gb_health_uplift")
+  expect_error(gb_stpr(0, "reduced"), "no reduced")
 })
 
 test_that("gb_stpr 2003 vintage keeps the earlier schedule", {
@@ -36,15 +36,35 @@ test_that("gb_stpr 2003 vintage keeps the earlier schedule", {
   expect_equal(gb_stpr(126, vintage = "2003"), 0.020)
   expect_equal(gb_stpr(201, vintage = "2003"), 0.015)
   expect_equal(gb_stpr(301, vintage = "2003"), 0.010)
-  expect_equal(gb_stpr(1000, vintage = "2003"), 0.010)
-  expect_error(gb_stpr(1001, vintage = "2003"), "outside the supported")
+  # The last band (301+) is open-ended.
+  expect_equal(gb_stpr(c(1000, 5000), vintage = "2003"), c(0.010, 0.010))
 })
 
-test_that("gb_stpr 2003 vintage supports health and catastrophic", {
+test_that("gb_stpr 2003 vintage supports health and reduced", {
+  # February 2026 discounting guidance, Table 3.A: 1.500%, 1.286%, 1.071%.
+  # Stored unrounded as 3/7 of the standard rate.
   expect_equal(gb_stpr(c(0, 31, 76), "health", vintage = "2003"),
-               c(0.015, 0.0129, 0.0107))
-  expect_equal(gb_stpr(c(0, 31, 76), "catastrophic", vintage = "2003"),
-               c(0.030, 0.0257, 0.0214))
+               c(0.035, 0.030, 0.025) * 3 / 7)
+  expect_equal(round(gb_stpr(c(31, 76), "health", vintage = "2003"), 5),
+               c(0.01286, 0.01071))
+  # Table 3.B: pure time preference excluded, 6/7 of the standard rate.
+  expect_equal(gb_stpr(c(0, 31, 76, 126, 201, 301), "reduced", vintage = "2003"),
+               c(0.035, 0.030, 0.025, 0.020, 0.015, 0.010) * 6 / 7)
+  expect_equal(round(gb_stpr(c(31, 76, 126, 201, 301), "reduced", vintage = "2003"), 4),
+               c(0.0257, 0.0214, 0.0171, 0.0129, 0.0086))
+})
+
+test_that("gb_stpr 2003 health schedule stops at year 125", {
+  expect_equal(gb_stpr(125, "health", vintage = "2003"), 0.025 * 3 / 7)
+  expect_error(gb_stpr(126, "health", vintage = "2003"), "no published rate")
+})
+
+test_that("gb_stpr accepts the old catastrophic name for reduced, with a warning", {
+  expect_warning(
+    out <- gb_stpr(c(0, 31), "catastrophic", vintage = "2003"),
+    "now called"
+  )
+  expect_equal(out, gb_stpr(c(0, 31), "reduced", vintage = "2003"))
 })
 
 test_that("gb_stpr maps edition labels onto discounting vintages", {

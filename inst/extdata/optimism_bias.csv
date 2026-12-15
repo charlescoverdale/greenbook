@@ -1,7 +1,7 @@
-category,description,capex_upper,duration_upper
-standard_buildings,Schools hospitals offices: standard accommodation,0.24,0.04
-non_standard_buildings,Major prestige projects and complex programmes,0.51,0.39
-standard_civil_engineering,Roads drainage sewers and similar,0.44,0.20
-non_standard_civil_engineering,Innovative civil works (light rail tunnels major estuarine),0.66,0.25
-equipment_development,Bespoke or innovative equipment and development,2.00,0.54
-outsourcing,IT and similar service outsourcing,0.41,0.15
+"category","description","capex_upper","capex_lower","duration_upper","duration_lower","opex_upper","opex_lower"
+"standard_buildings","Buildings without special design needs, e.g. offices, general hospitals, prisons",0.24,0.02,0.04,0.01,NA,NA
+"non_standard_buildings","Buildings with special design needs, e.g. specialist hospitals, refurbishments",0.51,0.04,0.39,0.02,NA,NA
+"standard_civil_engineering","Facilities other than buildings without special design needs, e.g. most new roads",0.44,0.03,0.2,0.01,NA,NA
+"non_standard_civil_engineering","Facilities other than buildings with special design needs, e.g. innovative rail",0.66,0.06,0.25,0.03,NA,NA
+"equipment_development","Equipment and development, e.g. manufactured equipment, ICT development",2,0.1,0.54,0.1,NA,NA
+"outsourcing","Facilities management services, e.g. ICT services, maintenance (operating expenditure)",NA,NA,NA,NA,0.41,0

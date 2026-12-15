@@ -7,13 +7,16 @@
 #' @param years Integer vector of years from the base year (year 0 is
 #'   the base year). Must be non-negative.
 #' @param schedule One of `"standard"` (default), `"health"` or
-#'   `"catastrophic"`. The `"health"` (1.5 percent baseline, from DHSC
-#'   supplementary guidance) and `"catastrophic"` (3.0 percent baseline,
-#'   the standard schedule with the catastrophic-risk element of pure
-#'   time preference excluded) schedules exist only in the `"2003"`
-#'   vintage. The October 2026 guidance withdrew them: practitioners
-#'   "should not use different discount rates for different types of
-#'   proposals" (paragraph 3.2).
+#'   `"reduced"`. Only the `"2003"` vintage has the `"health"` and
+#'   `"reduced"` schedules. `"health"` is the health discount rate:
+#'   1.500, 1.286 and 1.071 percent for years 1 to 30, 31 to 75 and 76
+#'   to 125, published only to year 125. `"reduced"` is the sensitivity
+#'   schedule with pure time preference excluded: 3.00 percent declining
+#'   to 0.86 percent. `"catastrophic"` is accepted, with a warning, as the
+#'   old name of `"reduced"`. The October 2026 guidance has neither: it
+#'   replaces the health discount rate with a 2 percent a year uplift to
+#'   future real health values (see [gb_health_uplift()]), and no longer
+#'   recommends the pure time preference sensitivity test.
 #' @param vintage Discounting vintage. `"2026-10"` (default) is the
 #'   schedule HM Treasury published on 28 October 2026 following the
 #'   Green Book Discount Rate Review 2026: 3.00 percent for years 1 to
@@ -44,6 +47,11 @@
 #' later effects by other means, or use `vintage = "2003"` to reproduce
 #' an appraisal made under the earlier guidance.
 #'
+#' The `"2003"` health and reduced schedules are stored unrounded, as
+#' 3/7 and 6/7 of the standard rate. HM Treasury computed its published
+#' discount factor tables from these unrounded rates; the printed rates
+#' (1.286 percent, 2.57 percent and so on) are roundings of them.
+#'
 #' @references
 #' HM Treasury (2026). The Green Book: Central Government Guidance on
 #' Appraisal and Evaluation, updated 28 October 2026.
@@ -51,6 +59,10 @@
 #' HM Treasury (2026). Green Book supplementary guidance: discounting,
 #' updated 28 October 2026, paragraphs 3.2, 3.8 and 3.10.
 #' \url{https://www.gov.uk/government/publications/green-book-supplementary-guidance-discounting}
+#'
+#' HM Treasury (2026). Green Book supplementary guidance: discounting,
+#' February 2026, Tables 3.A and 3.B (the `"2003"` health and reduced
+#' schedules).
 #'
 #' Freeman, M. C. and Groom, B. (2026). Green Book Discount Rate Review:
 #' Summary of Findings and Recommendations. HM Treasury.
@@ -64,8 +76,9 @@
 #' gb_stpr(c(10, 30, 31, 75, 76))
 #' gb_stpr(c(10, 30, 31, 75, 76), vintage = "2003")
 #' gb_stpr(c(10, 30, 31), schedule = "health", vintage = "2003")
+#' gb_stpr(c(10, 30, 31), schedule = "reduced", vintage = "2003")
 gb_stpr <- function(years, schedule = "standard", vintage = "2026-10") {
-  schedule <- match.arg(schedule, c("standard", "health", "catastrophic"))
+  schedule <- .match_schedule(schedule)
   vintage <- .stpr_vintage(vintage)
   validate_year(years, arg = "years", min_year = 0L)
   .check_schedule_vintage(schedule, vintage)
@@ -89,9 +102,31 @@ gb_stpr <- function(years, schedule = "standard", vintage = "2026-10") {
         "Year {.val {y}} is outside the supported STPR schedule (max: {.val {max(tbl$year_to)}})."
       )
     }
-    out[i] <- tbl[[schedule]][row_idx[[1]]]
+    rate <- tbl[[schedule]][row_idx[[1]]]
+    if (is.na(rate)) {
+      cli::cli_abort(c(
+        "The {.val {schedule}} schedule has no published rate for year {.val {y}}.",
+        "i" = "HM Treasury published the health discount rate only to year 125."
+      ))
+    }
+    out[i] <- rate
   }
   out
+}
+
+# Match a schedule name. "catastrophic" is the pre-0.3.0 name of
+# "reduced": the schedule is the 2003 one with pure time preference
+# excluded, not with catastrophic risk excluded.
+#' @noRd
+.match_schedule <- function(schedule) {
+  if (identical(schedule, "catastrophic")) {
+    cli::cli_warn(c(
+      "The {.val catastrophic} schedule is now called {.val reduced}.",
+      "i" = "It is the 2003 schedule with pure time preference excluded, not with catastrophic risk excluded."
+    ))
+    schedule <- "reduced"
+  }
+  match.arg(schedule, c("standard", "health", "reduced"))
 }
 
 # Map a user-supplied vintage label onto a bundled STPR vintage.
@@ -116,10 +151,18 @@ gb_stpr <- function(years, schedule = "standard", vintage = "2026-10") {
 
 #' @noRd
 .check_schedule_vintage <- function(schedule, vintage) {
-  if (!identical(schedule, "standard") && identical(vintage, "2026-10")) {
+  if (!identical(vintage, "2026-10")) return(invisible(NULL))
+  if (identical(schedule, "health")) {
     cli::cli_abort(c(
-      "The {.val {schedule}} schedule was withdrawn in October 2026.",
-      "i" = "HM Treasury now applies one STPR to all proposals (supplementary guidance on discounting, paragraph 3.2).",
+      "The October 2026 guidance has no health discount rate.",
+      "i" = "Uprate future real health values by 2 percent a year with {.fn gb_health_uplift}, then discount them with the standard schedule (Green Book, October 2026, paragraph 8.58).",
+      "i" = "Use {.code vintage = \"2003\"} to reproduce an appraisal made under the earlier guidance."
+    ))
+  }
+  if (identical(schedule, "reduced")) {
+    cli::cli_abort(c(
+      "The October 2026 guidance has no reduced (pure time preference excluded) schedule.",
+      "i" = "HM Treasury no longer recommends that sensitivity test, and applies one STPR to all proposals (supplementary guidance on discounting, paragraph 3.2).",
       "i" = "Use {.code vintage = \"2003\"} to reproduce an appraisal made under the earlier guidance."
     ))
   }

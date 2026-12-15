@@ -33,8 +33,10 @@ costs are non-negative and benefits are non-negative
 }
 
 Warnings flag suspicious patterns: missing base year, unusual
-optimism bias values, METB outside 0 to 50 percent, very long
-horizons (> 100 years).
+optimism bias values, and a marginal excess tax burden applied to
+costs (the Green Book sets no METB rate and says the costs of raising
+public funds should not generally be included). Very long horizons
+(> 100 years) are noted for information.
 }
 \examples{
 app <- gb_appraise(c(100, 0, 0, 0, 0), c(0, 30, 30, 30, 30))

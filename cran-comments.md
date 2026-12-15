@@ -1,18 +1,30 @@
-# CRAN submission comments: greenbook 0.2.0
+# CRAN submission comments: greenbook 0.3.0
 
 ## Purpose
 
-HM Treasury revised the Green Book discount rate on 28 October 2026
-(3.5 percent to 3.0 percent, with a flatter declining schedule capped at
-125 years, and no separate health rate). This release makes the revised
-schedule the default so that users following current UK government
-guidance get correct results, and keeps the previous schedule available
-through a `vintage` argument for reproducing earlier appraisals.
+This release corrects bundled parameter values that did not match their
+published sources, found by checking every value against the source
+documents:
 
-The default results of `gb_npv()`, `gb_appraise()`,
-`gb_dist_weighted_npv()` and the discount-factor functions change as a
-result. This is intentional and is documented in NEWS.md. The bundled
-GDP deflator is also refreshed to the October 2026 release.
+* The QALY value is in 2020-21 prices, not 2024 prices, so rebased values
+  were about 15 percent too low.
+* NICE's cost-effectiveness thresholds are updated (March 2026) and no
+  longer deflated, as they have no price base.
+* The Value of Preventing a Fatality is updated to the current DfT data
+  book and no longer extended to other years by an unsourced growth rate.
+* DESNZ carbon values are refreshed to the October 2026 tables (2025
+  prices).
+* The pre-October 2026 health and reduced discount rates are stored
+  unrounded, which reproduces HM Treasury's published discount factor
+  tables exactly.
+* Optimism bias for outsourcing is an operating expenditure figure.
+* The marginal excess tax burden no longer has a default rate, because no
+  Green Book edition sets one.
+
+Some default results change, and two interfaces change: `gb_metb()` now
+requires a rate, and the `"catastrophic"` discount schedule is renamed
+`"reduced"` (the old name still works, with a warning). All changes are
+documented in NEWS.md.
 
 ## R CMD check results
 

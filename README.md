@@ -9,16 +9,15 @@ Cost-benefit analysis primitives from the HM Treasury Green Book, in R.
 
 The [Green Book](https://www.gov.uk/government/publications/the-green-book-appraisal-and-evaluation-in-central-government) is HM Treasury's guidance on how to appraise and evaluate proposals involving UK public spending. It sets the rules every central-government department, devolved administration, and arm's-length body follows when deciding whether a policy, programme, or capital project is worth funding. The latest edition was published in 2026.
 
-The guidance covers six core areas:
+The guidance covers five core areas:
 
 - **Discounting**: the kinked Social Time Preference Rate (STPR): 3.00 percent for years 1 to 30, 2.50 percent for years 31 to 75 and 2.25 percent for years 76 to 125, as set by HM Treasury on 28 October 2026. The earlier 3.5 percent schedule remains available as `vintage = "2003"`.
 - **Real-terms appraisal**: rebasing nominal cashflows using the GDP deflator at market prices.
-- **Optimism bias**: standard uplifts on capital cost and works-duration estimates, by project category (Mott MacDonald 2002).
+- **Optimism bias**: upper and lower bounds for capital cost and works duration by project type, and for operating cost on outsourcing projects (HM Treasury 2003, from Mott MacDonald 2002).
 - **Distributional analysis**: iso-elastic weights on net benefits accruing to different income groups.
-- **Adjustments**: the Marginal Excess Tax Burden (METB) on revenue raised through distortionary taxation.
-- **Monetised valuation**: WELLBYs for wellbeing, Value of Preventing a Fatality (VPF) for life-safety, Quality-Adjusted Life Years (QALYs) for health, DESNZ carbon values for emissions.
+- **Monetised valuation**: WELLBYs for wellbeing, Value of Preventing a Fatality (VPF) for life-safety, Quality-Adjusted Life Years (QALYs) for health (with the 2 percent a year uplift to future health values that replaced the health discount rate), DESNZ carbon values for emissions.
 
-The Green Book is supplemented by topic-specific guidance from HMT, DESNZ, DfT, and DHSC.
+The Green Book is supplemented by topic-specific guidance from HMT, DESNZ and DfT.
 
 
 ## How is it used?
@@ -36,7 +35,7 @@ Today this is mostly done in spreadsheets, with discount factors and parameter t
 
 ## Why this package?
 
-No existing R or Python package implements the Green Book. UK appraisal practitioners hand-roll the same discount factors and parameter lookups every time. The arithmetic is simple but the parameters change: STPR is kinked across six bands, optimism bias has a six-category schedule, DESNZ publishes a carbon path to 2100, METB shifted from 30 to 20 percent in 2018.
+No existing R or Python package implements the Green Book. UK appraisal practitioners hand-roll the same discount factors and parameter lookups every time. The arithmetic is simple but the parameters change: the STPR was cut and flattened in October 2026, the health discount rate became a 2 percent a year uplift to health values, DESNZ restated its carbon values in 2025 prices in November 2026, and NICE moved its cost-effectiveness range in March 2026.
 
 `greenbook` solves three problems:
 
@@ -50,7 +49,8 @@ The package is pure computation: no network calls, no API keys. Bundled paramete
 ## Installation
 
 ```r
-# install.packages("greenbook")  # not yet on CRAN
+install.packages("greenbook")
+
 # Development version:
 devtools::install_github("charlescoverdale/greenbook")
 ```
@@ -65,11 +65,10 @@ library(greenbook)
 costs    <- c(100, 50, 50, 0, 0, 0, 0, 0, 0, 0)
 benefits <- c(0, 0, 0, 30, 30, 30, 30, 30, 30, 30)
 
-# One-call full appraisal with optimism bias and METB
+# One-call full appraisal with optimism bias
 app <- gb_appraise(
   costs, benefits,
   ob = "non_standard_buildings", ob_mitigation = 0.5,
-  metb = TRUE,
   base_year = 2024
 )
 summary(app)
@@ -103,9 +102,9 @@ gb_data_versions()
 | Real / nominal | `gb_deflator()`, `gb_real()`, `gb_rebase()` |
 | Optimism bias | `gb_optimism_bias()`, `gb_apply_ob()`, `gb_categories()` |
 | Distributional | `gb_dist_weight()`, `gb_dist_weighted_npv()` |
-| Valuation | `gb_wellby()`, `gb_vpf()`, `gb_qaly()` |
+| Valuation | `gb_wellby()`, `gb_vpf()`, `gb_qaly()`, `gb_health_uplift()` |
 | Carbon | `gb_carbon_value()`, `gb_carbon_npv()` |
-| Adjustments | `gb_metb()` |
+| Adjustments | `gb_metb()` (outside Green Book guidance: no default rate) |
 | Appraisal | `gb_appraise()`, `gb_compare()`, `gb_progression()`, `gb_place_based()`, `gb_economic_case()`, `gb_validate()` |
 | Risk | `gb_risk_register()` |
 | Sensitivity | `gb_sensitivity_ob()` |
@@ -121,12 +120,12 @@ Every parameter table is sourced from a published HMT, DfT, or DESNZ workbook. `
 |---|---|
 | STPR schedule | HMT Green Book supplementary guidance: discounting, October 2026 (plus the pre-October 2026 schedule as vintage `"2003"`) |
 | GDP deflator (1990-2031, 2025 = 100; 2026 onwards are OBR forecasts) | HMT GDP deflators, October 2026 (Budget) release |
-| Optimism bias upper bounds | HMT Supplementary Green Book Guidance: Optimism Bias (Mott MacDonald 2002) |
-| METB | HMT Green Book 2022 |
+| Optimism bias (upper and lower bounds) | HMT Supplementary Green Book Guidance: Optimism Bias (2003), Table 1 (Mott MacDonald 2002) |
 | WELLBY (10k / 13k / 16k, 2019 prices) | HMT Wellbeing Guidance for Appraisal, July 2021 |
-| QALY (DHSC 70k / NICE 20k, 30k) | DHSC Supplementary Green Book Guidance + NICE HTA |
-| VPF (anchored 2023 = GBP 2,474,341) | DfT TAG data book v2.03FC, December 2025, Table A4.1.1 (WTP element) |
-| DESNZ carbon (2020-2050, 2022 prices) | DESNZ Valuation of Energy Use and GHG Emissions for Appraisal, November 2023, Table 3 |
+| QALY (70k in 2020-21 prices) | HMT Green Book, October 2026, paragraph 8.57 |
+| NICE cost-effectiveness range (25k to 35k per QALY gained) | NICE health technology evaluations manual (PMG36), updated March 2026 |
+| VPF (2,483,360 willingness to pay; 2,652,796 total; 2023 prices and values) | DfT TAG data book v2.03, May 2026, Table A4.1.1 |
+| DESNZ carbon (2020-2050, 2025 prices) | DESNZ Valuation of Energy Use and GHG Emissions for Appraisal, data tables 1 to 18 (October 2026), Table 3 |
 
 `data-raw/` contains the refresh scripts: each downloads the published workbook, parses the relevant sheet, and rewrites the bundled CSV.
 
@@ -140,7 +139,8 @@ The independent [Green Book Discount Rate Review](https://www.gov.uk/government/
 | Years 31 to 75 | 3.0% | 2.50% |
 | Years 76 to 125 | 2.5% | 2.25% |
 | Beyond year 125 | 2.0% to 1.0% | not discounted: use other methods |
-| Health and catastrophic-risk schedules | 1.5% and 3.0% baselines | withdrawn: one rate for all proposals |
+| Health | discount at 1.5% (1.286% and 1.071% in later bands) | discount at the STPR after uprating future health values by 2% a year (`gb_health_uplift()`) |
+| Sensitivity test with pure time preference excluded | 3.0% baseline (`schedule = "reduced"`) | no longer recommended |
 | Elasticity of marginal utility (distributional weights) | 1.3 | 1.25 |
 
 To reproduce an appraisal made under the earlier guidance, pass `vintage = "2003"` (or the edition label, `"2018"`, `"2022"` or `"2026-02"`) and `eta = 1.3`:
@@ -151,8 +151,9 @@ gb_npv(c(-100, rep(30, 9)), vintage = "2003")
 
 ## Limitations
 
-- VPF series interpolates between published anchors at 2 percent real GDP per head growth (TAG's stated methodology). For sub-annual precision consult the TAG data book directly.
-- Bundled DESNZ carbon path covers 2020 to 2050. The November 2023 publication extends to 2100; the 2050-2100 portion will be added in a future refresh.
+- `gb_vpf()` rebases the 2023 VPF to other price years with the GDP deflator, but does not uprate it for growth in real GDP per head between value years, as TAG does.
+- The QALY value's 2020-21 price base is rebased from calendar year 2020, within 0.2 percent of HM Treasury's financial-year deflator.
+- Bundled DESNZ carbon path covers 2020 to 2050.
 
 
 ## Source documents
@@ -162,7 +163,7 @@ gb_npv(c(-100, rep(30, 9)), vintage = "2003")
 - [Green Book Discount Rate Review: Summary of Findings and Recommendations, June 2026](https://www.gov.uk/government/publications/green-book-discount-rate-review-2026)
 - [Supplementary Green Book Guidance: optimism bias](https://www.gov.uk/government/publications/green-book-supplementary-guidance-optimism-bias)
 - [Wellbeing Guidance for Appraisal: Supplementary Green Book Guidance, July 2021](https://www.gov.uk/government/publications/green-book-supplementary-guidance-wellbeing)
-- [DESNZ Valuation of Energy Use and GHG Emissions for Appraisal, November 2023](https://www.gov.uk/government/publications/valuation-of-energy-use-and-greenhouse-gas-emissions-for-appraisal)
+- [DESNZ Valuation of Energy Use and GHG Emissions for Appraisal, updated November 2026](https://www.gov.uk/government/publications/valuation-of-energy-use-and-greenhouse-gas-emissions-for-appraisal)
 - [DfT Transport Analysis Guidance (TAG)](https://www.gov.uk/guidance/transport-analysis-guidance-tag)
 
 

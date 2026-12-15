@@ -7,10 +7,12 @@
 gb_schedule_table(schedule = NULL, vintage = "2026-10")
 }
 \arguments{
-\item{schedule}{Optional. One of \code{"standard"}, \code{"health"},
-\code{"catastrophic"}. If \code{NULL} (default), all three columns are
-returned. The \code{"2026-10"} vintage has only \code{"standard"}; its other
-two columns are \code{NA}.}
+\item{schedule}{Optional. One of \code{"standard"}, \code{"health"} or
+\code{"reduced"}. If \code{NULL} (default), all three columns are returned.
+The \code{"2026-10"} vintage has only \code{"standard"}; its other two columns
+are \code{NA}. In the \code{"2003"} vintage the health schedule stops at year
+125, so its later bands are \code{NA}, and the last band is open-ended
+(\code{year_to} is \code{Inf}).}
 
 \item{vintage}{Discounting vintage, \code{"2026-10"} (default) or \code{"2003"}.
 See \code{\link[=gb_stpr]{gb_stpr()}}.}

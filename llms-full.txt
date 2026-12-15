@@ -2,7 +2,7 @@
 
 > Implements cost-benefit analysis primitives from HM Treasury Green Book guidance (HM Treasury, 2026): the kinked Social Time Preference Rate (STPR) as revised in October 2026, with the earlier sche...
 
-- Version: 0.2.0
+- Version: 0.3.0
 - Install: `install.packages("greenbook")`
 - CRAN: https://CRAN.R-project.org/package=greenbook
 - GitHub: https://github.com/charlescoverdale/greenbook
@@ -49,7 +49,7 @@ gb_apply_ob(costs, ob, mitigation = 0.5)
 
 **Full Green Book appraisal in one call**
 
-Runs an end-to-end appraisal: optionally applies optimism bias to costs, optionally applies METB, computes NPV under the kinked STPR, and returns BCR alongside provenance.
+Runs an end-to-end appraisal: optionally applies optimism bias to costs, optionally applies a marginal excess tax burden (METB), computes NPV under the kinked STPR, and returns BCR alongside provenance.
 
 **Usage**
 
@@ -63,7 +63,7 @@ gb_appraise(
   ob_dimension = "capex",
   ob_mitigation = 0,
   metb = FALSE,
-  metb_rate = 0.2,
+  metb_rate = NULL,
   base_year = NULL,
   vintage = "2026-10"
 )
@@ -74,12 +74,12 @@ gb_appraise(
 - `costs`: Numeric vector of cost values per period (real terms, base year fixed). Sign convention: enter as positive numbers; `gb_appraise()` handles the netting.
 - `benefits`: Numeric vector of benefit values per period. Same length as `costs`.
 - `years`: Optional integer vector of years. Defaults to `0:(length(costs) - 1)`.
-- `schedule`: One of `"standard"`, `"health"`, `"catastrophic"`.
+- `schedule`: One of `"standard"` (default), `"health"` or `"reduced"`. See `gb_stpr()`.
 - `ob`: Optional. Either a category name (character) or a numeric percentage. If supplied, optimism bias uplift is applied to `costs`.
-- `ob_dimension`: One of `"capex"` (default) or `"duration"`. Only used when `ob` is a category name.
+- `ob_dimension`: One of `"capex"` (default), `"duration"` or `"opex"`. Only used when `ob` is a category name. See `gb_optimism_bias()`.
 - `ob_mitigation`: Numeric in [0, 1]. Mitigation fraction.
-- `metb`: Logical. If `TRUE`, applies METB uplift to costs.
-- `metb_rate`: Numeric. METB rate when `metb = TRUE`. Default `0.20` per Green Book 2022.
+- `metb`: Logical. If `TRUE`, applies a marginal excess tax burden uplift to costs. The Green Book sets no METB and says the costs of raising public funds should not generally be included, so leave this `FALSE` for Green Book appraisal. See `gb_metb()`.
+- `metb_rate`: Numeric. The METB rate, required when `metb = TRUE`. No default: take it from the framework that sets one.
 - `base_year`: Optional integer base year.
 - `vintage`: Discounting vintage, `"2026-10"` (default) or `"2003"`. Selects the STPR schedule (see `gb_stpr()`) and is stored on the returned object.
 
@@ -124,7 +124,7 @@ gb_carbon_npv(
 - `emissions`: Numeric vector of emissions per year, in tCO2e (positive = emitted, negative = avoided / abated).
 - `years`: Integer vector of years matching `emissions`.
 - `scenario`: One of `"low"`, `"central"` (default), `"high"`.
-- `schedule`: One of `"standard"` (default), `"health"`, `"catastrophic"`.
+- `schedule`: One of `"standard"` (default), `"health"` or `"reduced"`. See `gb_stpr()`.
 - `base_year`: Optional integer base year for monetary values (e.g. `2024`). If supplied, carbon values are rebased via `gb_deflator()`.
 - `sign`: Character. `"cost"` (default) treats positive `emissions` as a cost (negative cashflow); `"benefit"` treats positive as avoided emissions (positive cashflow).
 - `vintage`: Discounting vintage, `"2026-10"` (default) or `"2003"`. See `gb_stpr()`.
@@ -148,7 +148,7 @@ gb_carbon_npv(emissions, years, base_year = 2024)
 
 **DESNZ carbon value for appraisal**
 
-Returns the DESNZ Carbon Value for Appraisal in GBP per tonne of CO2-equivalent at the published 2022 base-year prices, from the November 2023 valuation. Three scenarios: low, central, high.
+Returns the DESNZ Carbon Value for Appraisal in GBP per tonne of CO2-equivalent at the published 2025 base-year prices, from the October 2026 data tables. Three scenarios: low, central, high.
 
 **Usage**
 
@@ -160,7 +160,7 @@ gb_carbon_value(year, scenario = "central", base_year = NULL)
 
 - `year`: Integer scalar or vector. Year of the emission. Must be within the bundled DESNZ range.
 - `scenario`: One of `"low"`, `"central"` (default), `"high"`.
-- `base_year`: Optional integer to rebase the value via `gb_deflator()`. If `NULL`, the published 2022 base year is used.
+- `base_year`: Optional integer to rebase the value via `gb_deflator()`. If `NULL`, the published 2025 base year is used.
 
 **Returns**
 
@@ -180,7 +180,7 @@ gb_carbon_value(2030, scenario = "high")
 
 **Available optimism bias categories**
 
-Returns the bundled OB category lookup as a data frame.
+Returns Table 1 of the optimism bias guidance as a data frame, one row per project type.
 
 **Usage**
 
@@ -190,7 +190,7 @@ gb_categories()
 
 **Returns**
 
-A data frame with columns `category`, `description`, `capex_upper`, `duration_upper`.
+A data frame with columns `category`, `description`, `capex_upper`, `capex_lower`, `duration_upper`, `duration_lower`, `opex_upper` and `opex_lower`. Entries the table does not give are `NA`: outsourcing has only operating expenditure bounds, and no other category has them.
 
 **Example**
 
@@ -338,7 +338,7 @@ gb_discount(
 
 - `values`: Numeric vector of cashflow values (real terms, base year fixed).
 - `years`: Integer vector of years from the base year. Defaults to 0, 1, 2, ....
-- `schedule`: One of `"standard"`, `"health"`, `"catastrophic"`.
+- `schedule`: One of `"standard"` (default), `"health"` or `"reduced"`. See `gb_stpr()`.
 - `vintage`: Discounting vintage, `"2026-10"` (default) or `"2003"`. See `gb_stpr()`.
 
 **Returns**
@@ -373,7 +373,7 @@ gb_discount_factor(
 **Arguments**
 
 - `years`: Integer vector of years from the base year. Must be >= base_year.
-- `schedule`: One of `"standard"`, `"health"`, `"catastrophic"`.
+- `schedule`: One of `"standard"` (default), `"health"` or `"reduced"`. See `gb_stpr()`.
 - `base_year`: Integer base year offset. Default `0`.
 - `vintage`: Discounting vintage, `"2026-10"` (default) or `"2003"`. See `gb_stpr()`.
 
@@ -450,7 +450,7 @@ gb_dist_weighted_npv(
 - `cashflow`: Numeric vector of net cashflows (per period).
 - `recipient_income`: Numeric vector. The income of the recipient (or representative recipient cell) in each period. Must have the same length as `cashflow`.
 - `eta`: Numeric scalar. Default `1.25`.
-- `schedule`: One of `"standard"`, `"health"`, `"catastrophic"`.
+- `schedule`: One of `"standard"` (default), `"health"` or `"reduced"`. See `gb_stpr()`.
 - `reference`: Reference income strategy passed to `gb_dist_weight()`.
 - `income_data`: Optional reference income distribution.
 - `vintage`: Discounting vintage, `"2026-10"` (default) or `"2003"`. See `gb_stpr()`.
@@ -489,7 +489,7 @@ gb_eanc(npv, years, schedule = "standard", vintage = "2026-10")
 
 - `npv`: Either a numeric scalar NPV, or a `gb_appraisal` object.
 - `years`: Project horizon in years. If `npv` is a `gb_appraisal` and `years` is missing, `length(npv$cashflow) - 1L` is used.
-- `schedule`: One of `"standard"`, `"health"`, `"catastrophic"`.
+- `schedule`: One of `"standard"` (default), `"health"` or `"reduced"`. See `gb_stpr()`.
 - `vintage`: Discounting vintage, `"2026-10"` (default) or `"2003"`. Ignored when `npv` is a `gb_appraisal`, whose own schedule and vintage are used.
 
 **Returns**
@@ -580,33 +580,65 @@ gb_headline(app)
 
 ---
 
-## `gb_metb()`
+## `gb_health_uplift()`
 
-**Apply Marginal Excess Tax Burden to public expenditure**
+**Uprate future health values by 2 percent a year**
 
-Uplifts net public expenditure (or revenue raised) to reflect the welfare cost of distortionary taxation. Default rate is 20 percent, the value set out in the 2018 and 2022 Green Book editions. The historic value (2003) was 30 percent.
+Applies the Green Book's uplift to the value of future real health effects. Since October 2026 the Green Book has had no health discount rate. Instead, the value of future real health effects is uprated by 2 percent a year and then discounted at the standard STPR (Green Book, October 2026, paragraph 8.58). HM Treasury describes this as equivalent to the old approach of discounting health at a lower rate.
 
 **Usage**
 
 ```r
-gb_metb(values, rate = 0.2, vintage = NULL)
+gb_health_uplift(values, years = seq_along(values) - 1L, rate = 0.02)
+```
+
+**Arguments**
+
+- `values`: Numeric vector of real health values, for example QALYs monetised with `gb_qaly()`, one per year.
+- `years`: Integer vector of years from the base year, matching `values`. Defaults to 0, 1, 2, .... Year 0 is not uprated.
+- `rate`: Numeric scalar. Annual uplift as a decimal. Default `0.02`, the Green Book value.
+
+**Returns**
+
+A numeric vector the same length as `values`: `values * (1 + rate)^years`.
+
+**Example**
+
+```r
+# 10 QALYs a year for five years, valued, uprated and discounted
+health <- gb_health_uplift(gb_qaly(rep(10, 5)))
+sum(gb_discount(health))
+```
+
+---
+
+## `gb_metb()`
+
+**Apply a marginal excess tax burden to public expenditure**
+
+Uplifts expenditure by a user-supplied rate to reflect the welfare cost of raising the money through distortionary taxation.
+
+**Usage**
+
+```r
+gb_metb(values, rate, vintage = NULL)
 ```
 
 **Arguments**
 
 - `values`: Numeric vector of expenditure values.
-- `rate`: Numeric scalar. METB rate as a decimal. Default `0.20`.
-- `vintage`: Optional character. One of `"2003"`, `"2018"`, `"2022"`, `"2026"`. If supplied, overrides `rate` with the bundled value for that vintage. `"2026"` warns: see the section below.
+- `rate`: Numeric scalar. The METB rate as a decimal, between 0 and 1. Required.
+- `vintage`: Defunct. Supplying it is an error, because no Green Book edition sets a rate.
 
 **Returns**
 
-A numeric vector the same length as `values`, with the METB uplift applied.
+A numeric vector the same length as `values`, with the uplift applied: `values * (1 + rate)`.
 
 **Example**
 
 ```r
-gb_metb(c(100, 200))
-gb_metb(c(100, 200), vintage = "2003")
+# A framework that sets a 20 percent rate
+gb_metb(c(100, 200), rate = 0.20)
 ```
 
 ---
@@ -633,7 +665,7 @@ gb_npv(
 
 - `cashflow`: Numeric vector of net cashflows in real terms (one value per year).
 - `years`: Integer vector of years matching `cashflow`. Defaults to 0, 1, ..., length(cashflow) - 1.
-- `schedule`: One of `"standard"`, `"health"`, `"catastrophic"`.
+- `schedule`: One of `"standard"` (default), `"health"` or `"reduced"`. See `gb_stpr()`.
 - `base_year`: Optional integer recording the price base year for the cashflow (e.g. `2024`). Stored on the returned object.
 - `vintage`: Discounting vintage, `"2026-10"` (default) or `"2003"`. Selects the STPR schedule (see `gb_stpr()`) and is stored on the returned object. Before version 0.2.0 this was a label only and defaulted to `"2022"`.
 
@@ -653,30 +685,33 @@ gb_npv(benefits - costs)
 
 ## `gb_optimism_bias()`
 
-**Optimism bias upper bound for a project category**
+**Optimism bias for a project category**
 
-Returns the indicative upper-bound optimism bias percentage from HM Treasury Supplementary Green Book Guidance: Optimism Bias (Mott MacDonald 2002, Annex A1). The upper bound is the starting value for ex-ante uplift; mitigation factors reduce it as project definition matures through SOC, OBC, and FBC stages.
+Returns an optimism bias adjustment from Table 1 of HM Treasury's Supplementary Green Book Guidance: Optimism Bias (2003), prepared from Mott MacDonald (2002). The table gives an upper and a lower bound for each project type. The upper bounds are the average optimism bias found at outline business case stage for traditionally procured projects (paragraph 3.3): earlier stages may need a higher adjustment, and the guidance treats the upper bound as the starting point, reduced as risks are managed.
 
 **Usage**
 
 ```r
-gb_optimism_bias(category, dimension = "capex")
+gb_optimism_bias(category, dimension = "capex", bound = "upper")
 ```
 
 **Arguments**
 
 - `category`: Character. One of `"standard_buildings"`, `"non_standard_buildings"`, `"standard_civil_engineering"`, `"non_standard_civil_engineering"`, `"equipment_development"`, `"outsourcing"`.
-- `dimension`: Character. `"capex"` (default) for capital expenditure uplift, or `"duration"` for works-duration uplift.
+- `dimension`: Character. `"capex"` (default) for capital expenditure, `"duration"` for works duration, or `"opex"` for operating expenditure. Outsourcing has only `"opex"`; every other category has only `"capex"` and `"duration"`.
+- `bound`: Character. `"upper"` (default) or `"lower"`.
 
 **Returns**
 
-Numeric scalar: the upper-bound percentage as a decimal (e.g. 0.51 for 51 percent).
+Numeric scalar: the adjustment as a decimal (e.g. 0.51 for 51 percent).
 
 **Example**
 
 ```r
 gb_optimism_bias("non_standard_buildings")
+gb_optimism_bias("non_standard_buildings", bound = "lower")
 gb_optimism_bias("standard_civil_engineering", dimension = "duration")
+gb_optimism_bias("outsourcing", dimension = "opex")
 ```
 
 ---
@@ -755,7 +790,7 @@ gb_progression(soc, obc, fbc)
 
 **Value of a Quality-Adjusted Life Year**
 
-Returns the QALY value in GBP at the published base year. The DHSC supplementary Green Book guidance specifies GBP 70,000 per QALY in 2024 prices for cross-government appraisal. NICE Health Technology Assessment uses lower thresholds (GBP 20,000 to GBP 30,000 per QALY).
+Returns the monetary value of QALYs gained or lost. The default is the Green Book's willingness-to-pay value of GBP 70,000 per QALY in 2020-21 prices (Green Book, October 2026, paragraph 8.57). NICE's cost-effectiveness thresholds for health technology evaluation are also available: GBP 25,000 to GBP 35,000 per QALY gained since NICE updated its manual in March 2026 (previously GBP 20,000 to GBP 30,000). NICE applies the new range once regulations give it the power to do so.
 
 **Usage**
 
@@ -766,8 +801,8 @@ gb_qaly(qalys, scenario = "dhsc", base_year = NULL)
 **Arguments**
 
 - `qalys`: Numeric scalar or vector. Quality-Adjusted Life Years gained or lost.
-- `scenario`: One of `"dhsc"` (default, GBP 70k 2024 prices, cross-government), `"nice_lower"` (GBP 20k), `"nice_upper"` (GBP 30k).
-- `base_year`: Optional integer base year. If `NULL`, the published base year for the chosen scenario is used.
+- `scenario`: One of `"dhsc"` (default, the Green Book value of GBP 70,000), `"nice_lower"` (GBP 25,000) or `"nice_upper"` (GBP 35,000).
+- `base_year`: Optional integer year to express the Green Book value in. If `NULL`, the value is returned in 2020-21 prices. NICE's thresholds are not in any price base, so they are never rebased and `base_year` is ignored for them, with a warning.
 
 **Returns**
 
@@ -777,6 +812,7 @@ A numeric scalar or vector: monetised value in GBP.
 
 ```r
 gb_qaly(1)
+gb_qaly(1, base_year = 2025)
 gb_qaly(1, scenario = "nice_upper")
 ```
 
@@ -895,7 +931,7 @@ gb_schedule_table(schedule = NULL, vintage = "2026-10")
 
 **Arguments**
 
-- `schedule`: Optional. One of `"standard"`, `"health"`, `"catastrophic"`. If `NULL` (default), all three columns are returned. The `"2026-10"` vintage has only `"standard"`; its other two columns are `NA`.
+- `schedule`: Optional. One of `"standard"`, `"health"` or `"reduced"`. If `NULL` (default), all three columns are returned. The `"2026-10"` vintage has only `"standard"`; its other two columns are `NA`. In the `"2003"` vintage the health schedule stops at year 125, so its later bands are `NA`, and the last band is open-ended (`year_to` is `Inf`).
 - `vintage`: Discounting vintage, `"2026-10"` (default) or `"2003"`. See `gb_stpr()`.
 
 **Returns**
@@ -966,7 +1002,7 @@ gb_stpr(years, schedule = "standard", vintage = "2026-10")
 **Arguments**
 
 - `years`: Integer vector of years from the base year (year 0 is the base year). Must be non-negative.
-- `schedule`: One of `"standard"` (default), `"health"` or `"catastrophic"`. The `"health"` (1.5 percent baseline, from DHSC supplementary guidance) and `"catastrophic"` (3.0 percent baseline, the standard schedule with the catastrophic-risk element of pure time preference excluded) schedules exist only in the `"2003"` vintage. The October 2026 guidance withdrew them: practitioners "should not use different discount rates for different types of proposals" (paragraph 3.2).
+- `schedule`: One of `"standard"` (default), `"health"` or `"reduced"`. Only the `"2003"` vintage has the `"health"` and `"reduced"` schedules. `"health"` is the health discount rate: 1.500, 1.286 and 1.071 percent for years 1 to 30, 31 to 75 and 76 to 125, published only to year 125. `"reduced"` is the sensitivity schedule with pure time preference excluded: 3.00 percent declining to 0.86 percent. `"catastrophic"` is accepted, with a warning, as the old name of `"reduced"`. The October 2026 guidance has neither: it replaces the health discount rate with a 2 percent a year uplift to future real health values (see `gb_health_uplift()`), and no longer recommends the pure time preference sensitivity test.
 - `vintage`: Discounting vintage. `"2026-10"` (default) is the schedule HM Treasury published on 28 October 2026 following the Green Book Discount Rate Review 2026: 3.00 percent for years 1 to 30, 2.50 percent for years 31 to 75 and 2.25 percent for years 76 to 125. `"2003"` is the schedule in force from the 2003 Green Book until October 2026: 3.5 percent declining to 1.0 percent. `"2026"` is accepted for `"2026-10"`, and `"2018"`, `"2020"`, `"2022"` and `"2026-02"` (the February 2026 edition, which kept the 3.5 percent schedule) are accepted for `"2003"`.
 
 **Returns**
@@ -980,6 +1016,7 @@ gb_stpr(0:5)
 gb_stpr(c(10, 30, 31, 75, 76))
 gb_stpr(c(10, 30, 31, 75, 76), vintage = "2003")
 gb_stpr(c(10, 30, 31), schedule = "health", vintage = "2003")
+gb_stpr(c(10, 30, 31), schedule = "reduced", vintage = "2003")
 ```
 
 ---
@@ -1115,28 +1152,29 @@ gb_validate(app)
 
 **Value of Preventing a Fatality**
 
-Returns the DfT TAG-published Value of Preventing a Fatality (VPF) in real terms for a given year. The published 2024 value is GBP 2.153 million; the historical 2018 value (DfT TAG) is GBP 1.958 million. Years between bundled publication dates are filled by an annual real uplift of approximately 2 percent (proxy for real GDP per head growth).
+Returns DfT's Value of Preventing a Fatality (VPF) from the TAG data book, optionally rebased to another year's prices. TAG v2.03 (May 2026) gives GBP 2,483,360 for the willingness-to-pay element and GBP 2,652,796 in total, both in 2023 prices and 2023 values.
 
 **Usage**
 
 ```r
-gb_vpf(year = 2024, series = "central")
+gb_vpf(year = 2023, series = "central")
 ```
 
 **Arguments**
 
-- `year`: Integer scalar. The year in which the value is expressed. Default `2024` (the most recent DfT-published value).
-- `series`: Character. `"central"` (default). Reserved for future expansion (DfT cancer / aversion multipliers).
+- `year`: Integer scalar. The year whose prices the value is expressed in. Default `2023`, TAG's published price base, which returns the published figure. Other years are rebased with `gb_deflator()`.
+- `series`: Character. `"central"` (default) is the willingness-to-pay element, the figure usually quoted as the VPF. `"total"` adds net output and medical and ambulance costs.
 
 **Returns**
 
-Numeric scalar: the VPF in GBP at year `year` prices.
+Numeric scalar: the VPF in GBP at `year` prices.
 
 **Example**
 
 ```r
 gb_vpf()
-gb_vpf(2018)
+gb_vpf(series = "total")
+gb_vpf(2025) # 2023 value in 2025 prices
 ```
 
 ---

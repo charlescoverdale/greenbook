@@ -2,64 +2,53 @@
 % Please edit documentation in R/adjustments.R
 \name{gb_metb}
 \alias{gb_metb}
-\title{Apply Marginal Excess Tax Burden to public expenditure}
+\title{Apply a marginal excess tax burden to public expenditure}
 \usage{
-gb_metb(values, rate = 0.2, vintage = NULL)
+gb_metb(values, rate, vintage = NULL)
 }
 \arguments{
 \item{values}{Numeric vector of expenditure values.}
 
-\item{rate}{Numeric scalar. METB rate as a decimal. Default
-\code{0.20}.}
+\item{rate}{Numeric scalar. The METB rate as a decimal, between 0
+and 1. Required.}
 
-\item{vintage}{Optional character. One of \code{"2003"}, \code{"2018"},
-\code{"2022"}, \code{"2026"}. If supplied, overrides \code{rate} with the
-bundled value for that vintage. \code{"2026"} warns: see the section
-below.}
+\item{vintage}{Defunct. Supplying it is an error, because no Green
+Book edition sets a rate.}
 }
 \value{
 A numeric vector the same length as \code{values}, with the
-METB uplift applied.
+uplift applied: \code{values * (1 + rate)}.
 }
 \description{
-Uplifts net public expenditure (or revenue raised) to reflect
-the welfare cost of distortionary taxation. Default rate is
-20 percent, the value set out in the 2018 and 2022 Green Book
-editions. The historic value (2003) was 30 percent.
+Uplifts expenditure by a user-supplied rate to reflect the welfare
+cost of raising the money through distortionary taxation.
 }
-\details{
-The METB captures the welfare loss arising from raising one extra
-GBP of revenue through the tax system, beyond the GBP itself.
-Estimates depend on the elasticity of taxable income, the marginal
-tax rate, and the distortionary margin. The Green Book reduced the
-headline value from 30 percent (2003) to 20 percent (2018) in
-light of post-2008 evidence.
-}
-\section{Status under the 2026 Green Book}{
+\section{Not part of Green Book appraisal}{
 
-The 2026 Green Book does not specify an uplift, and states that
-"Practitioners should not generally include these costs in
-appraisal", on the grounds that most proposals are funded from
-pre-determined departmental budgets so the cost of raising the funds
-does not differ between the options being compared (chapter 6,
-"Costs of raising public funds"). The one exception it gives is the
-appraisal of private finance model options.
+No edition of the Green Book sets a marginal excess tax burden
+(METB). The 2018 and 2022 editions leave the cost of raising public
+funds out of shortlist appraisal (paragraph 5.9), and the 2026
+edition says these costs should not generally be included, because
+most proposals are funded from budgets fixed in advance (paragraph
+6.44). Its one exception, private finance model options, is handled
+by discounting costs at a gilt rate as an extra sensitivity (Annex A),
+not by an uplift.
 
-This function is therefore retained for historic and private-finance
-work rather than as a routine step. Applying it to a conventional
-2026-basis appraisal will overstate costs. Requesting
-\code{vintage = "2026"} warns for that reason: the 20 percent figure is
-carried forward from 2022, not a value the 2026 edition sets.
+So this function has no default rate. Use it only for an appraisal
+framework that sets a rate, and cite that framework. Before version
+0.3.0 it defaulted to 20 percent and returned 30 percent for
+\code{vintage = "2003"}; neither value appears in any Green Book edition.
 }
 
 \examples{
-gb_metb(c(100, 200))
-gb_metb(c(100, 200), vintage = "2003")
+# A framework that sets a 20 percent rate
+gb_metb(c(100, 200), rate = 0.20)
 }
 \references{
 HM Treasury (2026). The Green Book: Central Government
-Guidance on Appraisal and Evaluation, chapter 6 (Shortlist
-appraisal), section on the costs of raising public funds.
+Guidance on Appraisal and Evaluation, paragraph 6.44 and Annex A.
+
+HM Treasury (2022). The Green Book, paragraph 5.9.
 }
 \seealso{
 \code{\link[=gb_appraise]{gb_appraise()}}.

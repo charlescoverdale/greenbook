@@ -10,35 +10,61 @@ gb_qaly(qalys, scenario = "dhsc", base_year = NULL)
 \item{qalys}{Numeric scalar or vector. Quality-Adjusted Life
 Years gained or lost.}
 
-\item{scenario}{One of \code{"dhsc"} (default, GBP 70k 2024 prices,
-cross-government), \code{"nice_lower"} (GBP 20k), \code{"nice_upper"}
-(GBP 30k).}
+\item{scenario}{One of \code{"dhsc"} (default, the Green Book value of
+GBP 70,000), \code{"nice_lower"} (GBP 25,000) or \code{"nice_upper"}
+(GBP 35,000).}
 
-\item{base_year}{Optional integer base year. If \code{NULL}, the
-published base year for the chosen scenario is used.}
+\item{base_year}{Optional integer year to express the Green Book
+value in. If \code{NULL}, the value is returned in 2020-21 prices. NICE's
+thresholds are not in any price base, so they are never rebased and
+\code{base_year} is ignored for them, with a warning.}
 }
 \value{
 A numeric scalar or vector: monetised value in GBP.
 }
 \description{
-Returns the QALY value in GBP at the published base year. The
-DHSC supplementary Green Book guidance specifies GBP 70,000 per
-QALY in 2024 prices for cross-government appraisal. NICE Health
-Technology Assessment uses lower thresholds (GBP 20,000 to
-GBP 30,000 per QALY).
+Returns the monetary value of QALYs gained or lost. The default is
+the Green Book's willingness-to-pay value of GBP 70,000 per QALY in
+2020-21 prices (Green Book, October 2026, paragraph 8.57). NICE's
+cost-effectiveness thresholds for health technology evaluation are
+also available: GBP 25,000 to GBP 35,000 per QALY gained since NICE
+updated its manual in March 2026 (previously GBP 20,000 to GBP
+30,000). NICE applies the new range once regulations give it the
+power to do so.
+}
+\details{
+greenbook bundles calendar-year deflators, so the 2020-21 price base
+is rebased from calendar year 2020. HM Treasury's financial-year
+series gives a result within 0.2 percent of this. For example,
+\code{gb_qaly(1, base_year = 2025)} gives about GBP 85,158.
+
+The Green Book also says the value of future real health effects
+should be uprated by 2 percent a year (paragraph 8.58). Apply that
+with \code{\link[=gb_health_uplift]{gb_health_uplift()}} before discounting.
+
+Before version 0.3.0 the Green Book value was treated as 2024 prices,
+which understated rebased values by about 15 percent, and the NICE
+thresholds were the pre-2026 range and were deflated as if they had
+a price base.
 }
 \examples{
 gb_qaly(1)
+gb_qaly(1, base_year = 2025)
 gb_qaly(1, scenario = "nice_upper")
 }
 \references{
-DHSC Supplementary Green Book Guidance on health
-appraisal. NICE methods guides for technology appraisal.
+HM Treasury (2026). The Green Book: Central Government
+Guidance on Appraisal and Evaluation (October 2026), paragraphs
+8.57 and 8.58.
+
+NICE (2026). NICE health technology evaluations: the manual
+(PMG36, updated March 2026), sections 6.3.4 to 6.3.8.
 }
 \seealso{
-\code{\link[=gb_wellby]{gb_wellby()}}, \code{\link[=gb_vpf]{gb_vpf()}}.
+\code{\link[=gb_health_uplift]{gb_health_uplift()}}, \code{\link[=gb_wellby]{gb_wellby()}}, \code{\link[=gb_vpf]{gb_vpf()}}.
 
 Other valuation:
+\code{\link[=gb_health_uplift]{gb_health_uplift()}},
 \code{\link[=gb_vpf]{gb_vpf()}},
 \code{\link[=gb_wellby]{gb_wellby()}}
 }

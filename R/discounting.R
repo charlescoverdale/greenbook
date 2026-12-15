@@ -5,7 +5,8 @@
 #'
 #' @param years Integer vector of years from the base year. Must be
 #'   `>= base_year`.
-#' @param schedule One of `"standard"`, `"health"`, `"catastrophic"`.
+#' @param schedule One of `"standard"` (default), `"health"` or
+#'   `"reduced"`. See [gb_stpr()].
 #' @param base_year Integer base year offset. Default `0`.
 #' @param vintage Discounting vintage, `"2026-10"` (default) or
 #'   `"2003"`. See [gb_stpr()].
@@ -69,7 +70,8 @@ gb_discount_factor <- function(years, schedule = "standard", base_year = 0L,
 #'   year fixed).
 #' @param years Integer vector of years from the base year. Defaults
 #'   to `0, 1, 2, ...`.
-#' @param schedule One of `"standard"`, `"health"`, `"catastrophic"`.
+#' @param schedule One of `"standard"` (default), `"health"` or
+#'   `"reduced"`. See [gb_stpr()].
 #' @param vintage Discounting vintage, `"2026-10"` (default) or
 #'   `"2003"`. See [gb_stpr()].
 #'
@@ -102,7 +104,8 @@ gb_discount <- function(values, years = seq_along(values) - 1L, schedule = "stan
 #'   value per year).
 #' @param years Integer vector of years matching `cashflow`. Defaults
 #'   to `0, 1, ..., length(cashflow) - 1`.
-#' @param schedule One of `"standard"`, `"health"`, `"catastrophic"`.
+#' @param schedule One of `"standard"` (default), `"health"` or
+#'   `"reduced"`. See [gb_stpr()].
 #' @param base_year Optional integer recording the price base year for
 #'   the cashflow (e.g. `2024`). Stored on the returned object.
 #' @param vintage Discounting vintage, `"2026-10"` (default) or `"2003"`.
@@ -133,7 +136,7 @@ gb_npv <- function(cashflow,
                    base_year = NULL,
                    vintage = "2026-10") {
   validate_numeric(cashflow, "cashflow")
-  schedule <- match.arg(schedule, c("standard", "health", "catastrophic"))
+  schedule <- .match_schedule(schedule)
   .stpr_vintage(vintage)
   if (is.null(years)) years <- seq_along(cashflow) - 1L
   pv <- gb_discount(cashflow, years, schedule = schedule, vintage = vintage)
@@ -160,7 +163,8 @@ gb_npv <- function(cashflow,
 #' @param npv Either a numeric scalar NPV, or a `gb_appraisal` object.
 #' @param years Project horizon in years. If `npv` is a `gb_appraisal`
 #'   and `years` is missing, `length(npv$cashflow) - 1L` is used.
-#' @param schedule One of `"standard"`, `"health"`, `"catastrophic"`.
+#' @param schedule One of `"standard"` (default), `"health"` or
+#'   `"reduced"`. See [gb_stpr()].
 #' @param vintage Discounting vintage, `"2026-10"` (default) or `"2003"`.
 #'   Ignored when `npv` is a `gb_appraisal`, whose own schedule and
 #'   vintage are used.

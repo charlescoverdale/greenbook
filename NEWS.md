@@ -1,3 +1,104 @@
+# greenbook 0.3.0
+
+This release corrects bundled values and labels that did not match their
+published sources. Each value was checked against the source document. A
+new test pins every bundled parameter to its source, and the discount
+factor functions now reproduce all 552 factors in HM Treasury's published
+tables to four decimal places. **Results change** for QALY values, the NICE
+thresholds, the VPF, carbon values without `base_year`, the 2003 health and
+reduced discount schedules, and outsourcing optimism bias.
+
+## Corrections (results change)
+
+* `gb_qaly()`: the Green Book's GBP 70,000 per QALY is in 2020-21 prices
+  (Green Book, October 2026, paragraph 8.57), not 2024 prices, so rebased
+  values were about 15 percent too low. `gb_qaly(1, base_year = 2025)` now
+  gives about GBP 85,158 instead of GBP 72,488. The value comes from the
+  Green Book itself, not DHSC guidance.
+
+* `gb_qaly()` NICE thresholds are now GBP 25,000 and GBP 35,000 per QALY
+  gained, following NICE's manual update in March 2026 (previously GBP
+  20,000 and GBP 30,000). The thresholds have no price base, so they are no
+  longer deflated: supplying `base_year` for them warns and returns them
+  unchanged.
+
+* `gb_vpf()` now returns the TAG data book v2.03 (May 2026), Table A4.1.1:
+  GBP 2,483,360 for willingness to pay, in 2023 prices and 2023 values. It
+  was GBP 2,474,341, from the superseded December 2025 book. Other years
+  were the 2023 figure grown at a flat 2 percent a year, a series no source
+  publishes, labelled as that year's prices. `year` now rebases the 2023
+  value to that year's prices with `gb_deflator()`, as documented, and
+  defaults to 2023 rather than 2024. The documentation's GBP 2.153m and
+  GBP 1.958m, which appear in no source, are removed.
+
+* `gb_carbon_value()` and `gb_carbon_npv()` use DESNZ's October 2026 data
+  tables (published 2 November 2026), which restate the carbon values in
+  2025 prices instead of 2022 prices. Calls without `base_year` change: the
+  central 2030 value moves from GBP 294.50 to GBP 336.70 per tCO2e. Every
+  year rises by the same factor (1.143), so the real path is unchanged and
+  calls that pass `base_year` return the same values to within a penny.
+  DESNZ publishes carbon values for 2020 to 2050 only; the documentation no
+  longer says 2100.
+
+* `gb_stpr(vintage = "2003")` health schedule: 1.286 and 1.071 percent for
+  years 31 to 75 and 76 to 125, stored unrounded as 3/7 of the standard
+  rate, not 1.29 and 1.07 percent. With the rounded rates, 28 of the 61
+  factors in HM Treasury's health table differed in the fourth decimal
+  place. HM Treasury published health rates only to year 125; the rates
+  greenbook used beyond it had no source, and asking for them is now an
+  error. The reduced schedule is likewise stored unrounded, as 6/7 of the
+  standard rate, and the last 2003 band is now open-ended (301 years and
+  over) instead of stopping at year 1000.
+
+* `gb_optimism_bias()`: Table 1 of the guidance measures optimism bias for
+  outsourcing on operating expenditure. `"outsourcing"` returned its 41
+  percent as a capital expenditure figure, and 15 percent for works
+  duration, a figure the table does not contain. Use `dimension = "opex"`;
+  other dimensions for outsourcing are now errors.
+
+## Breaking changes
+
+* `gb_metb()` has no default rate, and its `vintage` argument is defunct.
+  No Green Book edition sets a marginal excess tax burden: the 2018 and
+  2022 editions leave the cost of raising public funds out of shortlist
+  appraisal (paragraph 5.9), and the 2026 edition says it should not
+  generally be included (paragraph 6.44). The bundled 30 and 20 percent
+  rates had no source and are removed. `gb_appraise(metb = TRUE)` now needs
+  `metb_rate`, and `gb_validate()` warns when an appraisal applied a METB.
+
+* The `"catastrophic"` schedule is renamed `"reduced"`. It is the 2003
+  schedule with pure time preference excluded (February 2026 discounting
+  guidance, Table 3.B), not with catastrophic risk excluded.
+  `"catastrophic"` still works, with a warning.
+
+## New features
+
+* `gb_health_uplift()` applies the Green Book's 2 percent a year uplift to
+  future real health values (paragraph 8.58), which replaced the health
+  discount rate in October 2026. Under the default vintage, asking for the
+  health schedule now points to it.
+
+* `gb_vpf(series = "total")` returns the total value per fatality, GBP
+  2,652,796, including net output and medical and ambulance costs.
+
+* `gb_optimism_bias()` gains `bound = "lower"` and `dimension = "opex"`, and
+  `gb_categories()` returns the lower bounds and operating expenditure
+  columns.
+
+## Documentation and data
+
+* `gb_optimism_bias()` explains that the upper bounds are the average
+  optimism bias found at outline business case stage (paragraph 3.3), so
+  earlier stages may need more. Project type descriptions follow the
+  guidance's definitions.
+
+* `gb_validate()` no longer suggests a pure time preference sensitivity
+  test under the October 2026 schedule, which no longer recommends one.
+
+* The refresh scripts for carbon values and the VPF read the price base
+  from the workbook instead of hard-coding it: the old carbon download
+  address now serves the October 2026 file.
+
 # greenbook 0.2.0
 
 HM Treasury changed the Green Book discount rate on 28 October 2026,

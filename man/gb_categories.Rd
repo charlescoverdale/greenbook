@@ -8,17 +8,21 @@ gb_categories()
 }
 \value{
 A data frame with columns \code{category}, \code{description},
-\code{capex_upper}, \code{duration_upper}.
+\code{capex_upper}, \code{capex_lower}, \code{duration_upper}, \code{duration_lower},
+\code{opex_upper} and \code{opex_lower}. Entries the table does not give are
+\code{NA}: outsourcing has only operating expenditure bounds, and no
+other category has them.
 }
 \description{
-Returns the bundled OB category lookup as a data frame.
+Returns Table 1 of the optimism bias guidance as a data frame, one
+row per project type.
 }
 \examples{
 gb_categories()
 }
 \references{
 HM Treasury (2003). Supplementary Green Book Guidance:
-Optimism Bias.
+Optimism Bias, Table 1.
 }
 \seealso{
 \code{\link[=gb_optimism_bias]{gb_optimism_bias()}}.

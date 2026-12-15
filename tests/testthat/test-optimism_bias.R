@@ -4,7 +4,23 @@ test_that("gb_optimism_bias returns published upper bounds for capex", {
   expect_equal(gb_optimism_bias("standard_civil_engineering"), 0.44)
   expect_equal(gb_optimism_bias("non_standard_civil_engineering"), 0.66)
   expect_equal(gb_optimism_bias("equipment_development"), 2.00)
-  expect_equal(gb_optimism_bias("outsourcing"), 0.41)
+})
+
+test_that("gb_optimism_bias measures outsourcing on operating expenditure", {
+  # Table 1 footnote: outsourcing is measured for operating expenditure, and
+  # its works duration entries are N/A.
+  expect_equal(gb_optimism_bias("outsourcing", "opex"), 0.41)
+  expect_equal(gb_optimism_bias("outsourcing", "opex", bound = "lower"), 0)
+  expect_error(gb_optimism_bias("outsourcing"), "operating expenditure")
+  expect_error(gb_optimism_bias("outsourcing", "duration"), "operating expenditure")
+  expect_error(gb_optimism_bias("standard_buildings", "opex"), "Only outsourcing")
+})
+
+test_that("gb_optimism_bias returns published lower bounds", {
+  expect_equal(gb_optimism_bias("standard_buildings", bound = "lower"), 0.02)
+  expect_equal(gb_optimism_bias("non_standard_civil_engineering", bound = "lower"), 0.06)
+  expect_equal(gb_optimism_bias("equipment_development", "duration", "lower"), 0.10)
+  expect_error(gb_optimism_bias("standard_buildings", bound = "middle"))
 })
 
 test_that("gb_optimism_bias returns published upper bounds for duration", {
@@ -54,6 +70,7 @@ test_that("gb_categories returns all six categories", {
   cats <- gb_categories()
   expect_s3_class(cats, "data.frame")
   expect_equal(nrow(cats), 6L)
-  expect_true(all(c("category", "description", "capex_upper", "duration_upper")
-                  %in% names(cats)))
+  expect_named(cats, c("category", "description", "capex_upper", "capex_lower",
+                      "duration_upper", "duration_lower", "opex_upper",
+                      "opex_lower"))
 })

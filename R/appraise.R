@@ -1,7 +1,8 @@
 #' Full Green Book appraisal in one call
 #'
 #' Runs an end-to-end appraisal: optionally applies optimism bias to
-#' costs, optionally applies METB, computes NPV under the kinked
+#' costs, optionally applies a marginal excess tax burden (METB),
+#' computes NPV under the kinked
 #' STPR, and returns BCR alongside provenance.
 #'
 #' @param costs Numeric vector of cost values per period (real
@@ -11,16 +12,21 @@
 #'   Same length as `costs`.
 #' @param years Optional integer vector of years. Defaults to
 #'   `0:(length(costs) - 1)`.
-#' @param schedule One of `"standard"`, `"health"`, `"catastrophic"`.
+#' @param schedule One of `"standard"` (default), `"health"` or
+#'   `"reduced"`. See [gb_stpr()].
 #' @param ob Optional. Either a category name (character) or a
 #'   numeric percentage. If supplied, optimism bias uplift is
 #'   applied to `costs`.
-#' @param ob_dimension One of `"capex"` (default) or `"duration"`.
-#'   Only used when `ob` is a category name.
+#' @param ob_dimension One of `"capex"` (default), `"duration"` or
+#'   `"opex"`. Only used when `ob` is a category name. See
+#'   [gb_optimism_bias()].
 #' @param ob_mitigation Numeric in `[0, 1]`. Mitigation fraction.
-#' @param metb Logical. If `TRUE`, applies METB uplift to costs.
-#' @param metb_rate Numeric. METB rate when `metb = TRUE`. Default
-#'   `0.20` per Green Book 2022.
+#' @param metb Logical. If `TRUE`, applies a marginal excess tax burden
+#'   uplift to costs. The Green Book sets no METB and says the costs of
+#'   raising public funds should not generally be included, so leave this
+#'   `FALSE` for Green Book appraisal. See [gb_metb()].
+#' @param metb_rate Numeric. The METB rate, required when `metb = TRUE`.
+#'   No default: take it from the framework that sets one.
 #' @param base_year Optional integer base year.
 #' @param vintage Discounting vintage, `"2026-10"` (default) or `"2003"`.
 #'   Selects the STPR schedule (see [gb_stpr()]) and is stored on the
@@ -52,7 +58,7 @@ gb_appraise <- function(costs, benefits,
                         ob_dimension = "capex",
                         ob_mitigation = 0,
                         metb = FALSE,
-                        metb_rate = 0.20,
+                        metb_rate = NULL,
                         base_year = NULL,
                         vintage = "2026-10") {
   validate_numeric(costs, "costs")
@@ -60,7 +66,7 @@ gb_appraise <- function(costs, benefits,
   if (length(costs) != length(benefits)) {
     cli::cli_abort("{.arg costs} and {.arg benefits} must have equal length.")
   }
-  schedule <- match.arg(schedule, c("standard", "health", "catastrophic"))
+  schedule <- .match_schedule(schedule)
   .check_schedule_vintage(schedule, .stpr_vintage(vintage))
 
   costs_adj <- costs
@@ -77,6 +83,12 @@ gb_appraise <- function(costs, benefits,
   }
 
   if (isTRUE(metb)) {
+    if (is.null(metb_rate)) {
+      cli::cli_abort(c(
+        "{.arg metb_rate} is required when {.code metb = TRUE}.",
+        "i" = "The Green Book sets no marginal excess tax burden; supply the rate from the framework that sets one."
+      ))
+    }
     costs_adj <- gb_metb(costs_adj, rate = metb_rate)
   }
 

@@ -15,7 +15,8 @@ gb_discount_factor(
 \item{years}{Integer vector of years from the base year. Must be
 \verb{>= base_year}.}
 
-\item{schedule}{One of \code{"standard"}, \code{"health"}, \code{"catastrophic"}.}
+\item{schedule}{One of \code{"standard"} (default), \code{"health"} or
+\code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
 
 \item{base_year}{Integer base year offset. Default \code{0}.}
 

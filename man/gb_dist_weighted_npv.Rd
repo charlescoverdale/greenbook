@@ -24,7 +24,8 @@ Must have the same length as \code{cashflow}.}
 
 \item{eta}{Numeric scalar. Default \code{1.25}.}
 
-\item{schedule}{One of \code{"standard"}, \code{"health"}, \code{"catastrophic"}.}
+\item{schedule}{One of \code{"standard"} (default), \code{"health"} or
+\code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
 
 \item{reference}{Reference income strategy passed to
 \code{gb_dist_weight()}.}

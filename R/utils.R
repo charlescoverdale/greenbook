@@ -28,10 +28,6 @@
   utils::read.csv(.gb_extdata("optimism_bias.csv"), stringsAsFactors = FALSE)
 }
 
-.read_metb <- function() {
-  utils::read.csv(.gb_extdata("metb.csv"), stringsAsFactors = FALSE)
-}
-
 .read_wellby <- function() {
   utils::read.csv(.gb_extdata("wellby.csv"), stringsAsFactors = FALSE)
 }

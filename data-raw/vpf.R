@@ -1,42 +1,58 @@
-# Refresh Value of Preventing a Fatality series.
+# Refresh the Value of Preventing a Fatality.
 #
-# Source: DfT Transport Analysis Guidance (TAG) data book.
-# Page: https://www.gov.uk/government/publications/tag-data-book
+# Source: DfT Transport Analysis Guidance (TAG) data book, Table A4.1.1
+# "Average value of prevention per casualty by severity and element of
+# cost". Page: https://www.gov.uk/government/publications/tag-data-book
 #
-# The TAG data book publishes the WTP element of the Value of
-# Preventing a Fatality (Table A4.1.1) at a fixed price year. We
-# bundle the published anchor and uplift other years at 2 percent
-# real GDP per head growth, per TAG methodology.
+# TAG publishes one price base and one value year (v2.03, May 2026: 2023
+# prices and 2023 values). Only those published figures are bundled.
+# gb_vpf() rebases them to other price years with gb_deflator(); it does
+# not uprate them for growth in real income between value years, which
+# TAG does with real GDP per head (see the notes to Table A4.1.1).
+#
+# Columns of the fatal row: net output, willingness to pay, medical and
+# ambulance, total. The willingness-to-pay element is the "central"
+# series; "total" is the sum of all three elements.
 
 library(readxl)
 
 # Latest TAG data book attachment URL (update on each release).
-url <- "https://assets.publishing.service.gov.uk/media/694a908c888ddc41b48a54f9/tag-data-book-v2-03fc-dec-2025.xlsm"
+url <- "https://assets.publishing.service.gov.uk/media/6a576e102f6185941a9a6569/tag-data-book-v2-03.xlsm"
+release <- "v2.03 (May 2026)"
 
 local_file <- tempfile(fileext = ".xlsm")
 download.file(url, local_file, mode = "wb", quiet = TRUE)
 
-# Sheet A4.1.1 has the per-casualty values. The fatal row's WTP
-# column (col 3) is the published VPF.
 raw <- read_excel(local_file, sheet = "A4.1.1", col_names = FALSE,
-                  .name_repair = "minimal", n_max = 50)
+                  .name_repair = "minimal", n_max = 60)
+cells <- as.data.frame(raw, stringsAsFactors = FALSE)
 
-# Walk the rows looking for the fatal-casualty row (label "Fatal" in col 1
-# of the data block). Default behaviour: extract the WTP column for
-# the published price year.
-fatal_row <- which(raw[[1]] == "Fatal")
-anchor_value <- as.numeric(raw[[3]][fatal_row])
-anchor_year <- 2023L  # TAG v2.03 price year
+# Price base and value year from the sheet's unit line, for example
+# "£ (2023 prices and 2023 values)". Stop rather than guess.
+unit_line <- grep("prices and [0-9]{4} values", unlist(cells), value = TRUE)[1]
+if (is.na(unit_line)) stop("Could not find the price base line in sheet A4.1.1.")
+price_base <- as.integer(sub(".*\\(([0-9]{4}) prices.*", "\\1", unit_line))
+value_year <- as.integer(sub(".*and ([0-9]{4}) values.*", "\\1", unit_line))
 
-# Uplift series 2018-2030 at 2 percent real GDP per head growth
-years_vpf <- 2018:2030
+# Locate the header cells by text, then read the fatal row.
+find_col <- function(pattern) {
+  hits <- which(sapply(cells, function(col) any(grepl(pattern, col))))
+  if (length(hits) != 1L) stop("Expected one column matching ", pattern)
+  hits
+}
+wtp_col <- find_col("^Willingness")
+total_col <- find_col("^Total$")
+fatal_row <- which(cells[[1]] == "Fatal")
+if (length(fatal_row) != 1L) stop("Expected one 'Fatal' row in sheet A4.1.1.")
+
 vpf <- data.frame(
-  year = years_vpf,
-  value_gbp = round(anchor_value * 1.02 ^ (years_vpf - anchor_year)),
-  base_year = years_vpf,
-  source = ifelse(years_vpf == anchor_year,
-                  "DfT TAG data book v2.03 (Dec 2025), Table A4.1.1, WTP element",
-                  "Uplifted from 2023 anchor at 2 percent real GDP per head growth")
+  series = c("central", "total"),
+  value_gbp = round(as.numeric(c(cells[fatal_row, wtp_col],
+                                 cells[fatal_row, total_col]))),
+  price_base = price_base,
+  value_year = value_year,
+  source = paste0("DfT TAG data book ", release, ", Table A4.1.1, fatal casualty, ",
+                  c("willingness to pay", "total (net output, willingness to pay, medical and ambulance)"))
 )
 
 write.csv(vpf, "inst/extdata/vpf.csv", row.names = FALSE)

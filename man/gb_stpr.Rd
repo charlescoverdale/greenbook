@@ -11,13 +11,16 @@ gb_stpr(years, schedule = "standard", vintage = "2026-10")
 the base year). Must be non-negative.}
 
 \item{schedule}{One of \code{"standard"} (default), \code{"health"} or
-\code{"catastrophic"}. The \code{"health"} (1.5 percent baseline, from DHSC
-supplementary guidance) and \code{"catastrophic"} (3.0 percent baseline,
-the standard schedule with the catastrophic-risk element of pure
-time preference excluded) schedules exist only in the \code{"2003"}
-vintage. The October 2026 guidance withdrew them: practitioners
-"should not use different discount rates for different types of
-proposals" (paragraph 3.2).}
+\code{"reduced"}. Only the \code{"2003"} vintage has the \code{"health"} and
+\code{"reduced"} schedules. \code{"health"} is the health discount rate:
+1.500, 1.286 and 1.071 percent for years 1 to 30, 31 to 75 and 76
+to 125, published only to year 125. \code{"reduced"} is the sensitivity
+schedule with pure time preference excluded: 3.00 percent declining
+to 0.86 percent. \code{"catastrophic"} is accepted, with a warning, as the
+old name of \code{"reduced"}. The October 2026 guidance has neither: it
+replaces the health discount rate with a 2 percent a year uplift to
+future real health values (see \code{\link[=gb_health_uplift]{gb_health_uplift()}}), and no longer
+recommends the pure time preference sensitivity test.}
 
 \item{vintage}{Discounting vintage. \code{"2026-10"} (default) is the
 schedule HM Treasury published on 28 October 2026 following the
@@ -54,12 +57,18 @@ that point (paragraph 3.10), so years above 125 are an error under
 that vintage rather than being silently extrapolated. Appraise
 later effects by other means, or use \code{vintage = "2003"} to reproduce
 an appraisal made under the earlier guidance.
+
+The \code{"2003"} health and reduced schedules are stored unrounded, as
+3/7 and 6/7 of the standard rate. HM Treasury computed its published
+discount factor tables from these unrounded rates; the printed rates
+(1.286 percent, 2.57 percent and so on) are roundings of them.
 }
 \examples{
 gb_stpr(0:5)
 gb_stpr(c(10, 30, 31, 75, 76))
 gb_stpr(c(10, 30, 31, 75, 76), vintage = "2003")
 gb_stpr(c(10, 30, 31), schedule = "health", vintage = "2003")
+gb_stpr(c(10, 30, 31), schedule = "reduced", vintage = "2003")
 }
 \references{
 HM Treasury (2026). The Green Book: Central Government Guidance on
@@ -68,6 +77,10 @@ Appraisal and Evaluation, updated 28 October 2026.
 HM Treasury (2026). Green Book supplementary guidance: discounting,
 updated 28 October 2026, paragraphs 3.2, 3.8 and 3.10.
 \url{https://www.gov.uk/government/publications/green-book-supplementary-guidance-discounting}
+
+HM Treasury (2026). Green Book supplementary guidance: discounting,
+February 2026, Tables 3.A and 3.B (the \code{"2003"} health and reduced
+schedules).
 
 Freeman, M. C. and Groom, B. (2026). Green Book Discount Rate Review:
 Summary of Findings and Recommendations. HM Treasury.

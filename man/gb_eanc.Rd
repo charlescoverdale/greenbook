@@ -12,7 +12,8 @@ gb_eanc(npv, years, schedule = "standard", vintage = "2026-10")
 \item{years}{Project horizon in years. If \code{npv} is a \code{gb_appraisal}
 and \code{years} is missing, \code{length(npv$cashflow) - 1L} is used.}
 
-\item{schedule}{One of \code{"standard"}, \code{"health"}, \code{"catastrophic"}.}
+\item{schedule}{One of \code{"standard"} (default), \code{"health"} or
+\code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
 
 \item{vintage}{Discounting vintage, \code{"2026-10"} (default) or \code{"2003"}.
 Ignored when \code{npv} is a \code{gb_appraisal}, whose own schedule and

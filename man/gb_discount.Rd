@@ -18,7 +18,8 @@ year fixed).}
 \item{years}{Integer vector of years from the base year. Defaults
 to \verb{0, 1, 2, ...}.}
 
-\item{schedule}{One of \code{"standard"}, \code{"health"}, \code{"catastrophic"}.}
+\item{schedule}{One of \code{"standard"} (default), \code{"health"} or
+\code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
 
 \item{vintage}{Discounting vintage, \code{"2026-10"} (default) or
 \code{"2003"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}

@@ -55,6 +55,7 @@ Supplementary Green Book Guidance.
 \code{\link[=gb_vpf]{gb_vpf()}}, \code{\link[=gb_qaly]{gb_qaly()}}.
 
 Other valuation:
+\code{\link[=gb_health_uplift]{gb_health_uplift()}},
 \code{\link[=gb_qaly]{gb_qaly()}},
 \code{\link[=gb_vpf]{gb_vpf()}}
 }

@@ -5,10 +5,12 @@
 #' `schedule`) either all three rate variants or just the requested
 #' one.
 #'
-#' @param schedule Optional. One of `"standard"`, `"health"`,
-#'   `"catastrophic"`. If `NULL` (default), all three columns are
-#'   returned. The `"2026-10"` vintage has only `"standard"`; its other
-#'   two columns are `NA`.
+#' @param schedule Optional. One of `"standard"`, `"health"` or
+#'   `"reduced"`. If `NULL` (default), all three columns are returned.
+#'   The `"2026-10"` vintage has only `"standard"`; its other two columns
+#'   are `NA`. In the `"2003"` vintage the health schedule stops at year
+#'   125, so its later bands are `NA`, and the last band is open-ended
+#'   (`year_to` is `Inf`).
 #' @param vintage Discounting vintage, `"2026-10"` (default) or `"2003"`.
 #'   See [gb_stpr()].
 #'
@@ -27,7 +29,7 @@ gb_schedule_table <- function(schedule = NULL, vintage = "2026-10") {
   tbl <- tbl[tbl$vintage == vintage, setdiff(names(tbl), "vintage")]
   rownames(tbl) <- NULL
   if (!is.null(schedule)) {
-    schedule <- match.arg(schedule, c("standard", "health", "catastrophic"))
+    schedule <- .match_schedule(schedule)
     .check_schedule_vintage(schedule, vintage)
     tbl <- tbl[, c("year_from", "year_to", schedule)]
     names(tbl)[3] <- "rate"

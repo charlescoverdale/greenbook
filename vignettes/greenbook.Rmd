@@ -45,8 +45,9 @@ gb_schedule_table()
 
 HM Treasury advises against discounting beyond year 125, so the
 default schedule stops there. The schedule in force before October
-2026, with its health and catastrophic-risk variants, is available as
-`vintage = "2003"` for reproducing earlier appraisals:
+2026, with its health and reduced (pure time preference excluded)
+variants, is available as `vintage = "2003"` for reproducing earlier
+appraisals:
 
 ```{r}
 gb_stpr(c(10, 30, 31, 75, 76, 200, 300), vintage = "2003")
@@ -122,10 +123,9 @@ gb_rebase(c(100, 200, 300), from = 2020, to = 2024)
 gb_deflator(from = 2020, to = 2024)
 ```
 
-## What's next
+## Further reading
 
-v0.2.0 adds optimism bias (Mott MacDonald upper bounds), distributional
-weights, and Marginal Excess Tax Burden. v0.3.0 ships the valuation
-library: WELLBY, VPF, QALY, DESNZ carbon values. See the package
+The carbon and environment vignette covers carbon values and the
+valuation functions (WELLBY, VPF, QALY). See the package
 [GitHub repository](https://github.com/charlescoverdale/greenbook) for
-the full roadmap.
+the source of every bundled parameter.

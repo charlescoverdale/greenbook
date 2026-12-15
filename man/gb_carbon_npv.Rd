@@ -22,8 +22,8 @@ gb_carbon_npv(
 
 \item{scenario}{One of \code{"low"}, \code{"central"} (default), \code{"high"}.}
 
-\item{schedule}{One of \code{"standard"} (default), \code{"health"},
-\code{"catastrophic"}.}
+\item{schedule}{One of \code{"standard"} (default), \code{"health"} or
+\code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
 
 \item{base_year}{Optional integer base year for monetary values
 (e.g. \code{2024}). If supplied, carbon values are rebased via
@@ -51,8 +51,8 @@ years <- 2024:2030
 gb_carbon_npv(emissions, years, base_year = 2024)
 }
 \references{
-DESNZ (2023). Valuation of Energy Use and Greenhouse
-Gas Emissions for Appraisal (November 2023). HM Treasury (2026).
+DESNZ (2026). Valuation of Energy Use and Greenhouse
+Gas Emissions for Appraisal (updated 2 November 2026). HM Treasury (2026).
 The Green Book, chapter 8 (Valuation of social costs and social
 benefits).
 }

@@ -22,8 +22,10 @@
 #' - PV costs and PV benefits are consistent with NPV
 #'
 #' Warnings flag suspicious patterns: missing base year, unusual
-#' optimism bias values, METB outside 0 to 50 percent, very long
-#' horizons (> 100 years).
+#' optimism bias values, and a marginal excess tax burden applied to
+#' costs (the Green Book sets no METB rate and says the costs of raising
+#' public funds should not generally be included). Very long horizons
+#' (> 100 years) are noted for information.
 #'
 #' @family appraisal
 #' @seealso [gb_appraise()].
@@ -52,7 +54,7 @@ gb_validate <- function(appraisal) {
     add("error", "length", "cashflow and years differ in length")
   }
 
-  valid_schedules <- c("standard", "health", "catastrophic")
+  valid_schedules <- c("standard", "health", "reduced")
   if (!appraisal$schedule %in% valid_schedules) {
     add("error", "schedule",
         sprintf("schedule '%s' is not one of: %s",
@@ -117,11 +119,26 @@ gb_validate <- function(appraisal) {
     }
   }
 
+  if (isTRUE(appraisal$metb_applied)) {
+    add("warning", "metb",
+        paste("a marginal excess tax burden was applied to costs; the Green Book",
+              "sets no METB rate and says the costs of raising public funds should",
+              "not generally be included (2026 edition, paragraph 6.44)"))
+  }
+
   horizon <- length(appraisal$cashflow)
   if (horizon > 100) {
+    legacy <- !is.null(appraisal$vintage) &&
+      !appraisal$vintage %in% c("2026", "2026-10")
     add("info", "horizon",
-        sprintf("horizon is %d years; consider a lower-rate sensitivity test for long-horizon impacts",
-                horizon))
+        if (legacy) {
+          sprintf(paste("horizon is %d years; the pre-October 2026 guidance asks for",
+                        "a sensitivity test with the reduced schedule (pure time",
+                        "preference excluded) for long horizons"), horizon)
+        } else {
+          sprintf("horizon is %d years; the October 2026 schedule does not discount beyond year 125",
+                  horizon)
+        })
   }
 
   out <- list(
@@ -129,7 +146,7 @@ gb_validate <- function(appraisal) {
     errors = errors,
     warnings = warnings,
     info = info,
-    n_checks = 8L
+    n_checks = 9L
   )
   class(out) <- c("gb_validation", "list")
   out

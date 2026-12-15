@@ -19,7 +19,8 @@ value per year).}
 \item{years}{Integer vector of years matching \code{cashflow}. Defaults
 to \verb{0, 1, ..., length(cashflow) - 1}.}
 
-\item{schedule}{One of \code{"standard"}, \code{"health"}, \code{"catastrophic"}.}
+\item{schedule}{One of \code{"standard"} (default), \code{"health"} or
+\code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
 
 \item{base_year}{Optional integer recording the price base year for
 the cashflow (e.g. \code{2024}). Stored on the returned object.}
