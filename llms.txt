@@ -1,0 +1,51 @@
+# greenbook
+
+> Implements cost-benefit analysis primitives from HM Treasury Green Book guidance (HM Treasury, 2026): the kinked Social Time Preference Rate (STPR) as revised in October 2026, with the earlier schedule retained for reproducibility, discount factors, net present value (NPV), equivalent annual cost, and real-terms rebasing using the GDP deflator. Install with `install.packages("greenbook")`.
+
+Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/greenbook/main/llms-full.txt
+
+Version: 0.3.0. License: MIT.
+
+## Functions
+
+- [`gb_apply_ob()`](https://charlescoverdale.github.io/greenbook/reference/gb_apply_ob.html): Apply an optimism bias uplift to a cost stream
+- [`gb_appraise()`](https://charlescoverdale.github.io/greenbook/reference/gb_appraise.html): Full Green Book appraisal in one call
+- [`gb_carbon_npv()`](https://charlescoverdale.github.io/greenbook/reference/gb_carbon_npv.html): Net present value of an emissions path
+- [`gb_carbon_value()`](https://charlescoverdale.github.io/greenbook/reference/gb_carbon_value.html): DESNZ carbon value for appraisal
+- [`gb_categories()`](https://charlescoverdale.github.io/greenbook/reference/gb_categories.html): Available optimism bias categories
+- [`gb_compare()`](https://charlescoverdale.github.io/greenbook/reference/gb_compare.html): Compare multiple appraisal options
+- [`gb_cost_per_unit()`](https://charlescoverdale.github.io/greenbook/reference/gb_cost_per_unit.html): Cost per unit delivered
+- [`gb_data_versions()`](https://charlescoverdale.github.io/greenbook/reference/gb_data_versions.html): Vintage of bundled parameter tables
+- [`gb_deflator()`](https://charlescoverdale.github.io/greenbook/reference/gb_deflator.html): GDP deflator factor between two years
+- [`gb_discount()`](https://charlescoverdale.github.io/greenbook/reference/gb_discount.html): Apply discount factors to a stream
+- [`gb_discount_factor()`](https://charlescoverdale.github.io/greenbook/reference/gb_discount_factor.html): Discount factor under the kinked STPR
+- [`gb_dist_weight()`](https://charlescoverdale.github.io/greenbook/reference/gb_dist_weight.html): Distributional weight for a recipient income
+- [`gb_dist_weighted_npv()`](https://charlescoverdale.github.io/greenbook/reference/gb_dist_weighted_npv.html): Distributionally-weighted net present value
+- [`gb_eanc()`](https://charlescoverdale.github.io/greenbook/reference/gb_eanc.html): Equivalent annual net cost (or benefit)
+- [`gb_economic_case()`](https://charlescoverdale.github.io/greenbook/reference/gb_economic_case.html): Render an appraisal as a Five Case Model economic case
+- [`gb_headline()`](https://charlescoverdale.github.io/greenbook/reference/gb_headline.html): One-page headline summary of an appraisal
+- [`gb_health_uplift()`](https://charlescoverdale.github.io/greenbook/reference/gb_health_uplift.html): Uprate future health values by 2 percent a year
+- [`gb_metb()`](https://charlescoverdale.github.io/greenbook/reference/gb_metb.html): Apply a marginal excess tax burden to public expenditure
+- [`gb_npv()`](https://charlescoverdale.github.io/greenbook/reference/gb_npv.html): Net present value
+- [`gb_optimism_bias()`](https://charlescoverdale.github.io/greenbook/reference/gb_optimism_bias.html): Optimism bias for a project category
+- [`gb_place_based()`](https://charlescoverdale.github.io/greenbook/reference/gb_place_based.html): Aggregate sub-projects into a place-based business case
+- [`gb_progression()`](https://charlescoverdale.github.io/greenbook/reference/gb_progression.html): Track an appraisal across SOC, OBC, and FBC stages
+- [`gb_qaly()`](https://charlescoverdale.github.io/greenbook/reference/gb_qaly.html): Value of a Quality-Adjusted Life Year
+- [`gb_real()`](https://charlescoverdale.github.io/greenbook/reference/gb_real.html): Convert nominal values to real
+- [`gb_rebase()`](https://charlescoverdale.github.io/greenbook/reference/gb_rebase.html): Rebase a real-terms series to a different base year
+- [`gb_risk_register()`](https://charlescoverdale.github.io/greenbook/reference/gb_risk_register.html): Build a risk register with monetised exposure
+- [`gb_schedule_table()`](https://charlescoverdale.github.io/greenbook/reference/gb_schedule_table.html): Tibble of the STPR schedule
+- [`gb_sensitivity_ob()`](https://charlescoverdale.github.io/greenbook/reference/gb_sensitivity_ob.html): Optimism bias sensitivity sweep
+- [`gb_stpr()`](https://charlescoverdale.github.io/greenbook/reference/gb_stpr.html): Social Time Preference Rate
+- [`gb_to_excel()`](https://charlescoverdale.github.io/greenbook/reference/gb_to_excel.html): Export an appraisal to Excel
+- [`gb_to_latex()`](https://charlescoverdale.github.io/greenbook/reference/gb_to_latex.html): Render an appraisal as a LaTeX table
+- [`gb_to_word()`](https://charlescoverdale.github.io/greenbook/reference/gb_to_word.html): Export an appraisal to Word
+- [`gb_validate()`](https://charlescoverdale.github.io/greenbook/reference/gb_validate.html): Lint a Green Book appraisal for common errors
+- [`gb_vpf()`](https://charlescoverdale.github.io/greenbook/reference/gb_vpf.html): Value of Preventing a Fatality
+- [`gb_wellby()`](https://charlescoverdale.github.io/greenbook/reference/gb_wellby.html): Wellbeing valuation in GBP (WELLBY)
+
+## Documentation
+
+- [Full reference](https://charlescoverdale.github.io/greenbook/reference/)
+- [GitHub](https://github.com/charlescoverdale/greenbook)
+- [CRAN](https://CRAN.R-project.org/package=greenbook)

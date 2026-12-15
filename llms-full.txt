@@ -1,6 +1,6 @@
 # greenbook: full API reference
 
-> Implements cost-benefit analysis primitives from HM Treasury Green Book guidance (HM Treasury, 2026): the kinked Social Time Preference Rate (STPR) as revised in October 2026, with the earlier sche...
+> Implements cost-benefit analysis primitives from HM Treasury Green Book guidance (HM Treasury, 2026): the kinked Social Time Preference Rate (STPR) as revised in October 2026, with the earlier schedule retained for reproducibility, discount factors, net present value (NPV), equivalent annual cost, and real-terms rebasing using the GDP deflator.
 
 - Version: 0.3.0
 - Install: `install.packages("greenbook")`
