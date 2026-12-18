@@ -49,11 +49,11 @@ test_that("QALY and NICE values match their sources", {
   expect_true(all(is.na(q$base_year[q$scenario != "dhsc"])))
 })
 
-test_that("VPF matches TAG data book v2.03, Table A4.1.1", {
+test_that("VPF matches TAG data book v2.04, Table A4.1.1", {
   v <- utils::read.csv(system.file("extdata", "vpf.csv", package = "greenbook"),
                        stringsAsFactors = FALSE)
-  expect_equal(v$value_gbp[v$series == "central"], 2483360)
-  expect_equal(v$value_gbp[v$series == "total"], 2652796)
+  expect_equal(v$value_gbp[v$series == "central"], 2480451)
+  expect_equal(v$value_gbp[v$series == "total"], 2649735)
   expect_equal(unique(v$price_base), 2023L)
   expect_equal(unique(v$value_year), 2023L)
 })

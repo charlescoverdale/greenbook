@@ -1,3 +1,12 @@
+# greenbook (development version)
+
+* `gb_vpf()` now returns the DfT TAG data book v2.04 (December 2026),
+  Table A4.1.1: GBP 2,480,451 for willingness to pay (was GBP 2,483,360
+  in v2.03) and GBP 2,649,735 in total (was GBP 2,652,796), still in
+  2023 prices and 2023 values. **Results change** by -0.12% for any
+  appraisal that values fatalities; DfT's change log does not itemise the
+  revision. `gb_data_versions()` records the new edition.
+
 # greenbook 0.3.0
 
 This release corrects bundled values and labels that did not match their

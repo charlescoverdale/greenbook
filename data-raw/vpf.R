@@ -4,7 +4,7 @@
 # "Average value of prevention per casualty by severity and element of
 # cost". Page: https://www.gov.uk/government/publications/tag-data-book
 #
-# TAG publishes one price base and one value year (v2.03, May 2026: 2023
+# TAG publishes one price base and one value year (v2.04, December 2026: 2023
 # prices and 2023 values). Only those published figures are bundled.
 # gb_vpf() rebases them to other price years with gb_deflator(); it does
 # not uprate them for growth in real income between value years, which
@@ -17,8 +17,8 @@
 library(readxl)
 
 # Latest TAG data book attachment URL (update on each release).
-url <- "https://assets.publishing.service.gov.uk/media/6a576e102f6185941a9a6569/tag-data-book-v2-03.xlsm"
-release <- "v2.03 (May 2026)"
+url <- "https://assets.publishing.service.gov.uk/media/6b22b57179d576f302ed27fd/tag-data-book-v2-04.xlsm"
+release <- "v2.04 (December 2026)"
 
 local_file <- tempfile(fileext = ".xlsm")
 download.file(url, local_file, mode = "wb", quiet = TRUE)

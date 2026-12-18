@@ -57,9 +57,9 @@ gb_wellby <- function(life_satisfaction_change, persons, years = 1,
 #' Value of Preventing a Fatality
 #'
 #' Returns DfT's Value of Preventing a Fatality (VPF) from the TAG data
-#' book, optionally rebased to another year's prices. TAG v2.03 (May
-#' 2026) gives GBP 2,483,360 for the willingness-to-pay element and
-#' GBP 2,652,796 in total, both in 2023 prices and 2023 values.
+#' book, optionally rebased to another year's prices. TAG v2.04 (December
+#' 2026) gives GBP 2,480,451 for the willingness-to-pay element and
+#' GBP 2,649,735 in total, both in 2023 prices and 2023 values.
 #'
 #' @param year Integer scalar. The year whose prices the value is
 #'   expressed in. Default `2023`, TAG's published price base, which
@@ -80,8 +80,8 @@ gb_wellby <- function(life_satisfaction_change, persons, years = 1,
 #' 2 percent a year and labelled as that year's prices; that series had
 #' no published source and has been removed.
 #'
-#' @references Department for Transport (2026). TAG data book v2.03
-#'   (May 2026), Table A4.1.1, Average value of prevention per casualty
+#' @references Department for Transport (2026). TAG data book v2.04
+#'   (December 2026), Table A4.1.1, Average value of prevention per casualty
 #'   by severity and element of cost.
 #'   \url{https://www.gov.uk/government/publications/tag-data-book}
 #'
