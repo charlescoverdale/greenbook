@@ -124,7 +124,7 @@ Every parameter table is sourced from a published HMT, DfT, or DESNZ workbook. `
 | WELLBY (10k / 13k / 16k, 2019 prices) | HMT Wellbeing Guidance for Appraisal, July 2021 |
 | QALY (70k in 2020-21 prices) | HMT Green Book, October 2026, paragraph 8.57 |
 | NICE cost-effectiveness range (25k to 35k per QALY gained) | NICE health technology evaluations manual (PMG36), updated March 2026 |
-| VPF (2,483,360 willingness to pay; 2,652,796 total; 2023 prices and values) | DfT TAG data book v2.03, May 2026, Table A4.1.1 |
+| VPF (2,480,451 willingness to pay; 2,649,735 total; 2023 prices and values) | DfT TAG data book v2.04, December 2026, Table A4.1.1 |
 | DESNZ carbon (2020-2050, 2025 prices) | DESNZ Valuation of Energy Use and GHG Emissions for Appraisal, data tables 1 to 18 (October 2026), Table 3 |
 
 `data-raw/` contains the refresh scripts: each downloads the published workbook, parses the relevant sheet, and rewrites the bundled CSV.
