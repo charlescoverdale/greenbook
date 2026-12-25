@@ -81,7 +81,7 @@ book and the value of a Quality-Adjusted Life Year (QALY) from the
 Green Book.
 
 ```{r}
-gb_vpf()                   # TAG v2.03: GBP 2,483,360 (2023 prices)
+gb_vpf()                   # TAG v2.04: GBP 2,480,451 (2023 prices)
 gb_vpf(series = "total")   # with net output and medical costs
 gb_vpf(2025)               # the 2023 value in 2025 prices
 
@@ -110,6 +110,6 @@ gb_data_versions()
 The bundled DESNZ carbon path is from the data tables 1 to 18
 (October 2026, Table 3), 2020 to 2050, in 2025 prices.
 
-The VPF is the DfT TAG data book v2.03 (May 2026), Table A4.1.1:
-GBP 2,483,360 for willingness to pay and GBP 2,652,796 in total, in
+The VPF is the DfT TAG data book v2.04 (December 2026), Table A4.1.1:
+GBP 2,480,451 for willingness to pay and GBP 2,649,735 in total, in
 2023 prices and 2023 values.

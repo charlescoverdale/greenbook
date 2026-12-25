@@ -23,18 +23,18 @@ test_that("gb_wellby errors on bad scenario", {
   expect_error(gb_wellby(1, 1, scenario = "wrong"))
 })
 
-test_that("gb_vpf returns the TAG v2.03 figures in 2023 prices", {
-  # TAG data book v2.03 (May 2026), Table A4.1.1, fatal row: willingness to
-  # pay 2,483,359.51 (cell E27); total 2,652,796.19 (cell G27).
-  expect_equal(gb_vpf(), 2483360)
-  expect_equal(gb_vpf(2023), 2483360)
-  expect_equal(gb_vpf(series = "total"), 2652796)
+test_that("gb_vpf returns the TAG v2.04 figures in 2023 prices", {
+  # TAG data book v2.04 (December 2026), Table A4.1.1, fatal row: willingness to
+  # pay 2,480,451.04; total 2,649,735.05.
+  expect_equal(gb_vpf(), 2480451)
+  expect_equal(gb_vpf(2023), 2480451)
+  expect_equal(gb_vpf(series = "total"), 2649735)
 })
 
 test_that("gb_vpf rebases the price year with the deflator only", {
-  expect_equal(gb_vpf(2025), 2483360 * gb_deflator(2023, 2025))
+  expect_equal(gb_vpf(2025), 2480451 * gb_deflator(2023, 2025))
   expect_equal(gb_vpf(2018, series = "total"),
-               2652796 * gb_deflator(2023, 2018))
+               2649735 * gb_deflator(2023, 2018))
 })
 
 test_that("gb_vpf errors outside the deflator range and on bad input", {
