@@ -6,7 +6,8 @@
 #' settlements, regional packages) where individual projects are
 #' interdependent.
 #'
-#' @param ... `gb_appraisal` objects representing sub-projects.
+#' @param ... `gb_appraisal` objects representing sub-projects, made with
+#'   [gb_appraise()] so that each carries its PV costs and PV benefits.
 #'   Pass as named arguments to label each.
 #' @param place Character scalar. Place name (e.g. `"Greater
 #'   Manchester"`). Optional.
@@ -42,13 +43,22 @@ gb_place_based <- function(..., place = NULL, synergy = 0) {
   if (length(projects) < 1L) {
     cli::cli_abort("{.fn gb_place_based} requires at least one project.")
   }
-  if (is.null(names(projects)) || any(!nzchar(names(projects)))) {
-    names(projects) <- paste0("project_", seq_along(projects))
-  }
+  names(projects) <- .fill_names(projects, "project_")
   for (i in seq_along(projects)) {
     if (!inherits(projects[[i]], "gb_appraisal")) {
       cli::cli_abort("All inputs must be {.cls gb_appraisal} objects.")
     }
+  }
+
+  no_pv <- vapply(projects, function(a) {
+    is.null(a$pv_costs) || is.null(a$pv_benefits)
+  }, logical(1))
+  if (any(no_pv)) {
+    cli::cli_abort(c(
+      "{.val {names(projects)[no_pv]}} {?has/have} no PV costs and benefits to add up.",
+      "i" = "Objects from {.fn gb_npv}, {.fn gb_carbon_npv} and {.fn gb_dist_weighted_npv} hold net cashflows only.",
+      "i" = "Build each project with {.fn gb_appraise}, passing costs and benefits separately."
+    ))
   }
 
   rows <- lapply(seq_along(projects), function(i) {
@@ -64,8 +74,8 @@ gb_place_based <- function(..., place = NULL, synergy = 0) {
   })
   tbl <- do.call(rbind, rows)
 
-  total_pv_costs <- sum(tbl$pv_costs, na.rm = TRUE)
-  total_pv_benefits <- sum(tbl$pv_benefits, na.rm = TRUE) * (1 + synergy)
+  total_pv_costs <- sum(tbl$pv_costs)
+  total_pv_benefits <- sum(tbl$pv_benefits) * (1 + synergy)
   aggregate_npv <- total_pv_benefits - total_pv_costs
   aggregate_bcr <- if (total_pv_costs > 0) total_pv_benefits / total_pv_costs else NA_real_
 

@@ -15,8 +15,8 @@ gb_discount(
 \item{values}{Numeric vector of cashflow values (real terms, base
 year fixed).}
 
-\item{years}{Integer vector of years from the base year. Defaults
-to \verb{0, 1, 2, ...}.}
+\item{years}{Integer vector of years from the base year (\code{0}, \code{1},
+\code{2}, ...), not calendar years. Defaults to \verb{0, 1, 2, ...}.}
 
 \item{schedule}{One of \code{"standard"} (default), \code{"health"} or
 \code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}

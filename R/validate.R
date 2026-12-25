@@ -103,7 +103,9 @@ gb_validate <- function(appraisal) {
 
   if (!is.null(appraisal$pv_costs) && !is.null(appraisal$pv_benefits)) {
     expected_npv <- appraisal$pv_benefits - appraisal$pv_costs
-    if (abs(expected_npv - appraisal$npv) > 1e-6) {
+    # Rounding error grows with the size of the sums, so the tolerance does too
+    size <- max(abs(appraisal$pv_costs), abs(appraisal$pv_benefits))
+    if (abs(expected_npv - appraisal$npv) > max(1e-6, 1e-10 * size)) {
       add("error", "npv_consistency",
           sprintf("NPV (%g) does not equal PV benefits (%g) minus PV costs (%g)",
                   appraisal$npv, appraisal$pv_benefits, appraisal$pv_costs))
@@ -111,7 +113,8 @@ gb_validate <- function(appraisal) {
   }
 
   if (!is.null(appraisal$optimism_bias)) {
-    ob <- appraisal$optimism_bias
+    # The published range is for the figure before mitigation
+    ob <- appraisal$optimism_bias_unmitigated %||% appraisal$optimism_bias
     if (ob < 0 || ob > 3) {
       add("warning", "ob_range",
           sprintf("optimism bias %.1f%% is outside 0%% to 300%%; check for unit error",
@@ -126,7 +129,7 @@ gb_validate <- function(appraisal) {
               "not generally be included (2026 edition, paragraph 6.44)"))
   }
 
-  horizon <- length(appraisal$cashflow)
+  horizon <- .horizon(appraisal)
   if (horizon > 100) {
     legacy <- !is.null(appraisal$vintage) &&
       !appraisal$vintage %in% c("2026", "2026-10")

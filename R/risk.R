@@ -18,7 +18,8 @@
 #' monetised exposure for the OBC and FBC stages. `gb_risk_register`
 #' standardises the structure: every risk has an id, a probability,
 #' a monetary impact, and an expected loss. Aggregation is by category
-#' if the column is present.
+#' if the column is present; risks with a missing category are grouped as
+#' `"uncategorised"`.
 #'
 #' @references HM Treasury (2018). The Orange Book: Management of
 #'   Risk - Principles and Concepts.
@@ -57,9 +58,13 @@ gb_risk_register <- function(risks, appraisal = NULL) {
 
   by_category <- NULL
   if ("category" %in% names(risks)) {
+    # aggregate() drops rows with a missing group, which would understate the total
+    grouped <- risks
+    grouped$category <- as.character(grouped$category)
+    grouped$category[is.na(grouped$category)] <- "uncategorised"
     by_category <- stats::aggregate(
       cbind(impact_gbp, expected_loss) ~ category,
-      data = risks,
+      data = grouped,
       FUN = sum
     )
   }

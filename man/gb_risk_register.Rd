@@ -28,7 +28,8 @@ HM Treasury business case guidance requires a risk register with
 monetised exposure for the OBC and FBC stages. \code{gb_risk_register}
 standardises the structure: every risk has an id, a probability,
 a monetary impact, and an expected loss. Aggregation is by category
-if the column is present.
+if the column is present; risks with a missing category are grouped as
+\code{"uncategorised"}.
 }
 \examples{
 risks <- data.frame(

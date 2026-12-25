@@ -8,7 +8,9 @@
 #'
 #' @return A `gb_headline` object with elements `npv`, `bcr`,
 #'   `eanc`, `payback_year`, `optimism_bias`, `metb_applied`,
-#'   `vintage`, `base_year`, `horizon`.
+#'   `vintage`, `base_year`, `horizon`. `payback_year` is the year from
+#'   which cumulative present value stays above zero, or `NA` if it does
+#'   not end above zero. `horizon` counts the years from first to last.
 #'
 #' @family reporting
 #' @seealso [gb_appraise()], [gb_to_latex()], [gb_to_excel()].
@@ -21,17 +23,9 @@ gb_headline <- function(appraisal) {
   if (!inherits(appraisal, "gb_appraisal")) {
     cli::cli_abort("{.arg appraisal} must be a {.cls gb_appraisal}.")
   }
-  horizon <- length(appraisal$cashflow)
-  cumulative <- cumsum(appraisal$pv)
-  payback_year <- if (any(cumulative > 0)) {
-    appraisal$years[which(cumulative > 0)[1]]
-  } else {
-    NA_integer_
-  }
-  eanc <- tryCatch(
-    gb_eanc(appraisal, years = horizon - 1L),
-    error = function(e) NA_real_
-  )
+  horizon <- .horizon(appraisal)
+  payback_year <- .payback_year(appraisal$pv, appraisal$years)
+  eanc <- tryCatch(gb_eanc(appraisal), error = function(e) NA_real_)
 
   out <- list(
     npv = appraisal$npv,
@@ -48,6 +42,16 @@ gb_headline <- function(appraisal) {
   out
 }
 
+# First year from which cumulative PV stays above zero, NA if it never does
+.payback_year <- function(pv, years) {
+  yrs <- sort(unique(years))
+  by_year <- vapply(yrs, function(y) sum(pv[years == y]), numeric(1))
+  not_yet <- which(cumsum(by_year) <= 0)
+  if (length(not_yet) == 0L) return(yrs[1])
+  if (max(not_yet) == length(yrs)) return(NA_integer_)
+  yrs[max(not_yet) + 1L]
+}
+
 #' @export
 print.gb_headline <- function(x, ...) {
   npv_str <- .format_gbp(x$npv)
@@ -62,7 +66,7 @@ print.gb_headline <- function(x, ...) {
   if (!is.na(x$payback_year)) {
     cli::cli_text("Payback: year {.val {x$payback_year}}")
   } else {
-    cli::cli_text("Payback: never (cumulative PV does not turn positive)")
+    cli::cli_text("Payback: never (cumulative PV does not end above zero)")
   }
   if (!is.null(x$optimism_bias)) {
     cli::cli_text("Optimism bias applied: {ob_str}")
@@ -84,7 +88,8 @@ print.gb_headline <- function(x, ...) {
 #' @param units_delivered Numeric scalar. The total quantity of the
 #'   output being delivered (e.g. QALYs gained, tCO2e abated,
 #'   WELLBYs added, jobs created).
-#' @param unit Character. Label for the unit (used in print).
+#' @param unit Character. Label for the unit. Kept for the reader of the
+#'   code: the function returns a plain number, so it is not shown.
 #'
 #' @return Numeric scalar: PV cost / units delivered, in GBP per
 #'   unit.
@@ -111,7 +116,8 @@ gb_cost_per_unit <- function(appraisal, units_delivered, unit = "unit") {
 #' Render an appraisal as a LaTeX table
 #'
 #' @param appraisal A `gb_appraisal` object.
-#' @param caption Optional table caption.
+#' @param caption Optional table caption. Written as given, so escape
+#'   characters that are special in LaTeX, such as `&` and `%`.
 #' @param label Optional LaTeX label for cross-referencing.
 #'
 #' @return A character scalar containing a LaTeX `tabular`
@@ -136,7 +142,7 @@ gb_to_latex <- function(appraisal, caption = NULL, label = NULL) {
       sprintf("BCR & %.2f \\\\", appraisal$bcr)
     },
     sprintf("Schedule & %s \\\\", appraisal$schedule),
-    sprintf("Horizon & %d years \\\\", length(appraisal$cashflow)),
+    sprintf("Horizon & %d years \\\\", .horizon(appraisal)),
     if (!is.null(appraisal$base_year)) {
       sprintf("Base year & %s \\\\", appraisal$base_year)
     },
@@ -211,7 +217,7 @@ gb_to_excel <- function(appraisal, file) {
       if (!is.null(appraisal$bcr) && !is.na(appraisal$bcr))
         sprintf("%.2f", appraisal$bcr) else NA,
       appraisal$schedule,
-      length(appraisal$cashflow),
+      .horizon(appraisal),
       appraisal$base_year %||% NA,
       appraisal$vintage,
       if (!is.null(appraisal$optimism_bias))
@@ -285,15 +291,19 @@ gb_to_word <- function(appraisal, file) {
   }
 
   summary_df <- data.frame(
-    Metric = c("NPV", "BCR", "Schedule", "Horizon", "Base year", "Vintage"),
+    Metric = c("NPV", "BCR", "Schedule", "Horizon", "Base year", "Vintage",
+               "Optimism bias", "METB applied"),
     Value = c(
       .format_gbp(appraisal$npv),
       if (!is.null(appraisal$bcr) && !is.na(appraisal$bcr))
         sprintf("%.2f", appraisal$bcr) else "n/a",
       appraisal$schedule,
-      sprintf("%d years", length(appraisal$cashflow)),
+      sprintf("%d years", .horizon(appraisal)),
       as.character(appraisal$base_year %||% "not set"),
-      sprintf("Green Book %s", appraisal$vintage)
+      sprintf("Green Book %s", appraisal$vintage),
+      if (!is.null(appraisal$optimism_bias))
+        sprintf("%.0f%%", 100 * appraisal$optimism_bias) else "none",
+      if (isTRUE(appraisal$metb_applied)) "yes" else "no"
     ),
     stringsAsFactors = FALSE
   )

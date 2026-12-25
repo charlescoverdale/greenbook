@@ -12,7 +12,7 @@
 #' @param ... Passed to `gb_appraise()`.
 #'
 #' @return A `gb_sensitivity_ob` object: a list with elements
-#'   `mitigations`, `npv`, `bcr`, `costs_pv`.
+#'   `mitigations`, `npv`, `bcr`, `pv_costs`.
 #'
 #' @family appraisal
 #' @seealso [gb_appraise()], [gb_apply_ob()].

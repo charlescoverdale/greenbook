@@ -50,6 +50,12 @@ gb_discount_factor <- function(years, schedule = "standard", base_year = 0L,
 
   rel <- as.integer(years - base_year)
   if (length(rel) == 0L) return(numeric(0))
+  if (any(rel >= 1900L)) {
+    cli::cli_abort(c(
+      "{.arg years} must count from the start of the appraisal (0, 1, 2, ...), not calendar years.",
+      "i" = "Subtract the first year, for example {.code years - min(years)}."
+    ))
+  }
 
   max_y <- max(rel)
   if (max_y == 0L) return(rep_len(1, length(rel)))
@@ -68,8 +74,8 @@ gb_discount_factor <- function(years, schedule = "standard", base_year = 0L,
 #'
 #' @param values Numeric vector of cashflow values (real terms, base
 #'   year fixed).
-#' @param years Integer vector of years from the base year. Defaults
-#'   to `0, 1, 2, ...`.
+#' @param years Integer vector of years from the base year (`0`, `1`,
+#'   `2`, ...), not calendar years. Defaults to `0, 1, 2, ...`.
 #' @param schedule One of `"standard"` (default), `"health"` or
 #'   `"reduced"`. See [gb_stpr()].
 #' @param vintage Discounting vintage, `"2026-10"` (default) or
@@ -102,8 +108,9 @@ gb_discount <- function(values, years = seq_along(values) - 1L, schedule = "stan
 #'
 #' @param cashflow Numeric vector of net cashflows in real terms (one
 #'   value per year).
-#' @param years Integer vector of years matching `cashflow`. Defaults
-#'   to `0, 1, ..., length(cashflow) - 1`.
+#' @param years Integer vector of years matching `cashflow`, counted from
+#'   the start of the appraisal (`0`, `1`, `2`, ...), not calendar years.
+#'   Defaults to `0, 1, ..., length(cashflow) - 1`.
 #' @param schedule One of `"standard"` (default), `"health"` or
 #'   `"reduced"`. See [gb_stpr()].
 #' @param base_year Optional integer recording the price base year for
@@ -162,7 +169,7 @@ gb_npv <- function(cashflow,
 #'
 #' @param npv Either a numeric scalar NPV, or a `gb_appraisal` object.
 #' @param years Project horizon in years. If `npv` is a `gb_appraisal`
-#'   and `years` is missing, `length(npv$cashflow) - 1L` is used.
+#'   and `years` is missing, its last year, `max(npv$years)`, is used.
 #' @param schedule One of `"standard"` (default), `"health"` or
 #'   `"reduced"`. See [gb_stpr()].
 #' @param vintage Discounting vintage, `"2026-10"` (default) or `"2003"`.
@@ -189,7 +196,7 @@ gb_eanc <- function(npv, years, schedule = "standard", vintage = "2026-10") {
   if (inherits(npv, "gb_appraisal")) {
     npv_val <- npv$npv
     if (missing(years) || is.null(years)) {
-      years <- length(npv$cashflow) - 1L
+      years <- max(npv$years)
     }
     schedule <- npv$schedule %||% schedule
     vintage <- npv$vintage %||% vintage

@@ -2,6 +2,17 @@
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
+# Years from first to last, whatever order the rows are in or how many are left out
+.horizon <- function(x) as.integer(max(x$years) - min(x$years) + 1)
+
+# Label only the unnamed elements of a list
+.fill_names <- function(x, prefix) {
+  nm <- names(x) %||% rep("", length(x))
+  blank <- is.na(nm) | !nzchar(nm)
+  nm[blank] <- paste0(prefix, seq_along(x))[blank]
+  nm
+}
+
 # Path to bundled CSV in inst/extdata
 .gb_extdata <- function(file) {
   path <- system.file("extdata", file, package = "greenbook")
@@ -76,8 +87,9 @@ validate_year <- function(years, arg = "years", min_year = 0L, max_year = NULL) 
 # GBP formatter for print methods. Charles's house style: "GBP 45m" / "GBP 250k".
 .format_gbp <- function(x, digits = 1) {
   if (length(x) != 1L || !is.finite(x)) return(format(x))
-  if (abs(x) >= 1e9) return(sprintf("GBP %.2fbn", x / 1e9))
-  if (abs(x) >= 1e6) return(sprintf("GBP %.2fm", x / 1e6))
-  if (abs(x) >= 1e3) return(sprintf("GBP %.1fk", x / 1e3))
+  # Compare the rounded figure, so 999,999.90 is "GBP 1.00m" not "GBP 1000.0k"
+  if (round(abs(x) / 1e6, 2) >= 1000) return(sprintf("GBP %.2fbn", x / 1e9))
+  if (round(abs(x) / 1e3, 1) >= 1000) return(sprintf("GBP %.2fm", x / 1e6))
+  if (round(abs(x), digits) >= 1000) return(sprintf("GBP %.1fk", x / 1e3))
   sprintf(paste0("GBP %.", digits, "f"), x)
 }

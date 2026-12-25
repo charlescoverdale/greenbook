@@ -26,8 +26,9 @@ numbers; \code{gb_appraise()} handles the netting.}
 \item{benefits}{Numeric vector of benefit values per period.
 Same length as \code{costs}.}
 
-\item{years}{Optional integer vector of years. Defaults to
-\code{0:(length(costs) - 1)}.}
+\item{years}{Optional integer vector of years counted from the start
+of the appraisal (\code{0}, \code{1}, \code{2}, ...), not calendar years. Defaults
+to \code{0:(length(costs) - 1)}.}
 
 \item{schedule}{One of \code{"standard"} (default), \code{"health"} or
 \code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
@@ -59,7 +60,10 @@ returned object.}
 \value{
 A \code{gb_appraisal} object with extra fields \code{bcr},
 \code{pv_costs}, \code{pv_benefits}, \code{costs}, \code{benefits},
-\code{optimism_bias}, \code{metb_applied}.
+\code{optimism_bias}, \code{metb_applied}. \code{optimism_bias} is the uplift
+applied to costs, after mitigation. When \code{ob} is supplied,
+\code{optimism_bias_unmitigated} and \code{ob_mitigation} record the two
+figures behind it.
 }
 \description{
 Runs an end-to-end appraisal: optionally applies optimism bias to

@@ -74,14 +74,14 @@ print.gb_economic_case <- function(x, ...) {
 
   cli::cli_h2("Critical success factors")
   if (!is.null(x$critical_success_factors)) {
-    for (csf in x$critical_success_factors) cli::cli_li(csf)
+    for (csf in x$critical_success_factors) cli::cli_li("{csf}")
   } else {
     cli::cli_alert_info("Not specified")
   }
 
   cli::cli_h2("Options considered")
   if (!is.null(x$options_considered)) {
-    for (o in x$options_considered) cli::cli_li(o)
+    for (o in x$options_considered) cli::cli_li("{o}")
   } else {
     cli::cli_alert_info("Not specified")
   }
@@ -96,12 +96,12 @@ print.gb_economic_case <- function(x, ...) {
 
   if (!is.null(x$vfm_statement)) {
     cli::cli_h2("Value for money")
-    cli::cli_text(x$vfm_statement)
+    cli::cli_text("{x$vfm_statement}")
   }
 
   if (!is.null(x$recommendation)) {
     cli::cli_h2("Recommendation")
-    cli::cli_text(x$recommendation)
+    cli::cli_text("{x$recommendation}")
   }
 
   invisible(x)

@@ -16,8 +16,9 @@ gb_npv(
 \item{cashflow}{Numeric vector of net cashflows in real terms (one
 value per year).}
 
-\item{years}{Integer vector of years matching \code{cashflow}. Defaults
-to \verb{0, 1, ..., length(cashflow) - 1}.}
+\item{years}{Integer vector of years matching \code{cashflow}, counted from
+the start of the appraisal (\code{0}, \code{1}, \code{2}, ...), not calendar years.
+Defaults to \verb{0, 1, ..., length(cashflow) - 1}.}
 
 \item{schedule}{One of \code{"standard"} (default), \code{"health"} or
 \code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}

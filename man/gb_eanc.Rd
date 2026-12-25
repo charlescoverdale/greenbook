@@ -10,7 +10,7 @@ gb_eanc(npv, years, schedule = "standard", vintage = "2026-10")
 \item{npv}{Either a numeric scalar NPV, or a \code{gb_appraisal} object.}
 
 \item{years}{Project horizon in years. If \code{npv} is a \code{gb_appraisal}
-and \code{years} is missing, \code{length(npv$cashflow) - 1L} is used.}
+and \code{years} is missing, its last year, \code{max(npv$years)}, is used.}
 
 \item{schedule}{One of \code{"standard"} (default), \code{"health"} or
 \code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}

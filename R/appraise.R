@@ -10,8 +10,9 @@
 #'   numbers; `gb_appraise()` handles the netting.
 #' @param benefits Numeric vector of benefit values per period.
 #'   Same length as `costs`.
-#' @param years Optional integer vector of years. Defaults to
-#'   `0:(length(costs) - 1)`.
+#' @param years Optional integer vector of years counted from the start
+#'   of the appraisal (`0`, `1`, `2`, ...), not calendar years. Defaults
+#'   to `0:(length(costs) - 1)`.
 #' @param schedule One of `"standard"` (default), `"health"` or
 #'   `"reduced"`. See [gb_stpr()].
 #' @param ob Optional. Either a category name (character) or a
@@ -34,7 +35,10 @@
 #'
 #' @return A `gb_appraisal` object with extra fields `bcr`,
 #'   `pv_costs`, `pv_benefits`, `costs`, `benefits`,
-#'   `optimism_bias`, `metb_applied`.
+#'   `optimism_bias`, `metb_applied`. `optimism_bias` is the uplift
+#'   applied to costs, after mitigation. When `ob` is supplied,
+#'   `optimism_bias_unmitigated` and `ob_mitigation` record the two
+#'   figures behind it.
 #'
 #' @references
 #' HM Treasury (2026). The Green Book: Central Government Guidance
@@ -112,7 +116,9 @@ gb_appraise <- function(costs, benefits,
     schedule = schedule,
     base_year = base_year,
     vintage = vintage,
-    optimism_bias = ob_pct_used,
+    optimism_bias = if (!is.null(ob_pct_used)) ob_pct_used * (1 - ob_mitigation),
+    optimism_bias_unmitigated = ob_pct_used,
+    ob_mitigation = if (!is.null(ob_pct_used)) ob_mitigation,
     metb_applied = isTRUE(metb)
   )
   class(out) <- c("gb_appraisal", "list")

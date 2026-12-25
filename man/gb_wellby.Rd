@@ -40,6 +40,15 @@ satisfaction on a 0 to 10 scale, for one person, for one year.
 The central published unit value is GBP 13,000 in 2019 prices,
 with a low-high sensitivity of GBP 10,000 to GBP 16,000.
 }
+\details{
+Rebasing changes only the price base. HMT's guidance (July 2021,
+section on price year and discounting) also uprates the 2019 value by
+growth in real GDP per head, raised to the power 1.3. greenbook does
+not apply that uplift, so \code{gb_wellby(1, 1, base_year = 2025)} is the
+2019 value in 2025 prices. For the full uprating, multiply the result
+by \verb{(GDP per head in base_year / GDP per head in 2019)^1.3}, with GDP
+per head in real terms.
+}
 \examples{
 # 1-point lift in life satisfaction for 100 people for 5 years
 gb_wellby(1, persons = 100, years = 5)

@@ -1,5 +1,60 @@
 # greenbook (development version)
 
+## Bug fixes
+
+These came from an audit of every exported function against independent
+calculations. Discount factors, NPVs, BCRs and bundled values were all
+correct; the faults were in what was reported around them.
+
+* `gb_appraise()` now reports the optimism bias applied after mitigation.
+  It reported the figure before mitigation, so a 51% uplift with half
+  mitigated showed as 51% instead of 25.5% in `gb_headline()`,
+  `summary()`, the exports and `gb_progression()`. The NPV was always
+  right. The earlier figure is kept as `optimism_bias_unmitigated`.
+
+* `gb_place_based()` stops when a project has no PV costs and benefits,
+  as with objects from `gb_npv()`. It left those projects out of the
+  aggregate without a message.
+
+* `gb_eanc()`, `gb_headline()` and `gb_compare()` use the last year as the
+  horizon for the equivalent annual cost, not the number of cashflows.
+  **Results change** when `years` has gaps or does not start at 0: GBP 10
+  a year in years 1 to 5 gave 12.32 and now gives 10. Printed horizons
+  count the years from first to last.
+
+* `gb_carbon_npv()` without `base_year` records 2025, the price year of
+  the DESNZ values, not the first emission year. The help page now says
+  that the present value is as at the first emission year.
+
+* Calendar years passed as `years` now stop with an explanation. With
+  `vintage = "2003"` they discounted every value to about zero.
+
+* `gb_headline()` payback is the year from which cumulative present value
+  stays above zero, whatever order the rows are in. An early gain that was
+  later lost used to count as payback.
+
+* `gb_validate()` no longer reports a rounding error as an NPV mismatch on
+  appraisals of about GBP 1bn a year.
+
+* `gb_risk_register()` groups risks with a missing category as
+  "uncategorised", so the category totals add up.
+
+* `gb_dist_weight()` and `gb_dist_weighted_npv()` warn when every income is
+  the same and no reference is given, because every weight is then 1.
+
+* `gb_to_word()` includes optimism bias and METB, as the other exports do.
+
+* `gb_economic_case()` prints text containing braces as written, rather
+  than running it as code.
+
+* `gb_compare()` and `gb_place_based()` keep the names they are given when
+  only some options are named.
+
+* `gb_wellby()` help now says that HMT's uplift for growth in GDP per head
+  is not applied.
+
+## Data
+
 * `gb_vpf()` now returns the DfT TAG data book v2.04 (December 2026),
   Table A4.1.1: GBP 2,480,451 for willingness to pay (was GBP 2,483,360
   in v2.03) and GBP 2,649,735 in total (was GBP 2,652,796), still in

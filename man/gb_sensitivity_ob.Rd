@@ -26,7 +26,7 @@ fractions to test. Default \code{c(0, 0.25, 0.5, 0.75, 1.0)}.}
 }
 \value{
 A \code{gb_sensitivity_ob} object: a list with elements
-\code{mitigations}, \code{npv}, \code{bcr}, \code{costs_pv}.
+\code{mitigations}, \code{npv}, \code{bcr}, \code{pv_costs}.
 }
 \description{
 Recomputes an appraisal across a vector of optimism bias

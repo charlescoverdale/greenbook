@@ -21,7 +21,9 @@ of income. Default \code{1.25}.}
 \item{income_data}{Optional numeric vector. Reference income
 distribution for computing the median. Use, e.g., the ONS
 household disposable income distribution. If \code{NULL} (default),
-the median of \code{income} is used.}
+the median of \code{income} is used, so if every income is the same all
+weights are 1 (with a warning). The Green Book compares with the
+national median.}
 }
 \value{
 A numeric vector of weights, same length as \code{income}.

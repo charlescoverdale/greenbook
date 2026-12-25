@@ -7,7 +7,8 @@
 gb_place_based(..., place = NULL, synergy = 0)
 }
 \arguments{
-\item{...}{\code{gb_appraisal} objects representing sub-projects.
+\item{...}{\code{gb_appraisal} objects representing sub-projects, made with
+\code{\link[=gb_appraise]{gb_appraise()}} so that each carries its PV costs and PV benefits.
 Pass as named arguments to label each.}
 
 \item{place}{Character scalar. Place name (e.g. \code{"Greater Manchester"}). Optional.}

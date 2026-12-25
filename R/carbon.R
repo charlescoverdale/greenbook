@@ -77,14 +77,25 @@ gb_carbon_value <- function(year, scenario = "central", base_year = NULL) {
 #'   `"reduced"`. See [gb_stpr()].
 #' @param vintage Discounting vintage, `"2026-10"` (default) or `"2003"`.
 #'   See [gb_stpr()].
-#' @param base_year Optional integer base year for monetary values
+#' @param base_year Optional integer price base year for monetary values
 #'   (e.g. `2024`). If supplied, carbon values are rebased via
-#'   `gb_deflator()`.
+#'   `gb_deflator()`. If `NULL`, values stay in the published 2025
+#'   prices and the result records 2025. This sets the prices only, not
+#'   the year discounted to: see Details.
 #' @param sign Character. `"cost"` (default) treats positive
 #'   `emissions` as a cost (negative cashflow); `"benefit"` treats
 #'   positive as avoided emissions (positive cashflow).
 #'
 #' @return A `gb_appraisal` object.
+#'
+#' @details
+#' The present value is as at the first year in `years`. If the rest of
+#' the appraisal starts earlier, value the emissions with
+#' [gb_carbon_value()] and discount them from the appraisal's own start
+#' year, for example for an appraisal starting in 2024:
+#' `gb_npv(-emissions * gb_carbon_value(years), years = years - 2024)`.
+#' Adding the two present values without this step overstates the carbon
+#' cost.
 #'
 #' @references DESNZ (2026). Valuation of Energy Use and Greenhouse
 #'   Gas Emissions for Appraisal (updated 2 November 2026). HM Treasury (2026).
@@ -120,7 +131,8 @@ gb_carbon_npv <- function(emissions, years,
 
   rel_years <- years - min(years)
   app <- gb_npv(cashflow, years = rel_years, schedule = schedule,
-                base_year = base_year %||% min(years), vintage = vintage)
+                base_year = base_year %||% .read_carbon()$base_year[1],
+                vintage = vintage)
   app$emissions <- emissions
   app$years_calendar <- years
   app$carbon_scenario <- scenario

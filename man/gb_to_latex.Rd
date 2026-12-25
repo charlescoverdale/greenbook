@@ -9,7 +9,8 @@ gb_to_latex(appraisal, caption = NULL, label = NULL)
 \arguments{
 \item{appraisal}{A \code{gb_appraisal} object.}
 
-\item{caption}{Optional table caption.}
+\item{caption}{Optional table caption. Written as given, so escape
+characters that are special in LaTeX, such as \code{&} and \verb{\%}.}
 
 \item{label}{Optional LaTeX label for cross-referencing.}
 }

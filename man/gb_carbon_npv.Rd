@@ -25,9 +25,11 @@ gb_carbon_npv(
 \item{schedule}{One of \code{"standard"} (default), \code{"health"} or
 \code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
 
-\item{base_year}{Optional integer base year for monetary values
+\item{base_year}{Optional integer price base year for monetary values
 (e.g. \code{2024}). If supplied, carbon values are rebased via
-\code{gb_deflator()}.}
+\code{gb_deflator()}. If \code{NULL}, values stay in the published 2025
+prices and the result records 2025. This sets the prices only, not
+the year discounted to: see Details.}
 
 \item{sign}{Character. \code{"cost"} (default) treats positive
 \code{emissions} as a cost (negative cashflow); \code{"benefit"} treats
@@ -43,6 +45,15 @@ A \code{gb_appraisal} object.
 Multiplies an emissions vector (tCO2e per year) by the DESNZ
 carbon value at each year, then discounts under the kinked STPR.
 Returns a \code{gb_appraisal} object.
+}
+\details{
+The present value is as at the first year in \code{years}. If the rest of
+the appraisal starts earlier, value the emissions with
+\code{\link[=gb_carbon_value]{gb_carbon_value()}} and discount them from the appraisal's own start
+year, for example for an appraisal starting in 2024:
+\code{gb_npv(-emissions * gb_carbon_value(years), years = years - 2024)}.
+Adding the two present values without this step overstates the carbon
+cost.
 }
 \examples{
 # 100 tCO2e emitted each year from 2024 to 2030

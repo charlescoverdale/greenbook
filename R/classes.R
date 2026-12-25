@@ -1,9 +1,9 @@
 #' @export
 print.gb_appraisal <- function(x, ...) {
   npv_str <- .format_gbp(x$npv)
-  horizon <- length(x$cashflow)
-  year_first <- x$years[1]
-  year_last <- x$years[length(x$years)]
+  horizon <- .horizon(x)
+  year_first <- min(x$years)
+  year_last <- max(x$years)
   cli::cli_h1("Green Book appraisal")
   cli::cli_text("NPV (real, {.field {x$schedule}} schedule): {.val {npv_str}}")
   cli::cli_text("Horizon: {.val {horizon}} years (year {.val {year_first}} to {.val {year_last}})")
@@ -24,9 +24,9 @@ summary.gb_appraisal <- function(object, ...) {
   }
   cat(sprintf("Schedule     : %s\n", object$schedule))
   cat(sprintf("Horizon      : %d years (year %s to %s)\n",
-              length(object$cashflow),
-              object$years[1],
-              object$years[length(object$years)]))
+              .horizon(object),
+              min(object$years),
+              max(object$years)))
   if (!is.null(object$base_year)) {
     cat(sprintf("Base year    : %s\n", object$base_year))
   }
@@ -60,6 +60,6 @@ summary.gb_appraisal <- function(object, ...) {
 format.gb_appraisal <- function(x, ...) {
   sprintf("<gb_appraisal: NPV = %s, %d years, %s>",
           .format_gbp(x$npv),
-          length(x$cashflow),
+          .horizon(x),
           x$schedule)
 }

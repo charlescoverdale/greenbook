@@ -13,7 +13,8 @@ gb_cost_per_unit(appraisal, units_delivered, unit = "unit")
 output being delivered (e.g. QALYs gained, tCO2e abated,
 WELLBYs added, jobs created).}
 
-\item{unit}{Character. Label for the unit (used in print).}
+\item{unit}{Character. Label for the unit. Kept for the reader of the
+code: the function returns a plain number, so it is not shown.}
 }
 \value{
 Numeric scalar: PV cost / units delivered, in GBP per

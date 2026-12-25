@@ -24,7 +24,9 @@
 #' @param income_data Optional numeric vector. Reference income
 #'   distribution for computing the median. Use, e.g., the ONS
 #'   household disposable income distribution. If `NULL` (default),
-#'   the median of `income` is used.
+#'   the median of `income` is used, so if every income is the same all
+#'   weights are 1 (with a warning). The Green Book compares with the
+#'   national median.
 #'
 #' @return A numeric vector of weights, same length as `income`.
 #'
@@ -59,6 +61,12 @@ gb_dist_weight <- function(income, eta = 1.25, reference = "median",
       ref_income <- stats::median(income_data)
     } else {
       ref_income <- stats::median(income)
+      if (length(unique(income)) == 1L) {
+        cli::cli_warn(c(
+          "All incomes are the same and there is nothing to compare them with, so every weight is 1.",
+          "i" = "Supply the national income distribution in {.arg income_data}, or a national median in {.arg reference}."
+        ))
+      }
     }
   } else if (is.numeric(reference) && length(reference) == 1L) {
     if (reference <= 0) cli::cli_abort("{.arg reference} must be > 0.")
@@ -84,7 +92,9 @@ gb_dist_weight <- function(income, eta = 1.25, reference = "median",
 #'   `"reduced"`. See [gb_stpr()].
 #' @param reference Reference income strategy passed to
 #'   `gb_dist_weight()`.
-#' @param income_data Optional reference income distribution.
+#' @param income_data Optional reference income distribution. Needed (or a
+#'   numeric `reference`) when every recipient has the same income: see
+#'   [gb_dist_weight()].
 #' @param vintage Discounting vintage, `"2026-10"` (default) or `"2003"`.
 #'   See [gb_stpr()].
 #' @param base_year Optional integer base year stored on the result.

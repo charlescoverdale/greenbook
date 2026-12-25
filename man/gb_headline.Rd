@@ -12,7 +12,9 @@ gb_headline(appraisal)
 \value{
 A \code{gb_headline} object with elements \code{npv}, \code{bcr},
 \code{eanc}, \code{payback_year}, \code{optimism_bias}, \code{metb_applied},
-\code{vintage}, \code{base_year}, \code{horizon}.
+\code{vintage}, \code{base_year}, \code{horizon}. \code{payback_year} is the year from
+which cumulative present value stays above zero, or \code{NA} if it does
+not end above zero. \code{horizon} counts the years from first to last.
 }
 \description{
 Returns the headline numbers a Green Book reviewer or steering

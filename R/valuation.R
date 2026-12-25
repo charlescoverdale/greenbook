@@ -21,6 +21,15 @@
 #' @return A numeric scalar or vector: the WELLBY value in GBP at
 #'   the requested base year.
 #'
+#' @details
+#' Rebasing changes only the price base. HMT's guidance (July 2021,
+#' section on price year and discounting) also uprates the 2019 value by
+#' growth in real GDP per head, raised to the power 1.3. greenbook does
+#' not apply that uplift, so `gb_wellby(1, 1, base_year = 2025)` is the
+#' 2019 value in 2025 prices. For the full uprating, multiply the result
+#' by `(GDP per head in base_year / GDP per head in 2019)^1.3`, with GDP
+#' per head in real terms.
+#'
 #' @references HM Treasury (2021). Wellbeing Guidance for Appraisal:
 #'   Supplementary Green Book Guidance.
 #'

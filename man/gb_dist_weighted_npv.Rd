@@ -30,7 +30,9 @@ Must have the same length as \code{cashflow}.}
 \item{reference}{Reference income strategy passed to
 \code{gb_dist_weight()}.}
 
-\item{income_data}{Optional reference income distribution.}
+\item{income_data}{Optional reference income distribution. Needed (or a
+numeric \code{reference}) when every recipient has the same income: see
+\code{\link[=gb_dist_weight]{gb_dist_weight()}}.}
 
 \item{vintage}{Discounting vintage, \code{"2026-10"} (default) or \code{"2003"}.
 See \code{\link[=gb_stpr]{gb_stpr()}}.}

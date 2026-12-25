@@ -39,9 +39,7 @@ gb_compare <- function(..., by = "npv") {
   if (length(options) < 2L) {
     cli::cli_abort("{.fn gb_compare} requires at least two appraisals.")
   }
-  if (is.null(names(options)) || any(!nzchar(names(options)))) {
-    names(options) <- paste0("option_", seq_along(options))
-  }
+  names(options) <- .fill_names(options, "option_")
   for (i in seq_along(options)) {
     if (!inherits(options[[i]], "gb_appraisal")) {
       cli::cli_abort("All inputs must be {.cls gb_appraisal} objects.")
@@ -50,11 +48,7 @@ gb_compare <- function(..., by = "npv") {
 
   rows <- lapply(seq_along(options), function(i) {
     a <- options[[i]]
-    horizon <- length(a$cashflow)
-    eanc <- tryCatch(
-      gb_eanc(a, years = horizon - 1L),
-      error = function(e) NA_real_
-    )
+    eanc <- tryCatch(gb_eanc(a), error = function(e) NA_real_)
     data.frame(
       option = names(options)[i],
       npv = a$npv,
