@@ -59,8 +59,10 @@ gb_economic_case(
 )
 }
 \references{
-HM Treasury (2018). Guide to Developing the Project
-Business Case (Five Case Model).
+HM Treasury (2026). Guidance on developing business cases
+for projects and programmes, which sets out the Five Case Model. It
+replaced the 2018 project and programme guides in June 2026.
+\url{https://www.gov.uk/government/publications/guidance-on-developing-business-cases}
 }
 \seealso{
 \code{\link[=gb_appraise]{gb_appraise()}}, \code{\link[=gb_compare]{gb_compare()}}.

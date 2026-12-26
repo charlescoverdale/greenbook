@@ -24,10 +24,12 @@ aggregate exposure. Optionally applied to a \code{gb_appraisal} to
 produce a risk-adjusted NPV.
 }
 \details{
-HM Treasury business case guidance requires a risk register with
-monetised exposure for the OBC and FBC stages. \code{gb_risk_register}
-standardises the structure: every risk has an id, a probability,
-a monetary impact, and an expected loss. Aggregation is by category
+HM Treasury's guidance on developing business cases asks for a risk
+register that records how likely each risk is, its impact and who owns
+it (paragraph 11.29). It does not ask for a monetary value per risk.
+\code{gb_risk_register} adds one: every risk has an id, a probability, a
+monetary impact, and an expected loss (probability times impact). Put
+the owner in a column of your own. Aggregation is by category
 if the column is present; risks with a missing category are grouped as
 \code{"uncategorised"}.
 }
@@ -42,8 +44,12 @@ risks <- data.frame(
 gb_risk_register(risks)
 }
 \references{
-HM Treasury (2018). The Orange Book: Management of
-Risk - Principles and Concepts.
+HM Treasury (2026). Guidance on developing business cases for projects
+and programmes, paragraph 11.29.
+\url{https://www.gov.uk/government/publications/guidance-on-developing-business-cases}
+
+HM Government (2023). The Orange Book: Management of Risk - Principles
+and Concepts. \url{https://www.gov.uk/government/publications/orange-book}
 }
 \seealso{
 \code{\link[=gb_appraise]{gb_appraise()}}.

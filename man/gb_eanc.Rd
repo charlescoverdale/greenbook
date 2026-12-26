@@ -28,16 +28,17 @@ Converts a present value to an annualised equivalent over a fixed
 horizon under the STPR. Used to compare options of different
 durations.
 }
+\section{Source}{
+
+The formula is the present value divided by the sum of the discount
+factors over the horizon. Neither the Green Book (October 2026) nor its
+supplementary guidance on discounting mentions equivalent annual cost,
+so do not cite them for it.
+}
+
 \examples{
 app <- gb_npv(c(-100, 30, 30, 30, 30, 30))
 gb_eanc(app)
-}
-\references{
-HM Treasury. Supplementary Green Book Guidance:
-Discounting. Equivalent annual cost does not appear in the main
-text of the 2026 Green Book, which merged most annexes into the
-core chapters.
-\url{https://www.gov.uk/government/publications/green-book-supplementary-guidance-discounting}
 }
 \seealso{
 \code{\link[=gb_npv]{gb_npv()}}, \code{\link[=gb_appraise]{gb_appraise()}}.

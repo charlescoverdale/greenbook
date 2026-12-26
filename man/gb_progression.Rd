@@ -41,8 +41,10 @@ fbc <- gb_appraise(c(100, 0, 0, 0, 0), c(0, 30, 30, 30, 30),
 gb_progression(soc, obc, fbc)
 }
 \references{
-HM Treasury (2018). Guide to Developing the Project
-Business Case (Green Book supplementary guidance).
+HM Treasury (2026). Guidance on developing business cases
+for projects and programmes. It replaced the 2018 project and
+programme guides in June 2026.
+\url{https://www.gov.uk/government/publications/guidance-on-developing-business-cases}
 }
 \seealso{
 \code{\link[=gb_appraise]{gb_appraise()}}.

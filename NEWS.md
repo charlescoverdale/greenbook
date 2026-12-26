@@ -1,5 +1,25 @@
 # greenbook (development version)
 
+## Corrected references
+
+Every reference in the help pages was looked up. Five were wrong:
+
+* `gb_risk_register()` cited a 2018 edition of the Orange Book. There is
+  none: the current edition is from May 2023. The help also said HM
+  Treasury requires a monetary value for each risk, which it does not.
+* `gb_apply_ob()` cited an "Annex A2" that the optimism bias guidance does
+  not have. Mitigation factors are in paragraphs 3.12 to 3.14.
+* `gb_eanc()` cited the discounting guidance, which does not mention
+  equivalent annual cost. The help now gives the formula instead.
+* `gb_place_based()` said the Green Book introduced place-based business
+  cases. They have their own guidance, published in October 2026. The help
+  now explains how its measure of synergy differs from this function's.
+* `gb_dist_weight()` dated Acland and Greenberg 2024. The paper came out in
+  2023, and now has its volume, pages and DOI.
+
+`gb_progression()` and `gb_economic_case()` now cite the June 2026 business
+case guidance, which replaced the 2018 guides.
+
 ## Bug fixes
 
 These came from an audit of every exported function against independent

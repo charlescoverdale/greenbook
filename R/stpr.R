@@ -60,9 +60,12 @@
 #' updated 28 October 2026, paragraphs 3.2, 3.8 and 3.10.
 #' \url{https://www.gov.uk/government/publications/green-book-supplementary-guidance-discounting}
 #'
-#' HM Treasury (2026). Green Book supplementary guidance: discounting,
-#' February 2026, Tables 3.A and 3.B (the `"2003"` health and reduced
-#' schedules).
+#' HM Treasury (2022). The Green Book: Central Government Guidance on
+#' Appraisal and Evaluation, Annex A6, Table 5 (the `"2003"` standard,
+#' health and reduced schedules, to year 125). The February 2026 edition of
+#' the discounting guidance repeated them (Tables 3.A and 3.B) and went on
+#' beyond year 125. HM Treasury has since replaced that edition and it is no
+#' longer online.
 #'
 #' Freeman, M. C. and Groom, B. (2026). Green Book Discount Rate Review:
 #' Summary of Findings and Recommendations. HM Treasury.

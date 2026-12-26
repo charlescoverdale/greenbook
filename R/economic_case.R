@@ -28,8 +28,10 @@
 #' judgment, recommended option. `gb_economic_case` wraps the
 #' appraisal with the sections a reviewer expects to see.
 #'
-#' @references HM Treasury (2018). Guide to Developing the Project
-#'   Business Case (Five Case Model).
+#' @references HM Treasury (2026). Guidance on developing business cases
+#'   for projects and programmes, which sets out the Five Case Model. It
+#'   replaced the 2018 project and programme guides in June 2026.
+#'   \url{https://www.gov.uk/government/publications/guidance-on-developing-business-cases}
 #'
 #' @family appraisal
 #' @seealso [gb_appraise()], [gb_compare()].

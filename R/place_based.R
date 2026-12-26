@@ -1,10 +1,16 @@
 #' Aggregate sub-projects into a place-based business case
 #'
 #' Combines multiple `gb_appraisal` objects into a single portfolio
-#' appraisal. Introduced in the 2026 Green Book as a recognised
-#' business case structure for places (city deals, devolved
-#' settlements, regional packages) where individual projects are
-#' interdependent.
+#' appraisal, for a place where several projects are delivered together.
+#'
+#' HM Treasury's guidance on place-based business cases (October 2026,
+#' Annex A) asks for each project to be appraised on its own, and then the
+#' whole package. It measures package synergy as the net present social
+#' value of the package less the sum of the projects' own values. Here that
+#' is `aggregate_npv - sum(per_project$npv)`. The `synergy` argument is a
+#' shortcut that is not in the guidance: it raises or lowers total benefits
+#' by a percentage. Where the projects change each other's costs or
+#' benefits, appraise the package itself with [gb_appraise()].
 #'
 #' @param ... `gb_appraisal` objects representing sub-projects, made with
 #'   [gb_appraise()] so that each carries its PV costs and PV benefits.
@@ -19,8 +25,9 @@
 #'   `place`, `aggregate_npv`, `aggregate_bcr`, `per_project`,
 #'   `synergy`.
 #'
-#' @references HM Treasury (2026). The Green Book, on place-based
-#'   business cases.
+#' @references HM Treasury (2026). Developing place-based business cases,
+#'   Annex A, paragraphs A.4 to A.12.
+#'   \url{https://www.gov.uk/government/publications/guidance-on-developing-place-based-business-cases}
 #'
 #' @family appraisal
 #' @seealso [gb_appraise()], [gb_compare()].

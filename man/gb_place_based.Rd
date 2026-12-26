@@ -24,10 +24,17 @@ A \code{gb_place_based} object with elements \code{projects},
 }
 \description{
 Combines multiple \code{gb_appraisal} objects into a single portfolio
-appraisal. Introduced in the 2026 Green Book as a recognised
-business case structure for places (city deals, devolved
-settlements, regional packages) where individual projects are
-interdependent.
+appraisal, for a place where several projects are delivered together.
+}
+\details{
+HM Treasury's guidance on place-based business cases (October 2026,
+Annex A) asks for each project to be appraised on its own, and then the
+whole package. It measures package synergy as the net present social
+value of the package less the sum of the projects' own values. Here that
+is \code{aggregate_npv - sum(per_project$npv)}. The \code{synergy} argument is a
+shortcut that is not in the guidance: it raises or lowers total benefits
+by a percentage. Where the projects change each other's costs or
+benefits, appraise the package itself with \code{\link[=gb_appraise]{gb_appraise()}}.
 }
 \examples{
 transport <- gb_appraise(c(100, 0, 0, 0, 0), c(0, 30, 30, 30, 30))
@@ -37,8 +44,9 @@ gb_place_based(transport = transport, housing = housing,
                skills = skills, place = "Example City")
 }
 \references{
-HM Treasury (2026). The Green Book, on place-based
-business cases.
+HM Treasury (2026). Developing place-based business cases,
+Annex A, paragraphs A.4 to A.12.
+\url{https://www.gov.uk/government/publications/guidance-on-developing-place-based-business-cases}
 }
 \seealso{
 \code{\link[=gb_appraise]{gb_appraise()}}, \code{\link[=gb_compare]{gb_compare()}}.

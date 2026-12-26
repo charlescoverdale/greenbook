@@ -2,7 +2,7 @@
 
 > Implements cost-benefit analysis primitives from HM Treasury Green Book guidance (HM Treasury, 2026): the kinked Social Time Preference Rate (STPR) as revised in October 2026, with the earlier schedule retained for reproducibility, discount factors, net present value (NPV), equivalent annual cost, and real-terms rebasing using the GDP deflator.
 
-- Version: 0.3.0
+- Version: 0.3.0.9000
 - Install: `install.packages("greenbook")`
 - CRAN: https://CRAN.R-project.org/package=greenbook
 - GitHub: https://github.com/charlescoverdale/greenbook
@@ -73,7 +73,7 @@ gb_appraise(
 
 - `costs`: Numeric vector of cost values per period (real terms, base year fixed). Sign convention: enter as positive numbers; `gb_appraise()` handles the netting.
 - `benefits`: Numeric vector of benefit values per period. Same length as `costs`.
-- `years`: Optional integer vector of years. Defaults to `0:(length(costs) - 1)`.
+- `years`: Optional integer vector of years counted from the start of the appraisal (`0`, `1`, `2`, ...), not calendar years. Defaults to `0:(length(costs) - 1)`.
 - `schedule`: One of `"standard"` (default), `"health"` or `"reduced"`. See `gb_stpr()`.
 - `ob`: Optional. Either a category name (character) or a numeric percentage. If supplied, optimism bias uplift is applied to `costs`.
 - `ob_dimension`: One of `"capex"` (default), `"duration"` or `"opex"`. Only used when `ob` is a category name. See `gb_optimism_bias()`.
@@ -85,7 +85,7 @@ gb_appraise(
 
 **Returns**
 
-A `gb_appraisal` object with extra fields `bcr`, `pv_costs`, `pv_benefits`, `costs`, `benefits`, `optimism_bias`, `metb_applied`.
+A `gb_appraisal` object with extra fields `bcr`, `pv_costs`, `pv_benefits`, `costs`, `benefits`, `optimism_bias`, `metb_applied`. `optimism_bias` is the uplift applied to costs, after mitigation. When `ob` is supplied, `optimism_bias_unmitigated` and `ob_mitigation` record the two figures behind it.
 
 **Example**
 
@@ -125,7 +125,7 @@ gb_carbon_npv(
 - `years`: Integer vector of years matching `emissions`.
 - `scenario`: One of `"low"`, `"central"` (default), `"high"`.
 - `schedule`: One of `"standard"` (default), `"health"` or `"reduced"`. See `gb_stpr()`.
-- `base_year`: Optional integer base year for monetary values (e.g. `2024`). If supplied, carbon values are rebased via `gb_deflator()`.
+- `base_year`: Optional integer price base year for monetary values (e.g. `2024`). If supplied, carbon values are rebased via `gb_deflator()`. If `NULL`, values stay in the published 2025 prices and the result records 2025. This sets the prices only, not the year discounted to: see Details.
 - `sign`: Character. `"cost"` (default) treats positive `emissions` as a cost (negative cashflow); `"benefit"` treats positive as avoided emissions (positive cashflow).
 - `vintage`: Discounting vintage, `"2026-10"` (default) or `"2003"`. See `gb_stpr()`.
 
@@ -247,7 +247,7 @@ gb_cost_per_unit(appraisal, units_delivered, unit = "unit")
 
 - `appraisal`: A `gb_appraisal` object.
 - `units_delivered`: Numeric scalar. The total quantity of the output being delivered (e.g. QALYs gained, tCO2e abated, WELLBYs added, jobs created).
-- `unit`: Character. Label for the unit (used in print).
+- `unit`: Character. Label for the unit. Kept for the reader of the code: the function returns a plain number, so it is not shown.
 
 **Returns**
 
@@ -337,7 +337,7 @@ gb_discount(
 **Arguments**
 
 - `values`: Numeric vector of cashflow values (real terms, base year fixed).
-- `years`: Integer vector of years from the base year. Defaults to 0, 1, 2, ....
+- `years`: Integer vector of years from the base year (`0`, `1`, `2`, ...), not calendar years. Defaults to 0, 1, 2, ....
 - `schedule`: One of `"standard"` (default), `"health"` or `"reduced"`. See `gb_stpr()`.
 - `vintage`: Discounting vintage, `"2026-10"` (default) or `"2003"`. See `gb_stpr()`.
 
@@ -408,7 +408,7 @@ gb_dist_weight(income, eta = 1.25, reference = "median", income_data = NULL)
 - `income`: Numeric vector of recipient incomes (positive). Equivalised household disposable income is the conventional measure.
 - `eta`: Numeric scalar. Income elasticity of marginal utility of income. Default `1.25`.
 - `reference`: Either `"median"` (default; use median of `income` or `income_data` if supplied) or a numeric scalar (use that income as reference).
-- `income_data`: Optional numeric vector. Reference income distribution for computing the median. Use, e.g., the ONS household disposable income distribution. If `NULL` (default), the median of `income` is used.
+- `income_data`: Optional numeric vector. Reference income distribution for computing the median. Use, e.g., the ONS household disposable income distribution. If `NULL` (default), the median of `income` is used, so if every income is the same all weights are 1 (with a warning). The Green Book compares with the national median.
 
 **Returns**
 
@@ -452,7 +452,7 @@ gb_dist_weighted_npv(
 - `eta`: Numeric scalar. Default `1.25`.
 - `schedule`: One of `"standard"` (default), `"health"` or `"reduced"`. See `gb_stpr()`.
 - `reference`: Reference income strategy passed to `gb_dist_weight()`.
-- `income_data`: Optional reference income distribution.
+- `income_data`: Optional reference income distribution. Needed (or a numeric `reference`) when every recipient has the same income: see `gb_dist_weight()`.
 - `vintage`: Discounting vintage, `"2026-10"` (default) or `"2003"`. See `gb_stpr()`.
 - `base_year`: Optional integer base year stored on the result.
 
@@ -488,7 +488,7 @@ gb_eanc(npv, years, schedule = "standard", vintage = "2026-10")
 **Arguments**
 
 - `npv`: Either a numeric scalar NPV, or a `gb_appraisal` object.
-- `years`: Project horizon in years. If `npv` is a `gb_appraisal` and `years` is missing, `length(npv$cashflow) - 1L` is used.
+- `years`: Project horizon in years. If `npv` is a `gb_appraisal` and `years` is missing, its last year, `max(npv$years)`, is used.
 - `schedule`: One of `"standard"` (default), `"health"` or `"reduced"`. See `gb_stpr()`.
 - `vintage`: Discounting vintage, `"2026-10"` (default) or `"2003"`. Ignored when `npv` is a `gb_appraisal`, whose own schedule and vintage are used.
 
@@ -569,7 +569,7 @@ gb_headline(appraisal)
 
 **Returns**
 
-A `gb_headline` object with elements `npv`, `bcr`, `eanc`, `payback_year`, `optimism_bias`, `metb_applied`, `vintage`, `base_year`, `horizon`.
+A `gb_headline` object with elements `npv`, `bcr`, `eanc`, `payback_year`, `optimism_bias`, `metb_applied`, `vintage`, `base_year`, `horizon`. `payback_year` is the year from which cumulative present value stays above zero, or `NA` if it does not end above zero. `horizon` counts the years from first to last.
 
 **Example**
 
@@ -664,7 +664,7 @@ gb_npv(
 **Arguments**
 
 - `cashflow`: Numeric vector of net cashflows in real terms (one value per year).
-- `years`: Integer vector of years matching `cashflow`. Defaults to 0, 1, ..., length(cashflow) - 1.
+- `years`: Integer vector of years matching `cashflow`, counted from the start of the appraisal (`0`, `1`, `2`, ...), not calendar years. Defaults to 0, 1, ..., length(cashflow) - 1.
 - `schedule`: One of `"standard"` (default), `"health"` or `"reduced"`. See `gb_stpr()`.
 - `base_year`: Optional integer recording the price base year for the cashflow (e.g. `2024`). Stored on the returned object.
 - `vintage`: Discounting vintage, `"2026-10"` (default) or `"2003"`. Selects the STPR schedule (see `gb_stpr()`) and is stored on the returned object. Before version 0.2.0 this was a label only and defaulted to `"2022"`.
@@ -720,7 +720,7 @@ gb_optimism_bias("outsourcing", dimension = "opex")
 
 **Aggregate sub-projects into a place-based business case**
 
-Combines multiple `gb_appraisal` objects into a single portfolio appraisal. Introduced in the 2026 Green Book as a recognised business case structure for places (city deals, devolved settlements, regional packages) where individual projects are interdependent.
+Combines multiple `gb_appraisal` objects into a single portfolio appraisal, for a place where several projects are delivered together.
 
 **Usage**
 
@@ -730,7 +730,7 @@ gb_place_based(..., place = NULL, synergy = 0)
 
 **Arguments**
 
-- `...`: `gb_appraisal` objects representing sub-projects. Pass as named arguments to label each.
+- `...`: `gb_appraisal` objects representing sub-projects, made with `gb_appraise()` so that each carries its PV costs and PV benefits. Pass as named arguments to label each.
 - `place`: Character scalar. Place name (e.g. `"Greater Manchester"`). Optional.
 - `synergy`: Numeric scalar in [-0.5, 0.5]. Optional uplift applied to aggregate benefits to capture cross-project synergy or drag. Default `0` (additive aggregation).
 
@@ -975,7 +975,7 @@ gb_sensitivity_ob(
 
 **Returns**
 
-A `gb_sensitivity_ob` object: a list with elements `mitigations`, `npv`, `bcr`, `costs_pv`.
+A `gb_sensitivity_ob` object: a list with elements `mitigations`, `npv`, `bcr`, `pv_costs`.
 
 **Example**
 
@@ -1069,7 +1069,7 @@ gb_to_latex(appraisal, caption = NULL, label = NULL)
 **Arguments**
 
 - `appraisal`: A `gb_appraisal` object.
-- `caption`: Optional table caption.
+- `caption`: Optional table caption. Written as given, so escape characters that are special in LaTeX, such as `&` and %.
 - `label`: Optional LaTeX label for cross-referencing.
 
 **Returns**
@@ -1152,7 +1152,7 @@ gb_validate(app)
 
 **Value of Preventing a Fatality**
 
-Returns DfT's Value of Preventing a Fatality (VPF) from the TAG data book, optionally rebased to another year's prices. TAG v2.03 (May 2026) gives GBP 2,483,360 for the willingness-to-pay element and GBP 2,652,796 in total, both in 2023 prices and 2023 values.
+Returns DfT's Value of Preventing a Fatality (VPF) from the TAG data book, optionally rebased to another year's prices. TAG v2.04 (December 2026) gives GBP 2,480,451 for the willingness-to-pay element and GBP 2,649,735 in total, both in 2023 prices and 2023 values.
 
 **Usage**
 

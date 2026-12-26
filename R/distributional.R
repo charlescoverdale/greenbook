@@ -37,9 +37,10 @@
 #' Freeman, M. C. and Groom, B. (2026). Green Book Discount Rate Review:
 #' Technical Annexes. HM Treasury.
 #'
-#' Acland, D. and Greenberg, D.H. (2024). The Elasticity of Marginal
+#' Acland, D. and Greenberg, D.H. (2023). The Elasticity of Marginal
 #' Utility of Income for Distributional Weighting and Social
-#' Discounting: A Meta-Analysis. Journal of Benefit-Cost Analysis.
+#' Discounting: A Meta-Analysis. Journal of Benefit-Cost Analysis, 14(2),
+#' 386-405. \doi{10.1017/bca.2023.29}
 #'
 #' @family distributional
 #' @seealso [gb_dist_weighted_npv()].

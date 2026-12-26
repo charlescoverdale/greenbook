@@ -87,7 +87,7 @@ gb_optimism_bias <- function(category, dimension = "capex", bound = "upper") {
 #'   uplift applied.
 #'
 #' @references HM Treasury (2003). Supplementary Green Book Guidance:
-#'   Optimism Bias, Annex A2 on mitigation factors.
+#'   Optimism Bias, paragraphs 3.12 to 3.14 on mitigation factors.
 #'
 #' @family optimism bias
 #' @seealso [gb_optimism_bias()], [gb_appraise()].
