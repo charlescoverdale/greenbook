@@ -54,5 +54,6 @@ importFrom(cli,
   cli_text,
   cli_warn
 )
+importFrom(rlang,abort)
 importFrom(stats,median)
 importFrom(utils,read.csv)

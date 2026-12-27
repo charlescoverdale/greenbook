@@ -11,9 +11,9 @@ bibentry(
 
 bibentry(
   bibtype      = "Misc",
-  title        = "The Green Book: Central Government Guidance on Appraisal and Evaluation",
+  title        = "The Green Book: UK Government Guidance on Appraisal",
   author       = person(family = "HM Treasury"),
   year         = 2026,
   organization = "HM Treasury",
-  url          = "https://www.gov.uk/government/publications/the-green-book-appraisal-and-evaluation-in-central-government"
+  url          = "https://www.gov.uk/government/publications/the-green-book--2"
 )

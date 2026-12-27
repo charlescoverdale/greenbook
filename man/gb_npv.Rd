@@ -18,13 +18,15 @@ value per year).}
 
 \item{years}{Integer vector of years matching \code{cashflow}, counted from
 the start of the appraisal (\code{0}, \code{1}, \code{2}, ...), not calendar years.
-Defaults to \verb{0, 1, ..., length(cashflow) - 1}.}
+Defaults to \verb{0, 1, ..., length(cashflow) - 1}. A year may appear more
+than once.}
 
 \item{schedule}{One of \code{"standard"} (default), \code{"health"} or
 \code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
 
 \item{base_year}{Optional integer recording the price base year for
-the cashflow (e.g. \code{2024}). Stored on the returned object.}
+the cashflow (e.g. \code{2024}). It is a label, stored on the returned object:
+nothing is rebased.}
 
 \item{vintage}{Discounting vintage, \code{"2026-10"} (default) or \code{"2003"}.
 Selects the STPR schedule (see \code{\link[=gb_stpr]{gb_stpr()}}) and is stored on the

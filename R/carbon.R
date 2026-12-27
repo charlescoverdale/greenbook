@@ -14,16 +14,26 @@
 #' @return Numeric vector of GBP per tCO2e values.
 #'
 #' @details
-#' DESNZ moved to a single consolidated series in November 2023,
-#' superseding the historical traded / non-traded split. The
-#' October 2026 data tables restate that real path in 2025 prices
-#' (ONS September 2026 GDP deflator); earlier releases of this
-#' package returned 2022 prices, which `base_year = 2022` reproduces.
-#' The bundled range is 2020 to 2050.
+#' Since September 2021 the government has published one series, in place of
+#' separate traded and non-traded values. The October 2026 data tables put the
+#' November 2023 path in 2025 prices (ONS September 2026 GDP deflator);
+#' earlier releases of this package returned 2022 prices, which
+#' `base_year = 2022` reproduces.
+#'
+#' The published values cover 2020 to 2050. For later years, the government's
+#' 2021 paper advises growing the 2050 value by 1.5 percent a year in real
+#' terms: `gb_carbon_value(2050) * 1.015^(year - 2050)`. Stopping at 2050
+#' instead leaves out half the value of a 60-year stream of emissions that
+#' starts in 2026.
 #'
 #' @references DESNZ (2026). Valuation of Energy Use and Greenhouse
 #'   Gas Emissions for Appraisal (updated 2 November 2026). Data tables
 #'   1 to 18 (October 2026), Table 3.
+#'
+#'   Department for Business, Energy and Industrial Strategy (2021).
+#'   Valuation of greenhouse gas emissions: for policy appraisal and
+#'   evaluation.
+#'   \url{https://www.gov.uk/government/publications/valuing-greenhouse-gas-emissions-in-policy-appraisal/valuation-of-greenhouse-gas-emissions-for-policy-appraisal-and-evaluation}
 #'
 #' @family carbon
 #' @seealso [gb_carbon_npv()].
@@ -40,9 +50,10 @@ gb_carbon_value <- function(year, scenario = "central", base_year = NULL) {
   tbl <- .read_carbon()
   rng <- range(tbl$year)
   if (any(year < rng[1]) || any(year > rng[2])) {
-    cli::cli_abort(
-      "{.arg year} outside bundled DESNZ carbon value range ({rng[1]} to {rng[2]})."
-    )
+    cli::cli_abort(c(
+      "{.arg year} outside bundled DESNZ carbon value range ({rng[1]} to {rng[2]}).",
+      "i" = if (any(year > rng[2])) "For later years, government guidance grows the 2050 value by 1.5 percent a year: {.code gb_carbon_value(2050) * 1.015^(year - 2050)}."
+    ))
   }
 
   rows <- tbl$scenario == scenario

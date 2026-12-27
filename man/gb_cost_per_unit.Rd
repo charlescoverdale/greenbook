@@ -7,7 +7,10 @@
 gb_cost_per_unit(appraisal, units_delivered, unit = "unit")
 }
 \arguments{
-\item{appraisal}{A \code{gb_appraisal} object.}
+\item{appraisal}{A \code{gb_appraisal} object from \code{\link[=gb_appraise]{gb_appraise()}}. Objects
+that hold only net cashflows, as from \code{\link[=gb_npv]{gb_npv()}}, have no separate
+costs, so the years with a negative net cashflow are used instead. That
+understates the costs when costs and benefits fall in the same year.}
 
 \item{units_delivered}{Numeric scalar. The total quantity of the
 output being delivered (e.g. QALYs gained, tCO2e abated,
@@ -21,13 +24,22 @@ Numeric scalar: PV cost / units delivered, in GBP per
 unit.
 }
 \description{
-Computes a cost-effectiveness ratio: total real cost (PV) per
-unit of monetised or non-monetised output. Standard cross-scheme
-comparator used by HM Treasury reviewers.
+Computes a cost-effectiveness ratio: the PV of costs per unit of
+output. Compare it only between options that meet the same objective
+(Green Book, paragraph 6.99).
+}
+\details{
+The Green Book's net present unit cost (NPUC, Table 10) is the same ratio
+the other way up: quantifiable benefits divided by the PV of costs. Take
+the reciprocal to get it.
 }
 \examples{
 app <- gb_appraise(c(100, 0, 0, 0, 0), c(0, 0, 0, 0, 0))
 gb_cost_per_unit(app, units_delivered = 50, unit = "QALY")
+}
+\references{
+HM Treasury (2026). The Green Book: UK Government Guidance on
+Appraisal (October 2026), Table 10 and paragraph 6.99.
 }
 \seealso{
 \code{\link[=gb_appraise]{gb_appraise()}}.

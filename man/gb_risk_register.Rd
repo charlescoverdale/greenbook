@@ -9,10 +9,14 @@ gb_risk_register(risks, appraisal = NULL)
 \arguments{
 \item{risks}{A data frame with columns \code{id}, \code{description},
 \code{probability} (numeric in \verb{[0, 1]}), \code{impact_gbp} (numeric).
-Optional columns: \code{category}, \code{mitigation} (character).}
+Optional column: \code{category}. Any others are kept but not used. A
+negative impact is a gain, and lowers the expected loss.}
 
 \item{appraisal}{Optional \code{gb_appraisal}. If supplied, returns a
-risk-adjusted NPV: \code{appraisal$npv - sum(probability * impact)}.}
+risk-adjusted NPV: \code{appraisal$npv - sum(probability * impact)}. Give each
+impact as a present value in the appraisal's price year, because it is
+taken straight off the NPV: a loss of GBP 30m in year 30 has a present
+value of GBP 12.4m.}
 }
 \value{
 A \code{gb_risk_register} object.

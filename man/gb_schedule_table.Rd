@@ -2,7 +2,7 @@
 % Please edit documentation in R/lookups.R
 \name{gb_schedule_table}
 \alias{gb_schedule_table}
-\title{Tibble of the STPR schedule}
+\title{Table of the STPR schedule}
 \usage{
 gb_schedule_table(schedule = NULL, vintage = "2026-10")
 }

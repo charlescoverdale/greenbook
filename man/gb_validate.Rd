@@ -14,12 +14,15 @@ A \code{gb_validation} object with elements \code{pass}, \code{errors},
 \code{warnings}, \code{info}, and \code{n_checks}.
 }
 \description{
-Inspects a \code{gb_appraisal} for sign-convention errors, base-year
-alignment, schedule plausibility, and other common authoring
-mistakes. Returns a structured report classifying each check as
-pass, warning, or error.
+Inspects a \code{gb_appraisal} for sign-convention errors, a missing or
+implausible price year, an unknown schedule or vintage, and other common
+authoring mistakes. Returns a structured report of errors, warnings and
+points to note.
 }
 \details{
+It cannot tell whether the costs and benefits you passed were in the
+prices of \code{base_year}: they are plain numbers. See \code{\link[=gb_appraise]{gb_appraise()}}.
+
 Checks performed:
 \itemize{
 \item Cashflow length matches \code{years} length
@@ -36,7 +39,8 @@ Warnings flag suspicious patterns: missing base year, unusual
 optimism bias values, and a marginal excess tax burden applied to
 costs (the Green Book sets no METB rate and says the costs of raising
 public funds should not generally be included). Very long horizons
-(> 100 years) are noted for information.
+(100 years or more) are noted for information, and so is a published
+optimism bias percentage applied to every cost with no \code{other_costs}.
 }
 \examples{
 app <- gb_appraise(c(100, 0, 0, 0, 0), c(0, 30, 30, 30, 30))

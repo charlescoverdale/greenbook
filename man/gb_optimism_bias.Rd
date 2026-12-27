@@ -35,6 +35,12 @@ adjustment, and the guidance treats the upper bound as the starting
 point, reduced as risks are managed.
 }
 \details{
+Use your organisation's own record of past forecast errors if it has one.
+The Green Book offers these figures only for when it does not (October 2026,
+paragraphs 6.79 and 6.80). It also asks for benefits to be lowered and
+programmes lengthened (paragraph 6.78), for which this table has no benefit
+figures.
+
 Table 1 measures optimism bias for outsourcing projects on operating
 expenditure (41 percent upper, 0 percent lower) and gives no works
 duration figure. Before version 0.3.0 this function returned 41
@@ -51,6 +57,9 @@ gb_optimism_bias("outsourcing", dimension = "opex")
 \references{
 HM Treasury (2003). Supplementary Green Book Guidance: Optimism
 Bias, Table 1 and paragraphs 3.3 and 3.10.
+
+HM Treasury (2026). The Green Book: UK Government Guidance on Appraisal
+(October 2026), paragraphs 6.77 to 6.83.
 
 Mott MacDonald (2002). Review of Large Public Procurement in the
 UK. Report commissioned by HM Treasury.

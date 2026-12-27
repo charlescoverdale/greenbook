@@ -25,10 +25,11 @@ Green Book: the kinked STPR, discount factors, NPV, equivalent annual
 cost, GDP-deflator rebasing, optimism bias, distributional weights and
 monetised valuation.
 
-All bundled parameter tables carry vintage metadata. Inspect with:
+The bundled parameter tables come from published documents. This gives the
+date of each; the full table has the source and notes too:
 
 ```{r}
-gb_data_versions()
+gb_data_versions()[, c("dataset", "last_updated")]
 ```
 
 ## The kinked STPR
@@ -74,8 +75,8 @@ df_31 / df_30  # 1 / 1.025 = 0.9756, the year-31 single-period factor
 
 ## Net present value
 
-A simple appraisal: capex of GBP 100 in year 0, annual benefits of
-GBP 30 from year 1 to year 9.
+A simple appraisal: capital spending of GBP 100 in year 0, then benefits
+of GBP 30 a year from year 1 to year 9.
 
 ```{r}
 costs <- c(100, rep(0, 9))
@@ -84,16 +85,53 @@ appraisal <- gb_npv(benefits - costs, base_year = 2024)
 appraisal
 ```
 
-The result is a `gb_appraisal` object with full provenance. Use
-`summary()` for a more detailed view:
+The result is a `gb_appraisal` object, which keeps the cash flow, the
+present values, the schedule, the discounting vintage and the price year.
+Use `summary()` for a more detailed view:
 
 ```{r}
 summary(appraisal)
 ```
 
+## Optimism bias and running costs
+
+`gb_appraise()` takes costs and benefits separately, and can add optimism
+bias. HM Treasury's percentages were measured on capital costs, and its
+guidance multiplies "the present value of the capital costs" by them
+(Optimism Bias, 2003, paragraph 3.16). So give running costs in
+`other_costs`, which is left as it is.
+
+A specialist building costs 100, then 10 a year to run, and brings benefits
+of 17 a year for 60 years:
+
+```{r}
+capital <- c(100, rep(0, 60))
+running <- c(0, rep(10, 60))
+benefits <- c(0, rep(17, 60))
+app <- gb_appraise(capital, benefits, ob = "non_standard_buildings",
+                   other_costs = running)
+summary(app)
+```
+
+If the running costs go in `costs` with the rest, the 51 percent is added to
+60 years of them as well, and the answer changes sign:
+
+```{r}
+gb_appraise(capital + running, benefits, ob = "non_standard_buildings")$npv
+```
+
+For running costs the guidance offers no percentage, except for outsourcing.
+It asks how much they could rise before the proposal stops being worthwhile
+(paragraph 4.1):
+
+```{r}
+app$npv / sum(gb_discount(running))  # as a share of the running costs
+```
+
 ## Equivalent annual net cost
 
-To compare options of different durations, annualise the NPV:
+To compare options of different durations, annualise the NPV. This is
+common practice, but not a Green Book metric:
 
 ```{r}
 gb_eanc(appraisal)
@@ -126,6 +164,5 @@ gb_deflator(from = 2020, to = 2024)
 ## Further reading
 
 The carbon and environment vignette covers carbon values and the
-valuation functions (WELLBY, VPF, QALY). See the package
-[GitHub repository](https://github.com/charlescoverdale/greenbook) for
-the source of every bundled parameter.
+valuation functions (WELLBY, VPF, QALY). `gb_data_versions()` gives the
+source of every bundled parameter.

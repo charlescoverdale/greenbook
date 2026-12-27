@@ -18,10 +18,9 @@ library(greenbook)
 ## Carbon values for appraisal
 
 DESNZ publishes a single consolidated carbon value series with
-low / central / high scenarios. The November 2023 publication
-superseded the historical traded / non-traded split; the October 2026
-data tables restate the same path in 2025 prices.
-`gb_carbon_value()` looks the values up directly:
+low / central / high scenarios. One series replaced separate traded and
+non-traded values in September 2021. The October 2026 data tables put the
+November 2023 path in 2025 prices. `gb_carbon_value()` looks the values up:
 
 ```{r}
 gb_carbon_value(2024)
@@ -34,6 +33,14 @@ year via `base_year`:
 
 ```{r}
 gb_carbon_value(2030, base_year = 2024)
+```
+
+The published values stop at 2050. For later years, the government's 2021
+paper on carbon values advises growing the 2050 value by 1.5 percent a year
+in real terms:
+
+```{r}
+gb_carbon_value(2050) * 1.015^(c(2060, 2070) - 2050)
 ```
 
 ## Net present value of an emissions path
@@ -63,15 +70,27 @@ Wellbeing Guidance for Appraisal, July 2021). Default unit value:
 GBP 13,000 per WELLBY in 2019 prices.
 
 ```{r}
-# 1-point lift in life satisfaction, 100 people, 5 years
-gb_wellby(1, persons = 100, years = 5)
+# 1-point lift in life satisfaction, 100 people, one year
+gb_wellby(1, persons = 100)
 
 # In 2024 prices
-gb_wellby(1, persons = 100, years = 5, base_year = 2024)
+gb_wellby(1, persons = 100, base_year = 2024)
 
 # Sensitivity range
-gb_wellby(1, persons = 100, years = 5, scenario = "low")
-gb_wellby(1, persons = 100, years = 5, scenario = "high")
+gb_wellby(1, persons = 100, scenario = "low")
+gb_wellby(1, persons = 100, scenario = "high")
+```
+
+For an effect that lasts, `years` gives the total with no discounting. The
+2021 guidance discounts wellbeing at the health rate, which starts at 1.5
+percent. HM Treasury withdrew that rate in October 2026 and has not said what
+replaces it for WELLBYs, so say which rate you used:
+
+```{r}
+gb_wellby(1, persons = 100, years = 5)  # undiscounted
+five <- gb_wellby(rep(1, 5), persons = 100)
+sum(gb_discount(five, schedule = "health", vintage = "2003"))  # 2021 guidance
+sum(gb_discount(five))                                         # current STPR
 ```
 
 ## Risk to life and health
@@ -81,13 +100,13 @@ book and the value of a Quality-Adjusted Life Year (QALY) from the
 Green Book.
 
 ```{r}
-gb_vpf()                   # TAG v2.04: GBP 2,480,451 (2023 prices)
+gb_vpf()                   # willingness to pay, TAG v2.04 (2023 prices)
 gb_vpf(series = "total")   # with net output and medical costs
 gb_vpf(2025)               # the 2023 value in 2025 prices
 
-gb_qaly(1)                          # Green Book: GBP 70,000 (2020-21 prices)
+gb_qaly(1)                          # Green Book (2020-21 prices)
 gb_qaly(1, base_year = 2025)        # rebased to 2025 prices
-gb_qaly(1, scenario = "nice_upper") # NICE upper threshold: GBP 35,000
+gb_qaly(1, scenario = "nice_upper") # top of NICE's range
 ```
 
 The Green Book no longer discounts health at a lower rate. Uprate
@@ -99,11 +118,12 @@ health <- gb_health_uplift(gb_qaly(rep(10, 5), base_year = 2025))
 sum(gb_discount(health))
 ```
 
-## Data versions
+## One price year
 
-```{r}
-gb_data_versions()
-```
+These values come in four different price years: carbon in 2025 prices,
+WELLBYs in 2019, the VPF in 2023 and QALYs in 2020-21. `gb_appraise()` adds
+up the numbers it is given, so pass the same `base_year` to each function
+before putting them in one appraisal.
 
 ## Provenance
 

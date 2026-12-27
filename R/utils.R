@@ -2,8 +2,43 @@
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
-# Years from first to last, whatever order the rows are in or how many are left out
-.horizon <- function(x) as.integer(max(x$years) - min(x$years) + 1)
+# Time horizon in years. The Green Book counts it as additional to year 0 (paragraph 6.11)
+.horizon <- function(x) as.integer(max(x$years))
+.years_text <- function(n) sprintf("%d %s", n, if (n == 1L) "year" else "years")
+
+# Compare what a set of appraisals was measured in. Their values can be added or
+# ranked only when these agree.
+.basis_differences <- function(apps) {
+  price <- lapply(apps, function(a) a$base_year)
+  vintage <- vapply(apps, function(a) {
+    v <- a$vintage %||% "2026-10"
+    tryCatch(.stpr_vintage(v), error = function(e) as.character(v)[1])
+  }, character(1))
+  differ <- function(x) length(unique(x)) > 1L
+  c(
+    "price year" = differ(unlist(price)),
+    "discounting vintage" = differ(vintage),
+    "discount schedule" = differ(vapply(apps, function(a) a$schedule %||% "standard", character(1))),
+    "distributional weights" = differ(vapply(apps, function(a) as.numeric(a$eta %||% 0), numeric(1))),
+    "marginal excess tax burden" = differ(vapply(apps, function(a) as.numeric(a$metb_rate %||% 0), numeric(1))),
+    "price year stated" = any(lengths(price) == 0L) && any(lengths(price) > 0L)
+  )
+}
+
+# Warn when appraisals being compared were not measured on the same basis
+.warn_basis <- function(apps, what) {
+  d <- .basis_differences(apps)
+  bad <- setdiff(names(d)[d], "price year stated")
+  if (length(bad) > 0L) {
+    cli::cli_warn(c(
+      "These {what} differ in {bad}, so their NPVs cannot be compared.",
+      "i" = "Appraise them again on one basis first."
+    ))
+  } else if (d[["price year stated"]]) {
+    cli::cli_warn("Some of these {what} have no {.arg base_year}, so greenbook cannot tell whether their prices match.")
+  }
+  invisible(d)
+}
 
 # Label only the unnamed elements of a list
 .fill_names <- function(x, prefix) {
@@ -53,6 +88,14 @@
 
 .read_carbon <- function() {
   utils::read.csv(.gb_extdata("carbon_values.csv"), stringsAsFactors = FALSE)
+}
+
+# A price base year: one whole number, or NULL
+validate_base_year <- function(base_year) {
+  if (is.null(base_year)) return(invisible(NULL))
+  validate_numeric(base_year, "base_year")
+  if (length(base_year) != 1L) cli::cli_abort("{.arg base_year} must be a single year.")
+  validate_year(base_year, "base_year", min_year = 0L)
 }
 
 # Validate numeric vector input

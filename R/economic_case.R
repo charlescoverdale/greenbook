@@ -5,8 +5,8 @@
 #' five cases in the Five Case Model: Strategic, Economic,
 #' Commercial, Financial, Management).
 #'
-#' @param appraisal A `gb_appraisal` (typically from `gb_appraise()`
-#'   or `gb_compare()`).
+#' @param appraisal A `gb_appraisal` from [gb_appraise()], or a
+#'   `gb_comparison` from [gb_compare()].
 #' @param critical_success_factors Character vector of CSFs.
 #' @param options_considered Character vector of long-listed option
 #'   names.
@@ -25,8 +25,11 @@
 #' business cases. The Economic Case is the part where Green Book
 #' appraisal sits: monetised costs and benefits, non-monetised
 #' impacts, switching values, sensitivity tests, value for money
-#' judgment, recommended option. `gb_economic_case` wraps the
-#' appraisal with the sections a reviewer expects to see.
+#' judgment, recommended option. `gb_economic_case` puts the
+#' appraisal beside the text you supply for the other sections. Switching
+#' values and sensitivity tests are yours to add: the Green Book asks for both
+#' for the preferred option (paragraph 6.103), and greenbook has no function
+#' for switching values.
 #'
 #' @references HM Treasury (2026). Guidance on developing business cases
 #'   for projects and programmes, which sets out the Five Case Model. It
@@ -43,7 +46,7 @@
 #'   app,
 #'   critical_success_factors = c("Strategic fit", "Value for money", "Achievability"),
 #'   options_considered = c("Do nothing", "Do minimum", "Do maximum"),
-#'   recommendation = "Do maximum: positive NPV and BCR > 1.5"
+#'   recommendation = "Do maximum: highest NPV, and meets every success factor"
 #' )
 gb_economic_case <- function(appraisal,
                              critical_success_factors = NULL,

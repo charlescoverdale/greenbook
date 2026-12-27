@@ -12,6 +12,15 @@
 #' by a percentage. Where the projects change each other's costs or
 #' benefits, appraise the package itself with [gb_appraise()].
 #'
+#' The guidance then adjusts the package for displacement, substitution and
+#' leakage, to reach values for the UK as a whole (paragraphs A.13 to A.16).
+#' This function does not: put those effects in each project first. The
+#' guidance also says that a package does not always need a cost-benefit
+#' analysis of its own (paragraph A.1).
+#'
+#' The projects must share a price year and a discounting vintage, because
+#' their present values are added together. If they do not, it stops.
+#'
 #' @param ... `gb_appraisal` objects representing sub-projects, made with
 #'   [gb_appraise()] so that each carries its PV costs and PV benefits.
 #'   Pass as named arguments to label each.
@@ -26,7 +35,7 @@
 #'   `synergy`.
 #'
 #' @references HM Treasury (2026). Developing place-based business cases,
-#'   Annex A, paragraphs A.4 to A.12.
+#'   Annex A, paragraphs A.1 to A.16.
 #'   \url{https://www.gov.uk/government/publications/guidance-on-developing-place-based-business-cases}
 #'
 #' @family appraisal
@@ -66,6 +75,26 @@ gb_place_based <- function(..., place = NULL, synergy = 0) {
       "i" = "Objects from {.fn gb_npv}, {.fn gb_carbon_npv} and {.fn gb_dist_weighted_npv} hold net cashflows only.",
       "i" = "Build each project with {.fn gb_appraise}, passing costs and benefits separately."
     ))
+  }
+
+  differ <- .basis_differences(projects)
+  if (differ[["price year"]]) {
+    found <- sort(unique(unlist(lapply(projects, function(a) a$base_year))))
+    cli::cli_abort(c(
+      "The projects are in the prices of different years ({found}), so their values cannot be added.",
+      "i" = "Rebase the costs and benefits of each with {.fn gb_rebase} before appraising it."
+    ))
+  }
+  if (differ[["discounting vintage"]]) {
+    cli::cli_abort(c(
+      "The projects were discounted under different editions of the guidance, so their values cannot be added.",
+      "i" = "Appraise them all with the same {.arg vintage}."
+    ))
+  }
+  other <- intersect(names(differ)[differ], c("discount schedule", "marginal excess tax burden"))
+  if (length(other) > 0L) cli::cli_warn("These projects differ in {other}. Check that they belong in one total.")
+  if (differ[["price year stated"]]) {
+    cli::cli_warn("Some of these projects have no {.arg base_year}, so greenbook cannot tell whether their prices match.")
   }
 
   rows <- lapply(seq_along(projects), function(i) {

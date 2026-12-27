@@ -9,6 +9,12 @@
 #' adjustment, and the guidance treats the upper bound as the starting
 #' point, reduced as risks are managed.
 #'
+#' Use your organisation's own record of past forecast errors if it has one.
+#' The Green Book offers these figures only for when it does not (October 2026,
+#' paragraphs 6.79 and 6.80). It also asks for benefits to be lowered and
+#' programmes lengthened (paragraph 6.78), for which this table has no benefit
+#' figures.
+#'
 #' @param category Character. One of
 #'   `"standard_buildings"`, `"non_standard_buildings"`,
 #'   `"standard_civil_engineering"`,
@@ -34,6 +40,9 @@
 #' @references
 #' HM Treasury (2003). Supplementary Green Book Guidance: Optimism
 #' Bias, Table 1 and paragraphs 3.3 and 3.10.
+#'
+#' HM Treasury (2026). The Green Book: UK Government Guidance on Appraisal
+#' (October 2026), paragraphs 6.77 to 6.83.
 #'
 #' Mott MacDonald (2002). Review of Large Public Procurement in the
 #' UK. Report commissioned by HM Treasury.
@@ -74,20 +83,26 @@ gb_optimism_bias <- function(category, dimension = "capex", bound = "upper") {
 #' represents progress on risk identification and management:
 #' `cost_with_ob = cost_baseline * (1 + ob_pct * (1 - mitigation))`.
 #'
-#' @param values Numeric vector of baseline cost values.
+#' @param values Numeric vector of baseline values. The published
+#'   percentages are for capital costs, so leave running costs out.
 #' @param ob_pct Numeric scalar. Optimism bias percentage as a
-#'   decimal. Pass `gb_optimism_bias(category)` to use the published
-#'   upper bound.
+#'   decimal: `0.51` for 51 percent. Pass `gb_optimism_bias(category)` to
+#'   use the published upper bound. Use a negative number to lower a
+#'   stream of benefits.
 #' @param mitigation Numeric scalar in `[0, 1]`. Fraction of the
 #'   upper bound that has been mitigated through project definition
 #'   and risk management. Default `0` (no mitigation; full upper
-#'   bound applied).
+#'   bound applied). The guidance asks for evidence, independently
+#'   verified, before any reduction (paragraph 3.17), and aims for the lower
+#'   bound rather than zero (paragraph 3.15): `mitigation = 1` removes the
+#'   whole uplift. Add what the mitigation costs to the project's costs
+#'   (Green Book, paragraph 6.83).
 #'
 #' @return A numeric vector the same length as `values`, with the
 #'   uplift applied.
 #'
 #' @references HM Treasury (2003). Supplementary Green Book Guidance:
-#'   Optimism Bias, paragraphs 3.12 to 3.14 on mitigation factors.
+#'   Optimism Bias, paragraphs 3.12 to 3.17.
 #'
 #' @family optimism bias
 #' @seealso [gb_optimism_bias()], [gb_appraise()].
@@ -106,6 +121,12 @@ gb_apply_ob <- function(values, ob_pct, mitigation = 0) {
   if (length(mitigation) != 1L) cli::cli_abort("{.arg mitigation} must be scalar.")
   if (mitigation < 0 || mitigation > 1) {
     cli::cli_abort("{.arg mitigation} must be in [0, 1].")
+  }
+  if (ob_pct > 3 || ob_pct <= -1) {
+    cli::cli_abort(c(
+      "{.arg ob_pct} is a decimal: use 0.51 for 51 percent.",
+      "x" = "{.val {ob_pct}} would be {format(100 * ob_pct, big.mark = ',')} percent. The largest published figure is 200 percent."
+    ))
   }
   values * (1 + ob_pct * (1 - mitigation))
 }

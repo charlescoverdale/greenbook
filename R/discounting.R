@@ -50,12 +50,7 @@ gb_discount_factor <- function(years, schedule = "standard", base_year = 0L,
 
   rel <- as.integer(years - base_year)
   if (length(rel) == 0L) return(numeric(0))
-  if (any(rel >= 1900L)) {
-    cli::cli_abort(c(
-      "{.arg years} must count from the start of the appraisal (0, 1, 2, ...), not calendar years.",
-      "i" = "Subtract the first year, for example {.code years - min(years)}."
-    ))
-  }
+  if (any(rel >= 1900L)) .stop_calendar_years()
 
   max_y <- max(rel)
   if (max_y == 0L) return(rep_len(1, length(rel)))
@@ -68,6 +63,13 @@ gb_discount_factor <- function(years, schedule = "standard", base_year = 0L,
   nonzero <- rel > 0L
   out[nonzero] <- 1 / cumulative[rel[nonzero]]
   out
+}
+
+.stop_calendar_years <- function(call = parent.frame()) {
+  cli::cli_abort(c(
+    "{.arg years} must count from the start of the appraisal (0, 1, 2, ...), not calendar years.",
+    "i" = "Subtract the first year, for example {.code years - min(years)}."
+  ), call = call)
 }
 
 #' Apply discount factors to a stream
@@ -110,11 +112,13 @@ gb_discount <- function(values, years = seq_along(values) - 1L, schedule = "stan
 #'   value per year).
 #' @param years Integer vector of years matching `cashflow`, counted from
 #'   the start of the appraisal (`0`, `1`, `2`, ...), not calendar years.
-#'   Defaults to `0, 1, ..., length(cashflow) - 1`.
+#'   Defaults to `0, 1, ..., length(cashflow) - 1`. A year may appear more
+#'   than once.
 #' @param schedule One of `"standard"` (default), `"health"` or
 #'   `"reduced"`. See [gb_stpr()].
 #' @param base_year Optional integer recording the price base year for
-#'   the cashflow (e.g. `2024`). Stored on the returned object.
+#'   the cashflow (e.g. `2024`). It is a label, stored on the returned object:
+#'   nothing is rebased.
 #' @param vintage Discounting vintage, `"2026-10"` (default) or `"2003"`.
 #'   Selects the STPR schedule (see [gb_stpr()]) and is stored on the
 #'   returned object. Before version 0.2.0 this was a label only and
@@ -143,6 +147,8 @@ gb_npv <- function(cashflow,
                    base_year = NULL,
                    vintage = "2026-10") {
   validate_numeric(cashflow, "cashflow")
+  if (length(cashflow) == 0L) cli::cli_abort("{.arg cashflow} is empty.")
+  validate_base_year(base_year)
   schedule <- .match_schedule(schedule)
   .stpr_vintage(vintage)
   if (is.null(years)) years <- seq_along(cashflow) - 1L
@@ -164,7 +170,7 @@ gb_npv <- function(cashflow,
 #' Equivalent annual net cost (or benefit)
 #'
 #' Converts a present value to an annualised equivalent over a fixed
-#' horizon under the STPR. Used to compare options of different
+#' horizon under the STPR. Often used to compare options of different
 #' durations.
 #'
 #' @param npv Either a numeric scalar NPV, or a `gb_appraisal` object.

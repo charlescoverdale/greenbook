@@ -8,27 +8,35 @@ gb_compare(..., by = "npv")
 }
 \arguments{
 \item{...}{\code{gb_appraisal} objects to compare. Pass as named
-arguments to control labels (e.g. \code{do_minimum = app1}).}
+arguments to control labels (e.g. \code{do_minimum = app1}). They should
+share a price year, discounting vintage and schedule; if they do not, a
+warning says what differs.}
 
-\item{by}{Character. Ranking criterion: one of \code{"npv"} (default)
-or \code{"bcr"}.}
+\item{by}{Character. The rank the printed table is sorted by: \code{"npv"}
+(default) or \code{"bcr"}. \code{summary_table} itself keeps the order given.}
 }
 \value{
 A \code{gb_comparison} object: a list with class
 \code{c("gb_comparison", "list")} and elements \code{options},
-\code{summary_table}, \code{preferred_npv}, \code{preferred_bcr}, \code{by}.
+\code{summary_table} (NPV, BCR, equivalent annual cost, PV costs, PV
+benefits and both ranks), \code{preferred_npv} and \code{preferred_bcr} (the
+options with the highest NPV and the highest BCR), and \code{by}.
 }
 \description{
 Builds a side-by-side comparison of two or more \code{gb_appraisal}
-objects. Returns a \code{gb_comparison} with a ranked summary table
-and the preferred option under both NPV and BCR criteria.
+objects. Returns a \code{gb_comparison} with a summary table, the rank of
+each option by NPV and by BCR, and the option with the highest of each.
 }
 \details{
-Every Green Book economic case must compare at least Do Minimum
-against one or more Do Something options. \code{gb_compare()}
-standardises the comparison: NPV, BCR, EANC, PV costs, PV benefits,
-and rank under both NPV and BCR. The \code{summary()} method renders a
-one-page table suitable for a Five Case Model economic case.
+HM Treasury's business case guidance asks for around five shortlisted
+options. Business as usual, the benchmark for the others, and the do
+minimum must both be among them (paragraph 8.45).
+
+The ranks are a starting point, not a choice of preferred option. The
+Green Book calls them an "initial ranking" that is "not sufficient on its
+own", and says not to judge value for money with BCR thresholds
+(paragraphs 6.95 to 6.97). HM Treasury's own worked example prefers an
+option with neither the highest NPV nor the highest BCR.
 }
 \examples{
 do_minimum <- gb_appraise(c(50, 0, 0, 0, 0), c(0, 20, 20, 20, 20))
@@ -36,9 +44,15 @@ do_max <- gb_appraise(c(150, 0, 0, 0, 0), c(0, 50, 50, 50, 50))
 gb_compare(do_minimum = do_minimum, do_max = do_max)
 }
 \references{
-HM Treasury (2026). The Green Book: Central Government Guidance
-on Appraisal and Evaluation, chapters 5 (Generating options and
-longlist appraisal) and 6 (Shortlist appraisal).
+HM Treasury (2026). The Green Book: UK Government Guidance on Appraisal
+(October 2026), paragraphs 6.92 to 6.99.
+
+HM Treasury (2026). Guidance on developing business cases for projects
+and programmes, paragraphs 8.45 and 8.65.
+\url{https://www.gov.uk/government/publications/guidance-on-developing-business-cases}
+
+HM Treasury (2026). Green Book supplementary guidance: examples of
+appraisal calculations, chapter 9.
 }
 \seealso{
 \code{\link[=gb_appraise]{gb_appraise()}}, \code{\link[=gb_economic_case]{gb_economic_case()}}.

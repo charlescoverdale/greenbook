@@ -17,7 +17,8 @@ test_that("reported optimism bias is the uplift applied after mitigation", {
 })
 
 test_that("the optimism bias range check still sees the figure before mitigation", {
-  app <- gb_appraise(c(100, 0), c(0, 200), ob = 51, ob_mitigation = 0.99, base_year = 2024)
+  app <- gb_appraise(c(100, 0), c(0, 200), ob = 0.51, ob_mitigation = 0.99, base_year = 2024)
+  app$optimism_bias_unmitigated <- 51
   checks <- vapply(gb_validate(app)$warnings, `[[`, character(1), "check")
   expect_true("ob_range" %in% checks)
 })
@@ -44,11 +45,11 @@ test_that("equivalent annual cost uses the years given", {
   expect_equal(gb_eanc(flat), flat$npv / sum(1.03^-(1:5)))
 })
 
-test_that("horizon counts the years covered", {
+test_that("horizon is the last year, additional to year 0", {
   app <- gb_appraise(c(100, 0, 0), c(0, 60, 60), years = c(0, 5, 10))
-  expect_equal(gb_headline(app)$horizon, 11L)
-  expect_equal(gb_headline(gb_appraise(c(100, 0, 0), c(0, 60, 60)))$horizon, 3L)
-  expect_match(gb_to_latex(app), "11 years")
+  expect_equal(gb_headline(app)$horizon, 10L)
+  expect_equal(gb_headline(gb_appraise(c(100, 0, 0), c(0, 60, 60)))$horizon, 2L)
+  expect_match(gb_to_latex(app), "10 years")
 })
 
 test_that("gb_carbon_npv() records the price year of the values it used", {
@@ -123,7 +124,7 @@ test_that("the Word export shows optimism bias and METB", {
   on.exit(unlink(f))
   gb_to_word(app, f)
   txt <- officer::docx_summary(officer::read_docx(f))$text
-  expect_true(all(c("Optimism bias", "30%", "METB applied", "yes") %in% txt))
+  expect_true(all(c("Optimism bias", "30.0%", "METB", "20.0%", "PV costs") %in% txt))
 })
 
 test_that("braces in user text are printed, not run", {

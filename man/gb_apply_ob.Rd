@@ -7,16 +7,22 @@
 gb_apply_ob(values, ob_pct, mitigation = 0)
 }
 \arguments{
-\item{values}{Numeric vector of baseline cost values.}
+\item{values}{Numeric vector of baseline values. The published
+percentages are for capital costs, so leave running costs out.}
 
 \item{ob_pct}{Numeric scalar. Optimism bias percentage as a
-decimal. Pass \code{gb_optimism_bias(category)} to use the published
-upper bound.}
+decimal: \code{0.51} for 51 percent. Pass \code{gb_optimism_bias(category)} to
+use the published upper bound. Use a negative number to lower a
+stream of benefits.}
 
 \item{mitigation}{Numeric scalar in \verb{[0, 1]}. Fraction of the
 upper bound that has been mitigated through project definition
 and risk management. Default \code{0} (no mitigation; full upper
-bound applied).}
+bound applied). The guidance asks for evidence, independently
+verified, before any reduction (paragraph 3.17), and aims for the lower
+bound rather than zero (paragraph 3.15): \code{mitigation = 1} removes the
+whole uplift. Add what the mitigation costs to the project's costs
+(Green Book, paragraph 6.83).}
 }
 \value{
 A numeric vector the same length as \code{values}, with the
@@ -35,7 +41,7 @@ gb_apply_ob(costs, ob, mitigation = 0.5)
 }
 \references{
 HM Treasury (2003). Supplementary Green Book Guidance:
-Optimism Bias, paragraphs 3.12 to 3.14 on mitigation factors.
+Optimism Bias, paragraphs 3.12 to 3.17.
 }
 \seealso{
 \code{\link[=gb_optimism_bias]{gb_optimism_bias()}}, \code{\link[=gb_appraise]{gb_appraise()}}.

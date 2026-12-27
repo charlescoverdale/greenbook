@@ -14,8 +14,8 @@ gb_economic_case(
 )
 }
 \arguments{
-\item{appraisal}{A \code{gb_appraisal} (typically from \code{gb_appraise()}
-or \code{gb_compare()}).}
+\item{appraisal}{A \code{gb_appraisal} from \code{\link[=gb_appraise]{gb_appraise()}}, or a
+\code{gb_comparison} from \code{\link[=gb_compare]{gb_compare()}}.}
 
 \item{critical_success_factors}{Character vector of CSFs.}
 
@@ -46,8 +46,11 @@ The Five Case Model is HM Treasury's standard structure for
 business cases. The Economic Case is the part where Green Book
 appraisal sits: monetised costs and benefits, non-monetised
 impacts, switching values, sensitivity tests, value for money
-judgment, recommended option. \code{gb_economic_case} wraps the
-appraisal with the sections a reviewer expects to see.
+judgment, recommended option. \code{gb_economic_case} puts the
+appraisal beside the text you supply for the other sections. Switching
+values and sensitivity tests are yours to add: the Green Book asks for both
+for the preferred option (paragraph 6.103), and greenbook has no function
+for switching values.
 }
 \examples{
 app <- gb_appraise(c(100, 0, 0, 0, 0), c(0, 30, 30, 30, 30))
@@ -55,7 +58,7 @@ gb_economic_case(
   app,
   critical_success_factors = c("Strategic fit", "Value for money", "Achievability"),
   options_considered = c("Do nothing", "Do minimum", "Do maximum"),
-  recommendation = "Do maximum: positive NPV and BCR > 1.5"
+  recommendation = "Do maximum: highest NPV, and meets every success factor"
 )
 }
 \references{

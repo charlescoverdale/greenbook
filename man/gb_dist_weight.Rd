@@ -11,8 +11,8 @@ gb_dist_weight(income, eta = 1.25, reference = "median", income_data = NULL)
 Equivalised household disposable income is the conventional
 measure.}
 
-\item{eta}{Numeric scalar. Income elasticity of marginal utility
-of income. Default \code{1.25}.}
+\item{eta}{Numeric scalar, zero or more. Elasticity of the marginal
+utility of income. Default \code{1.25}. \code{0} gives every income a weight of 1.}
 
 \item{reference}{Either \code{"median"} (default; use median of
 \code{income} or \code{income_data} if supplied) or a numeric scalar

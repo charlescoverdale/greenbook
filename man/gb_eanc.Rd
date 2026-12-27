@@ -25,7 +25,7 @@ terms, base year aligned with the input.
 }
 \description{
 Converts a present value to an annualised equivalent over a fixed
-horizon under the STPR. Used to compare options of different
+horizon under the STPR. Often used to compare options of different
 durations.
 }
 \section{Source}{

@@ -12,9 +12,9 @@ A data frame with columns \code{dataset}, \code{source},
 }
 \description{
 Returns a data frame describing the source and last-updated date
-of every CSV bundled in \verb{inst/extdata/}. Critical for
-reproducibility: every appraisal can record which vintage of
-Green Book parameters it used.
+of every CSV bundled in \verb{inst/extdata/}. An appraisal records its
+discounting vintage but not these dates, so note the package version as
+well if you need to reproduce it later.
 }
 \examples{
 gb_data_versions()

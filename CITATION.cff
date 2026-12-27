@@ -27,11 +27,11 @@ references:
   - type: report
     authors:
       - name: "HM Treasury"
-    title: "The Green Book: Central Government Guidance on Appraisal and Evaluation"
+    title: "The Green Book: UK Government Guidance on Appraisal"
     year: 2026
     institution:
       name: "HM Treasury"
-    url: "https://www.gov.uk/government/publications/the-green-book-appraisal-and-evaluation-in-central-government"
+    url: "https://www.gov.uk/government/publications/the-green-book--2"
   - type: report
     authors:
       - name: "HM Treasury"

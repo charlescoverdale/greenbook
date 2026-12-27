@@ -45,8 +45,8 @@ framework that sets a rate, and cite that framework. Before version
 gb_metb(c(100, 200), rate = 0.20)
 }
 \references{
-HM Treasury (2026). The Green Book: Central Government
-Guidance on Appraisal and Evaluation, paragraph 6.44 and Annex A.
+HM Treasury (2026). The Green Book: UK Government Guidance
+on Appraisal, paragraph 6.44 and Annex A.
 
 HM Treasury (2022). The Green Book, paragraph 5.9.
 }

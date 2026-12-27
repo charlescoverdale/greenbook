@@ -1,8 +1,10 @@
 #' One-page headline summary of an appraisal
 #'
-#' Returns the headline numbers a Green Book reviewer or steering
-#' committee expects: NPV, BCR, EANC, payback period, optimism bias
-#' applied, vintage. Suitable for a slide or executive summary.
+#' Returns the main figures of an appraisal in one object: NPV, BCR,
+#' equivalent annual cost, payback year, optimism bias applied and vintage.
+#' The Green Book's own summary metrics are NPV (which it calls net present
+#' social value), BCR, return on public sector cost and net present unit
+#' cost (Table 10). Payback and equivalent annual cost are not among them.
 #'
 #' @param appraisal A `gb_appraisal` object.
 #'
@@ -10,7 +12,9 @@
 #'   `eanc`, `payback_year`, `optimism_bias`, `metb_applied`,
 #'   `vintage`, `base_year`, `horizon`. `payback_year` is the year from
 #'   which cumulative present value stays above zero, or `NA` if it does
-#'   not end above zero. `horizon` counts the years from first to last.
+#'   not end above zero. `horizon` is the last year, because the Green Book
+#'   counts horizons as additional to year 0 (paragraph 6.11). For an NPV
+#'   with distributional weights, `eta` and `unweighted_npv` are there too.
 #'
 #' @family reporting
 #' @seealso [gb_appraise()], [gb_to_latex()], [gb_to_excel()].
@@ -38,6 +42,10 @@ gb_headline <- function(appraisal) {
     base_year = appraisal$base_year,
     horizon = horizon
   )
+  if (!is.null(appraisal$eta)) {
+    out$eta <- appraisal$eta
+    out$unweighted_npv <- appraisal$unweighted_npv
+  }
   class(out) <- c("gb_headline", "list")
   out
 }
@@ -58,9 +66,17 @@ print.gb_headline <- function(x, ...) {
   bcr_str <- if (!is.na(x$bcr)) sprintf("%.2f", x$bcr) else NA
   eanc_str <- if (!is.na(x$eanc)) .format_gbp(x$eanc) else NA
   ob_str <- if (!is.null(x$optimism_bias))
-    sprintf("%.0f%%", 100 * x$optimism_bias) else NA
+    .pct(x$optimism_bias) else NA
   cli::cli_h1("Appraisal headline")
-  cli::cli_text("NPV: {.val {npv_str}}")
+  if (is.null(x$eta)) {
+    cli::cli_text("NPV: {.val {npv_str}}")
+  } else {
+    cli::cli_text("NPV, distributionally weighted (eta {x$eta}): {.val {npv_str}}")
+    if (!is.null(x$unweighted_npv)) {
+      plain_str <- .format_gbp(x$unweighted_npv)
+      cli::cli_text("NPV, unweighted: {.val {plain_str}}")
+    }
+  }
   if (!is.na(x$bcr)) cli::cli_text("BCR: {.val {bcr_str}}")
   if (!is.na(x$eanc)) cli::cli_text("EANC: {.val {eanc_str}}")
   if (!is.na(x$payback_year)) {
@@ -72,7 +88,7 @@ print.gb_headline <- function(x, ...) {
     cli::cli_text("Optimism bias applied: {ob_str}")
   }
   if (x$metb_applied) cli::cli_text("METB applied to costs")
-  cli::cli_text("Horizon: {.val {x$horizon}} years")
+  cli::cli_text("Horizon: {.val {x$horizon}} year{?s}")
   if (!is.null(x$base_year)) cli::cli_text("Base year: {.val {x$base_year}}")
   cli::cli_text("Vintage: Green Book {.val {x$vintage}}")
   invisible(x)
@@ -80,11 +96,18 @@ print.gb_headline <- function(x, ...) {
 
 #' Cost per unit delivered
 #'
-#' Computes a cost-effectiveness ratio: total real cost (PV) per
-#' unit of monetised or non-monetised output. Standard cross-scheme
-#' comparator used by HM Treasury reviewers.
+#' Computes a cost-effectiveness ratio: the PV of costs per unit of
+#' output. Compare it only between options that meet the same objective
+#' (Green Book, paragraph 6.99).
 #'
-#' @param appraisal A `gb_appraisal` object.
+#' The Green Book's net present unit cost (NPUC, Table 10) is the same ratio
+#' the other way up: quantifiable benefits divided by the PV of costs. Take
+#' the reciprocal to get it.
+#'
+#' @param appraisal A `gb_appraisal` object from [gb_appraise()]. Objects
+#'   that hold only net cashflows, as from [gb_npv()], have no separate
+#'   costs, so the years with a negative net cashflow are used instead. That
+#'   understates the costs when costs and benefits fall in the same year.
 #' @param units_delivered Numeric scalar. The total quantity of the
 #'   output being delivered (e.g. QALYs gained, tCO2e abated,
 #'   WELLBYs added, jobs created).
@@ -93,6 +116,9 @@ print.gb_headline <- function(x, ...) {
 #'
 #' @return Numeric scalar: PV cost / units delivered, in GBP per
 #'   unit.
+#'
+#' @references HM Treasury (2026). The Green Book: UK Government Guidance on
+#'   Appraisal (October 2026), Table 10 and paragraph 6.99.
 #'
 #' @family reporting
 #' @seealso [gb_appraise()].
@@ -113,7 +139,83 @@ gb_cost_per_unit <- function(appraisal, units_delivered, unit = "unit") {
   pv_costs / units_delivered
 }
 
+# One decimal, so that 25.5 percent is not shown as 26
+.pct <- function(x) sprintf("%.1f%%", 100 * x)
+
+# Every line of the summary, for the LaTeX, Excel and Word exports alike.
+# `value` is NA for lines that are not numbers; `text` is the line as printed.
+.report_rows <- function(a) {
+  out <- list()
+  add <- function(metric, text, value = NA_real_, unit = "") {
+    out[[length(out) + 1L]] <<- data.frame(
+      metric = metric, value = as.numeric(value), unit = unit,
+      text = as.character(text), stringsAsFactors = FALSE
+    )
+  }
+  gbp <- function(metric, x) add(metric, .format_gbp(x), x, "GBP")
+  pct <- function(metric, x) add(metric, .pct(x), 100 * x, "percent")
+
+  if (is.null(a$eta)) {
+    gbp("NPV", a$npv)
+  } else {
+    gbp("NPV, distributionally weighted", a$npv)
+    if (!is.null(a$unweighted_npv)) gbp("NPV, unweighted", a$unweighted_npv)
+    add("Distributional weights, eta", format(a$eta), a$eta)
+  }
+  if (!is.null(a$pv_costs)) gbp("PV costs", a$pv_costs)
+  if (!is.null(a$pv_benefits)) gbp("PV benefits", a$pv_benefits)
+  if (!is.null(a$bcr) && !is.na(a$bcr)) add("BCR", sprintf("%.2f", a$bcr), a$bcr)
+  add("Schedule", a$schedule)
+  add("Horizon", .years_text(.horizon(a)), .horizon(a), "years")
+  if (is.null(a$base_year)) add("Base year", "not set") else add("Base year", a$base_year, a$base_year)
+  add("Vintage", sprintf("Green Book %s", a$vintage))
+  if (is.null(a$optimism_bias)) {
+    add("Optimism bias", "none")
+  } else {
+    pct("Optimism bias", a$optimism_bias)
+    if (!is.null(a$ob_mitigation) && a$ob_mitigation > 0) {
+      pct("Optimism bias before mitigation", a$optimism_bias_unmitigated)
+      pct("Mitigation", a$ob_mitigation)
+    }
+  }
+  if (!isTRUE(a$metb_applied)) {
+    add("METB", "none")
+  } else if (is.null(a$metb_rate)) {
+    add("METB", "applied to costs")
+  } else {
+    pct("METB", a$metb_rate)
+  }
+  if (!is.null(a$carbon_scenario)) add("Carbon values", sprintf("DESNZ, %s", a$carbon_scenario))
+  do.call(rbind, out)
+}
+
+# The cash flow table behind the Excel and Word exports
+.report_cashflow <- function(a) {
+  out <- data.frame(year = a$years)
+  if (!is.null(a$costs)) out$costs <- a$costs
+  if (!is.null(a$benefits)) out$benefits <- a$benefits
+  out$cashflow <- a$cashflow
+  out$discount_factor <- gb_discount_factor(a$years, schedule = a$schedule,
+                                            vintage = a$vintage %||% "2026-10")
+  out$pv <- a$pv
+  out
+}
+
+.check_out_file <- function(file, ext) {
+  if (!is.character(file) || length(file) != 1L || is.na(file) ||
+      !grepl(paste0("\\.", ext, "$"), file)) {
+    cli::cli_abort("{.arg file} must end in {.val {paste0('.', ext)}}.")
+  }
+  if (!dir.exists(dirname(file))) {
+    cli::cli_abort("The folder {.path {dirname(file)}} does not exist.")
+  }
+}
+
 #' Render an appraisal as a LaTeX table
+#'
+#' One row for each summary figure: NPV (with and without distributional
+#' weights when they were used), PV of costs and benefits, BCR, schedule,
+#' horizon, price year, vintage, optimism bias and any METB.
 #'
 #' @param appraisal A `gb_appraisal` object.
 #' @param caption Optional table caption. Written as given, so escape
@@ -136,25 +238,8 @@ gb_to_latex <- function(appraisal, caption = NULL, label = NULL) {
     cli::cli_abort("{.arg appraisal} must be a {.cls gb_appraisal}.")
   }
 
-  rows <- c(
-    sprintf("NPV & %s \\\\", .format_gbp(appraisal$npv)),
-    if (!is.null(appraisal$bcr) && !is.na(appraisal$bcr)) {
-      sprintf("BCR & %.2f \\\\", appraisal$bcr)
-    },
-    sprintf("Schedule & %s \\\\", appraisal$schedule),
-    sprintf("Horizon & %d years \\\\", .horizon(appraisal)),
-    if (!is.null(appraisal$base_year)) {
-      sprintf("Base year & %s \\\\", appraisal$base_year)
-    },
-    sprintf("Vintage & Green Book %s \\\\", appraisal$vintage),
-    if (!is.null(appraisal$optimism_bias)) {
-      sprintf("Optimism bias & %.0f\\%% \\\\", 100 * appraisal$optimism_bias)
-    },
-    if (isTRUE(appraisal$metb_applied)) {
-      "METB & applied \\\\"
-    }
-  )
-  rows <- rows[!vapply(rows, is.null, logical(1))]
+  tbl <- .report_rows(appraisal)
+  rows <- sprintf("%s & %s \\\\", tbl$metric, gsub("%", "\\\\%", tbl$text))
 
   body <- paste(rows, collapse = "\n")
   preamble <- "\\begin{tabular}{ll}\n\\hline\nMetric & Value \\\\\n\\hline\n"
@@ -164,7 +249,7 @@ gb_to_latex <- function(appraisal, caption = NULL, label = NULL) {
   if (!is.null(caption) || !is.null(label)) {
     cap <- if (!is.null(caption)) sprintf("\\caption{%s}\n", caption) else ""
     lab <- if (!is.null(label)) sprintf("\\label{%s}\n", label) else ""
-    out <- sprintf("\\begin{table}[h]\n\\centering\n%s%s%s\n\\end{table}",
+    out <- sprintf("\\begin{table}[h]\n\\centering\n%s\n%s%s\\end{table}",
                    out, cap, lab)
   }
   out
@@ -172,11 +257,15 @@ gb_to_latex <- function(appraisal, caption = NULL, label = NULL) {
 
 #' Export an appraisal to Excel
 #'
-#' Writes a multi-sheet workbook: summary, cashflow, present
-#' values, provenance.
+#' Writes a workbook with three sheets. `Summary` has one row for each figure,
+#' with the number itself in `value`, its unit, and the text as printed.
+#' `Cashflow` has the costs and benefits (after any uplift), net cash flow,
+#' discount factor and present value of each year. `Provenance` is
+#' [gb_data_versions()].
 #'
 #' @param appraisal A `gb_appraisal` object.
-#' @param file Output file path (must end in `.xlsx`).
+#' @param file Output file path (must end in `.xlsx`). The folder must exist.
+#'   A file already there is replaced.
 #'
 #' @return Invisibly, the file path.
 #'
@@ -205,37 +294,11 @@ gb_to_excel <- function(appraisal, file) {
   if (!inherits(appraisal, "gb_appraisal")) {
     cli::cli_abort("{.arg appraisal} must be a {.cls gb_appraisal}.")
   }
-  if (!grepl("\\.xlsx$", file)) {
-    cli::cli_abort("{.arg file} must end in {.val .xlsx}.")
-  }
+  .check_out_file(file, "xlsx")
 
-  summary_df <- data.frame(
-    metric = c("NPV", "BCR", "Schedule", "Horizon", "Base year",
-               "Vintage", "Optimism bias", "METB applied"),
-    value = c(
-      .format_gbp(appraisal$npv),
-      if (!is.null(appraisal$bcr) && !is.na(appraisal$bcr))
-        sprintf("%.2f", appraisal$bcr) else NA,
-      appraisal$schedule,
-      .horizon(appraisal),
-      appraisal$base_year %||% NA,
-      appraisal$vintage,
-      if (!is.null(appraisal$optimism_bias))
-        sprintf("%.0f%%", 100 * appraisal$optimism_bias) else "none",
-      if (isTRUE(appraisal$metb_applied)) "yes" else "no"
-    ),
-    stringsAsFactors = FALSE
-  )
-
-  cashflow_df <- data.frame(
-    year = appraisal$years,
-    cashflow = appraisal$cashflow,
-    discount_factor = gb_discount_factor(appraisal$years, schedule = appraisal$schedule,
-                                         vintage = appraisal$vintage %||% "2026-10"),
-    pv = appraisal$pv,
-    stringsAsFactors = FALSE
-  )
-
+  summary_df <- .report_rows(appraisal)
+  names(summary_df)[names(summary_df) == "text"] <- "as_printed"
+  cashflow_df <- .report_cashflow(appraisal)
   provenance <- gb_data_versions()
 
   wb <- openxlsx::createWorkbook()
@@ -243,6 +306,7 @@ gb_to_excel <- function(appraisal, file) {
   openxlsx::addWorksheet(wb, "Cashflow")
   openxlsx::addWorksheet(wb, "Provenance")
   openxlsx::writeData(wb, "Summary", summary_df)
+  openxlsx::setColWidths(wb, "Summary", cols = seq_along(summary_df), widths = "auto")
   openxlsx::writeData(wb, "Cashflow", cashflow_df)
   openxlsx::writeData(wb, "Provenance", provenance)
   openxlsx::saveWorkbook(wb, file, overwrite = TRUE)
@@ -252,11 +316,12 @@ gb_to_excel <- function(appraisal, file) {
 
 #' Export an appraisal to Word
 #'
-#' Writes a one-page Word document with the appraisal headline and
-#' cashflow table.
+#' Writes a Word document with a table of the summary figures and a table of
+#' the cash flows by year.
 #'
 #' @param appraisal A `gb_appraisal` object.
-#' @param file Output file path (must end in `.docx`).
+#' @param file Output file path (must end in `.docx`). The folder must exist.
+#'   A file already there is replaced.
 #'
 #' @return Invisibly, the file path.
 #'
@@ -286,39 +351,28 @@ gb_to_word <- function(appraisal, file) {
   if (!inherits(appraisal, "gb_appraisal")) {
     cli::cli_abort("{.arg appraisal} must be a {.cls gb_appraisal}.")
   }
-  if (!grepl("\\.docx$", file)) {
-    cli::cli_abort("{.arg file} must end in {.val .docx}.")
-  }
+  .check_out_file(file, "docx")
 
-  summary_df <- data.frame(
-    Metric = c("NPV", "BCR", "Schedule", "Horizon", "Base year", "Vintage",
-               "Optimism bias", "METB applied"),
-    Value = c(
-      .format_gbp(appraisal$npv),
-      if (!is.null(appraisal$bcr) && !is.na(appraisal$bcr))
-        sprintf("%.2f", appraisal$bcr) else "n/a",
-      appraisal$schedule,
-      sprintf("%d years", .horizon(appraisal)),
-      as.character(appraisal$base_year %||% "not set"),
-      sprintf("Green Book %s", appraisal$vintage),
-      if (!is.null(appraisal$optimism_bias))
-        sprintf("%.0f%%", 100 * appraisal$optimism_bias) else "none",
-      if (isTRUE(appraisal$metb_applied)) "yes" else "no"
-    ),
-    stringsAsFactors = FALSE
-  )
+  rows <- .report_rows(appraisal)
+  summary_df <- data.frame(Metric = rows$metric, Value = rows$text, stringsAsFactors = FALSE)
 
   doc <- officer::read_docx()
   doc <- officer::body_add_par(doc, "Green Book Appraisal", style = "heading 1")
-  doc <- flextable::body_add_flextable(doc, flextable::flextable(summary_df))
+  doc <- flextable::body_add_flextable(doc, flextable::autofit(flextable::flextable(summary_df)))
   doc <- officer::body_add_par(doc, "")
   doc <- officer::body_add_par(doc, "Cashflow", style = "heading 2")
-  cashflow_df <- data.frame(
-    Year = appraisal$years,
-    Cashflow = appraisal$cashflow,
-    PV = appraisal$pv
-  )
-  doc <- flextable::body_add_flextable(doc, flextable::flextable(cashflow_df))
+  cashflow_df <- .report_cashflow(appraisal)
+  cashflow_df$discount_factor <- round(cashflow_df$discount_factor, 4)
+  cashflow_df$year <- as.character(cashflow_df$year)
+  labels <- c(year = "Year", costs = "Costs", benefits = "Benefits", cashflow = "Net",
+              discount_factor = "Discount factor", pv = "PV")
+  names(cashflow_df) <- labels[names(cashflow_df)]
+  money <- setdiff(names(cashflow_df), c("Year", "Discount factor"))
+  digits <- if (max(abs(unlist(cashflow_df[money]))) >= 1e4) 0 else 2
+  table <- flextable::flextable(cashflow_df)
+  table <- flextable::colformat_double(table, j = money, digits = digits)
+  table <- flextable::colformat_double(table, j = "Discount factor", digits = 4)
+  doc <- flextable::body_add_flextable(doc, flextable::autofit(table))
   print(doc, target = file)
 
   invisible(file)

@@ -7,15 +7,12 @@
 #'
 #' The bundled series is HM Treasury's October 2026 (Budget) release:
 #' ONS outturn to 2025 and OBR forecasts for 2026 to 2031. Factors that
-#' touch a forecast year are themselves forecasts and will be revised;
-#' the `type` column of the series (see [gb_data_versions()]) records
-#' which years are outturn.
+#' touch a forecast year are themselves forecasts and will be revised.
 #'
 #' @param from Integer year of the input value.
 #' @param to Integer year to express the value in.
-#' @param source Character. `"bundled"` uses the CSV shipped in
-#'   `inst/extdata/`. Future versions will accept `"inflateR"` to use
-#'   the live ONS series via the `inflateR` package.
+#' @param source Character. Only `"bundled"`, the series shipped with the
+#'   package.
 #'
 #' @return A numeric scalar: the deflator factor.
 #'
@@ -57,7 +54,7 @@ gb_deflator <- function(from, to, source = "bundled") {
 #' @param year Integer scalar or vector matching `nominal_values`,
 #'   giving the year at which each value is expressed in nominal terms.
 #' @param base_year Integer scalar: the base year to convert to.
-#' @param source Character. `"bundled"` only in v0.1.0.
+#' @param source Character. Only `"bundled"`. See [gb_deflator()].
 #'
 #' @return A numeric vector of real values, in `base_year` prices.
 #'

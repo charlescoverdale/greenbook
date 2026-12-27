@@ -9,14 +9,18 @@ gb_to_excel(appraisal, file)
 \arguments{
 \item{appraisal}{A \code{gb_appraisal} object.}
 
-\item{file}{Output file path (must end in \code{.xlsx}).}
+\item{file}{Output file path (must end in \code{.xlsx}). The folder must exist.
+A file already there is replaced.}
 }
 \value{
 Invisibly, the file path.
 }
 \description{
-Writes a multi-sheet workbook: summary, cashflow, present
-values, provenance.
+Writes a workbook with three sheets. \code{Summary} has one row for each figure,
+with the number itself in \code{value}, its unit, and the text as printed.
+\code{Cashflow} has the costs and benefits (after any uplift), net cash flow,
+discount factor and present value of each year. \code{Provenance} is
+\code{\link[=gb_data_versions]{gb_data_versions()}}.
 }
 \details{
 Requires the \code{openxlsx} package (in Suggests). Install with

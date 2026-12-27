@@ -35,6 +35,15 @@ is \code{aggregate_npv - sum(per_project$npv)}. The \code{synergy} argument is a
 shortcut that is not in the guidance: it raises or lowers total benefits
 by a percentage. Where the projects change each other's costs or
 benefits, appraise the package itself with \code{\link[=gb_appraise]{gb_appraise()}}.
+
+The guidance then adjusts the package for displacement, substitution and
+leakage, to reach values for the UK as a whole (paragraphs A.13 to A.16).
+This function does not: put those effects in each project first. The
+guidance also says that a package does not always need a cost-benefit
+analysis of its own (paragraph A.1).
+
+The projects must share a price year and a discounting vintage, because
+their present values are added together. If they do not, it stops.
 }
 \examples{
 transport <- gb_appraise(c(100, 0, 0, 0, 0), c(0, 30, 30, 30, 30))
@@ -45,7 +54,7 @@ gb_place_based(transport = transport, housing = housing,
 }
 \references{
 HM Treasury (2026). Developing place-based business cases,
-Annex A, paragraphs A.4 to A.12.
+Annex A, paragraphs A.1 to A.16.
 \url{https://www.gov.uk/government/publications/guidance-on-developing-place-based-business-cases}
 }
 \seealso{

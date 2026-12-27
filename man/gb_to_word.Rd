@@ -9,14 +9,15 @@ gb_to_word(appraisal, file)
 \arguments{
 \item{appraisal}{A \code{gb_appraisal} object.}
 
-\item{file}{Output file path (must end in \code{.docx}).}
+\item{file}{Output file path (must end in \code{.docx}). The folder must exist.
+A file already there is replaced.}
 }
 \value{
 Invisibly, the file path.
 }
 \description{
-Writes a one-page Word document with the appraisal headline and
-cashflow table.
+Writes a Word document with a table of the summary figures and a table of
+the cash flows by year.
 }
 \details{
 Requires the \code{officer} and \code{flextable} packages (both in Suggests).

@@ -16,13 +16,15 @@ gb_dist_weighted_npv(
 )
 }
 \arguments{
-\item{cashflow}{Numeric vector of net cashflows (per period).}
+\item{cashflow}{Numeric vector of net cashflows, one per year from year 0.}
 
 \item{recipient_income}{Numeric vector. The income of the
 recipient (or representative recipient cell) in each period.
 Must have the same length as \code{cashflow}.}
 
-\item{eta}{Numeric scalar. Default \code{1.25}.}
+\item{eta}{Numeric scalar. Default \code{1.25}, whatever the \code{vintage}. Earlier
+editions of the Green Book used 1.3, so pass \code{1.3} with
+\code{vintage = "2003"}; leaving it out there gives a warning.}
 
 \item{schedule}{One of \code{"standard"} (default), \code{"health"} or
 \code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
@@ -41,11 +43,16 @@ See \code{\link[=gb_stpr]{gb_stpr()}}.}
 }
 \value{
 A \code{gb_appraisal} object with extra fields \code{weights},
-\code{eta}, and \code{unweighted_npv}.
+\code{eta}, and \code{unweighted_npv}. \code{npv} is the weighted figure.
 }
 \description{
 Applies recipient-income distributional weights to a cashflow
 before discounting under the STPR.
+}
+\details{
+The Green Book says to show weighted estimates alongside unweighted ones
+(October 2026, paragraph 7.13). The result holds both, and printing or
+exporting it gives both.
 }
 \examples{
 # 5-year benefit stream of GBP 30 going to a low-decile recipient

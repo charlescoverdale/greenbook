@@ -14,7 +14,7 @@ giving the year at which each value is expressed in nominal terms.}
 
 \item{base_year}{Integer scalar: the base year to convert to.}
 
-\item{source}{Character. \code{"bundled"} only in v0.1.0.}
+\item{source}{Character. Only \code{"bundled"}. See \code{\link[=gb_deflator]{gb_deflator()}}.}
 }
 \value{
 A numeric vector of real values, in \code{base_year} prices.

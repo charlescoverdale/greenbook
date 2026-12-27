@@ -7,9 +7,13 @@
 #'
 #' @param risks A data frame with columns `id`, `description`,
 #'   `probability` (numeric in `[0, 1]`), `impact_gbp` (numeric).
-#'   Optional columns: `category`, `mitigation` (character).
+#'   Optional column: `category`. Any others are kept but not used. A
+#'   negative impact is a gain, and lowers the expected loss.
 #' @param appraisal Optional `gb_appraisal`. If supplied, returns a
-#'   risk-adjusted NPV: `appraisal$npv - sum(probability * impact)`.
+#'   risk-adjusted NPV: `appraisal$npv - sum(probability * impact)`. Give each
+#'   impact as a present value in the appraisal's price year, because it is
+#'   taken straight off the NPV: a loss of GBP 30m in year 30 has a present
+#'   value of GBP 12.4m.
 #'
 #' @return A `gb_risk_register` object.
 #'
@@ -53,6 +57,11 @@ gb_risk_register <- function(risks, appraisal = NULL) {
   if (length(missing) > 0L) {
     cli::cli_abort("{.arg risks} is missing column(s): {paste(missing, collapse = ', ')}.")
   }
+  if (nrow(risks) == 0L) {
+    # No risks, no loss. An empty data frame's columns are often logical.
+    risks$probability <- numeric(0)
+    risks$impact_gbp <- numeric(0)
+  }
   validate_numeric(risks$probability, "probability")
   validate_numeric(risks$impact_gbp, "impact_gbp")
   if (any(risks$probability < 0 | risks$probability > 1)) {
@@ -64,7 +73,7 @@ gb_risk_register <- function(risks, appraisal = NULL) {
   total_exposure <- sum(risks$impact_gbp)
 
   by_category <- NULL
-  if ("category" %in% names(risks)) {
+  if ("category" %in% names(risks) && nrow(risks) > 0L) {
     # aggregate() drops rows with a missing group, which would understate the total
     grouped <- risks
     grouped$category <- as.character(grouped$category)

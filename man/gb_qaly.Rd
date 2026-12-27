@@ -29,14 +29,15 @@ the Green Book's willingness-to-pay value of GBP 70,000 per QALY in
 cost-effectiveness thresholds for health technology evaluation are
 also available: GBP 25,000 to GBP 35,000 per QALY gained since NICE
 updated its manual in March 2026 (previously GBP 20,000 to GBP
-30,000). NICE applies the new range once regulations give it the
-power to do so.
+30,000).
 }
 \details{
 greenbook bundles calendar-year deflators, so the 2020-21 price base
-is rebased from calendar year 2020. HM Treasury's financial-year
-series gives a result within 0.2 percent of this. For example,
-\code{gb_qaly(1, base_year = 2025)} gives about GBP 85,158.
+is rebased from calendar year 2020. Starting from 2020-21 in HM Treasury's
+financial-year series gives a figure within 0.2 percent of this for 2023 to
+2025, and within 1 percent for other years to 2031. For example,
+\code{gb_qaly(1, base_year = 2025)} gives about GBP 85,158, against GBP 85,040
+for 2025-26.
 
 The Green Book also says the value of future real health effects
 should be uprated by 2 percent a year (paragraph 8.58). Apply that
@@ -53,9 +54,8 @@ gb_qaly(1, base_year = 2025)
 gb_qaly(1, scenario = "nice_upper")
 }
 \references{
-HM Treasury (2026). The Green Book: Central Government
-Guidance on Appraisal and Evaluation (October 2026), paragraphs
-8.57 and 8.58.
+HM Treasury (2026). The Green Book: UK Government Guidance
+on Appraisal (October 2026), paragraphs 8.57 and 8.58.
 
 NICE (2026). NICE health technology evaluations: the manual
 (PMG36, updated March 2026), sections 6.3.4 to 6.3.8.

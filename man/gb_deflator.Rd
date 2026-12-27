@@ -11,9 +11,8 @@ gb_deflator(from, to, source = "bundled")
 
 \item{to}{Integer year to express the value in.}
 
-\item{source}{Character. \code{"bundled"} uses the CSV shipped in
-\verb{inst/extdata/}. Future versions will accept \code{"inflateR"} to use
-the live ONS series via the \code{inflateR} package.}
+\item{source}{Character. Only \code{"bundled"}, the series shipped with the
+package.}
 }
 \value{
 A numeric scalar: the deflator factor.
@@ -27,9 +26,7 @@ from year \code{from} by this factor to express it in year \code{to}.
 \details{
 The bundled series is HM Treasury's October 2026 (Budget) release:
 ONS outturn to 2025 and OBR forecasts for 2026 to 2031. Factors that
-touch a forecast year are themselves forecasts and will be revised;
-the \code{type} column of the series (see \code{\link[=gb_data_versions]{gb_data_versions()}}) records
-which years are outturn.
+touch a forecast year are themselves forecasts and will be revised.
 }
 \examples{
 gb_deflator(from = 2020, to = 2024)

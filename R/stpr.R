@@ -37,7 +37,8 @@
 #' systematic risk premium. In the 2026-10 vintage these are 0.50,
 #' 1.875, -0.50 and 1.00 percent. HM Treasury raises the resulting
 #' risk-free rate by 0.125 percentage points to 2.00 percent after
-#' triangulating against real gilt yields, which gives 3.00 percent.
+#' comparing it with surveys of experts, other countries' rates and real gilt
+#' yields (paragraph 2.11), which gives 3.00 percent.
 #' The kink reflects uncertainty about long-run growth and gilt yields.
 #'
 #' The 2026-10 schedule stops at year 125. HM Treasury advises that
@@ -47,17 +48,21 @@
 #' later effects by other means, or use `vintage = "2003"` to reproduce
 #' an appraisal made under the earlier guidance.
 #'
+#' One group of proposals is outside this schedule. For Official Development
+#' Assistance other rates may be appropriate, and the guidance says to ask the
+#' Foreign, Commonwealth & Development Office (paragraphs 3.1 and 3.11).
+#'
 #' The `"2003"` health and reduced schedules are stored unrounded, as
 #' 3/7 and 6/7 of the standard rate. HM Treasury computed its published
 #' discount factor tables from these unrounded rates; the printed rates
 #' (1.286 percent, 2.57 percent and so on) are roundings of them.
 #'
 #' @references
-#' HM Treasury (2026). The Green Book: Central Government Guidance on
-#' Appraisal and Evaluation, updated 28 October 2026.
+#' HM Treasury (2026). The Green Book: UK Government Guidance on
+#' Appraisal, updated 28 October 2026.
 #'
 #' HM Treasury (2026). Green Book supplementary guidance: discounting,
-#' updated 28 October 2026, paragraphs 3.2, 3.8 and 3.10.
+#' updated 28 October 2026, paragraphs 2.11, 3.1, 3.2, 3.8, 3.10 and 3.11.
 #' \url{https://www.gov.uk/government/publications/green-book-supplementary-guidance-discounting}
 #'
 #' HM Treasury (2022). The Green Book: Central Government Guidance on
@@ -165,7 +170,7 @@ gb_stpr <- function(years, schedule = "standard", vintage = "2026-10") {
   if (identical(schedule, "reduced")) {
     cli::cli_abort(c(
       "The October 2026 guidance has no reduced (pure time preference excluded) schedule.",
-      "i" = "HM Treasury no longer recommends that sensitivity test, and applies one STPR to all proposals (supplementary guidance on discounting, paragraph 3.2).",
+      "i" = "HM Treasury no longer recommends that sensitivity test, and applies one STPR to all proposals except overseas aid (supplementary guidance on discounting, paragraphs 3.1 and 3.2).",
       "i" = "Use {.code vintage = \"2003\"} to reproduce an appraisal made under the earlier guidance."
     ))
   }

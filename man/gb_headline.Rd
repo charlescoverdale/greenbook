@@ -14,12 +14,16 @@ A \code{gb_headline} object with elements \code{npv}, \code{bcr},
 \code{eanc}, \code{payback_year}, \code{optimism_bias}, \code{metb_applied},
 \code{vintage}, \code{base_year}, \code{horizon}. \code{payback_year} is the year from
 which cumulative present value stays above zero, or \code{NA} if it does
-not end above zero. \code{horizon} counts the years from first to last.
+not end above zero. \code{horizon} is the last year, because the Green Book
+counts horizons as additional to year 0 (paragraph 6.11). For an NPV
+with distributional weights, \code{eta} and \code{unweighted_npv} are there too.
 }
 \description{
-Returns the headline numbers a Green Book reviewer or steering
-committee expects: NPV, BCR, EANC, payback period, optimism bias
-applied, vintage. Suitable for a slide or executive summary.
+Returns the main figures of an appraisal in one object: NPV, BCR,
+equivalent annual cost, payback year, optimism bias applied and vintage.
+The Green Book's own summary metrics are NPV (which it calls net present
+social value), BCR, return on public sector cost and net present unit
+cost (Table 10). Payback and equivalent annual cost are not among them.
 }
 \examples{
 app <- gb_appraise(c(100, 0, 0, 0, 0), c(0, 30, 30, 30, 30))

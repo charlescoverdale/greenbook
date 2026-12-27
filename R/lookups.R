@@ -1,4 +1,4 @@
-#' Tibble of the STPR schedule
+#' Table of the STPR schedule
 #'
 #' Returns the bundled STPR kinked schedule as a data frame: one row
 #' per band, columns `year_from`, `year_to`, and (depending on
@@ -40,9 +40,9 @@ gb_schedule_table <- function(schedule = NULL, vintage = "2026-10") {
 #' Vintage of bundled parameter tables
 #'
 #' Returns a data frame describing the source and last-updated date
-#' of every CSV bundled in `inst/extdata/`. Critical for
-#' reproducibility: every appraisal can record which vintage of
-#' Green Book parameters it used.
+#' of every CSV bundled in `inst/extdata/`. An appraisal records its
+#' discounting vintage but not these dates, so note the package version as
+#' well if you need to reproduce it later.
 #'
 #' @return A data frame with columns `dataset`, `source`,
 #'   `last_updated`, `notes`.

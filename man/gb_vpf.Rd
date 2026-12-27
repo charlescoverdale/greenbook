@@ -13,8 +13,8 @@ returns the published figure. Other years are rebased with
 \code{\link[=gb_deflator]{gb_deflator()}}.}
 
 \item{series}{Character. \code{"central"} (default) is the
-willingness-to-pay element, the figure usually quoted as the VPF.
-\code{"total"} adds net output and medical and ambulance costs.}
+willingness-to-pay element. \code{"total"}, 7 percent higher, adds net output
+and medical and ambulance costs. See Details for which to use.}
 }
 \value{
 Numeric scalar: the VPF in GBP at \code{year} prices.
@@ -26,10 +26,23 @@ book, optionally rebased to another year's prices. TAG v2.04 (December
 GBP 2,649,735 in total, both in 2023 prices and 2023 values.
 }
 \details{
-Rebasing changes only the price base. TAG publishes the VPF in 2023
-values and uprates it for later years in line with growth in real
-GDP per head (notes to Table A4.1.1). greenbook does not apply that
-uplift, so \code{gb_vpf(2025)} is the 2023 value expressed in 2025 prices.
+TAG does not label either figure "the VPF". The willingness-to-pay element
+is what people would pay for a small cut in the risk of dying (notes to
+Table A4.1.1). TAG's own description of the value of preventing a fatality
+also includes losses to society, which is the total (unit A4.1,
+paragraphs 2.2.1 and 2.2.2). Use \code{"total"} for road casualties appraised
+under TAG, and say which figure you used.
+
+Rebasing changes only the price base. TAG moves the 2023 value to a later
+value year with growth in real GDP per head, raised to a power of 1.3 for
+the willingness-to-pay element (notes to Table A4.1.1). greenbook does not,
+so \code{gb_vpf(2025)} is the 2023 value expressed in 2025 prices.
+
+For the later years of an appraisal, the willingness-to-pay element is
+uprated by 2 percent a year and then discounted at the standard rate (TAG
+unit A4.1, paragraph 2.2.13; Green Book, paragraph 8.58). Do that with
+\code{\link[=gb_health_uplift]{gb_health_uplift()}}: over 60 years it adds about 60 percent.
+
 Before version 0.3.0, other years were the 2023 figure grown at a flat
 2 percent a year and labelled as that year's prices; that series had
 no published source and has been removed.
@@ -45,10 +58,13 @@ Department for Transport (2026). TAG data book v2.04
 by severity and element of cost.
 \url{https://www.gov.uk/government/publications/tag-data-book}
 
+Department for Transport (2026). TAG unit A4.1: social impact appraisal
+(December 2026), paragraphs 2.2.1, 2.2.2 and 2.2.13.
+
 HM Treasury (2026). The Green Book (October 2026), paragraph 8.55.
 }
 \seealso{
-\code{\link[=gb_wellby]{gb_wellby()}}, \code{\link[=gb_qaly]{gb_qaly()}}, \code{\link[=gb_deflator]{gb_deflator()}}.
+\code{\link[=gb_health_uplift]{gb_health_uplift()}}, \code{\link[=gb_wellby]{gb_wellby()}}, \code{\link[=gb_qaly]{gb_qaly()}}, \code{\link[=gb_deflator]{gb_deflator()}}.
 
 Other valuation:
 \code{\link[=gb_health_uplift]{gb_health_uplift()}},

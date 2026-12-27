@@ -5,9 +5,9 @@
 # 1 to 18 (October 2026), Table 3.
 # Page: https://www.gov.uk/government/publications/valuation-of-energy-use-and-greenhouse-gas-emissions-for-appraisal
 #
-# DESNZ moved to a single consolidated carbon value series in
-# November 2023, superseding the historical traded / non-traded
-# split. The October 2026 tables restate the same real path in 2025
+# One series replaced separate traded and non-traded values in September
+# 2021 ("Valuation of greenhouse gas emissions: for policy appraisal and
+# evaluation"). The October 2026 tables put the November 2023 path in 2025
 # prices, converted with the ONS September 2026 GDP deflator series.
 
 library(readxl)

@@ -15,10 +15,15 @@
 #'   `evolution` (data frame), `delta_npv`, `delta_costs`.
 #'
 #' @details
-#' At each stage, optimism bias mitigation typically increases as
-#' project definition firms up. Cost estimates converge towards
-#' base-cost reality; benefit estimates may also shift as evidence
-#' accumulates. The `evolution` table makes the trajectory visible.
+#' The optimism bias uplift normally falls from one stage to the next, as
+#' risks are identified and managed. The `evolution` table shows that beside
+#' the NPV, BCR, and the PV of costs and benefits.
+#'
+#' NPVs from different price years, or discounted under different editions of
+#' the guidance, cannot be compared: a stage approved before October 2026 used
+#' the older rates, for example. If the stages differ in this way a warning
+#' says so. Appraise the earlier stage again on the current basis to see how
+#' much of the change comes from the project.
 #'
 #' @references HM Treasury (2026). Guidance on developing business cases
 #'   for projects and programmes. It replaced the 2018 project and
@@ -54,6 +59,8 @@ gb_progression <- function(soc, obc = NULL, fbc = NULL) {
     }
     stages$FBC <- fbc
   }
+
+  if (length(stages) >= 2L) .warn_basis(stages, "stages")
 
   rows <- lapply(seq_along(stages), function(i) {
     a <- stages[[i]]

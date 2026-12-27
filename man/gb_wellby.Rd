@@ -19,7 +19,9 @@ positive or negative).}
 
 \item{persons}{Number of people experiencing the change.}
 
-\item{years}{Duration in years. Default \code{1}.}
+\item{years}{Duration in years. Default \code{1}. The result is the
+undiscounted total over that time. In an appraisal, value one year at a
+time and discount the stream: see Details.}
 
 \item{base_year}{Optional integer base year to express the
 monetary value in. If \code{NULL} (default), the published 2019
@@ -41,6 +43,14 @@ The central published unit value is GBP 13,000 in 2019 prices,
 with a low-high sensitivity of GBP 10,000 to GBP 16,000.
 }
 \details{
+With \code{years} above 1 nothing is discounted. Thirty years of one WELLBY a
+year come to GBP 390,000, against GBP 316,889 at the 1.5 percent health
+discount rate that the July 2021 guidance asks for. HM Treasury withdrew
+that rate in October 2026, and the guidance on wellbeing has not been
+updated to say what replaces it. State the rate you use. To reproduce an
+appraisal made under the earlier guidance:
+\code{gb_discount(gb_wellby(rep(1, 30), 1), schedule = "health", vintage = "2003")}.
+
 Rebasing changes only the price base. HMT's guidance (July 2021,
 section on price year and discounting) also uprates the 2019 value by
 growth in real GDP per head, raised to the power 1.3. greenbook does

@@ -1,9 +1,12 @@
 #' Lint a Green Book appraisal for common errors
 #'
-#' Inspects a `gb_appraisal` for sign-convention errors, base-year
-#' alignment, schedule plausibility, and other common authoring
-#' mistakes. Returns a structured report classifying each check as
-#' pass, warning, or error.
+#' Inspects a `gb_appraisal` for sign-convention errors, a missing or
+#' implausible price year, an unknown schedule or vintage, and other common
+#' authoring mistakes. Returns a structured report of errors, warnings and
+#' points to note.
+#'
+#' It cannot tell whether the costs and benefits you passed were in the
+#' prices of `base_year`: they are plain numbers. See [gb_appraise()].
 #'
 #' @param appraisal A `gb_appraisal` object.
 #'
@@ -25,7 +28,8 @@
 #' optimism bias values, and a marginal excess tax burden applied to
 #' costs (the Green Book sets no METB rate and says the costs of raising
 #' public funds should not generally be included). Very long horizons
-#' (> 100 years) are noted for information.
+#' (100 years or more) are noted for information, and so is a published
+#' optimism bias percentage applied to every cost with no `other_costs`.
 #'
 #' @family appraisal
 #' @seealso [gb_appraise()].
@@ -79,7 +83,7 @@ gb_validate <- function(appraisal) {
           sprintf("vintage '%s' is not a recognised Green Book edition", appraisal$vintage))
     } else if (appraisal$vintage %in% legacy) {
       add("info", "vintage",
-          sprintf("vintage '%s' uses the pre-October 2026 discount schedule (3.5 percent baseline)",
+          sprintf("vintage '%s' uses the discount rates in force before October 2026",
                   appraisal$vintage))
     }
   }
@@ -122,6 +126,14 @@ gb_validate <- function(appraisal) {
     }
   }
 
+  if (!is.null(appraisal$ob_category) && is.null(appraisal$other_costs)) {
+    add("info", "ob_scope",
+        sprintf(paste("the published percentage for '%s' was applied to every cost; it is for",
+                      "%s costs only, so put any others in other_costs"),
+                appraisal$ob_category,
+                if (identical(appraisal$ob_category, "outsourcing")) "operating" else "capital"))
+  }
+
   if (isTRUE(appraisal$metb_applied)) {
     add("warning", "metb",
         paste("a marginal excess tax burden was applied to costs; the Green Book",
@@ -130,7 +142,7 @@ gb_validate <- function(appraisal) {
   }
 
   horizon <- .horizon(appraisal)
-  if (horizon > 100) {
+  if (horizon >= 100) {
     legacy <- !is.null(appraisal$vintage) &&
       !appraisal$vintage %in% c("2026", "2026-10")
     add("info", "horizon",
@@ -149,7 +161,7 @@ gb_validate <- function(appraisal) {
     errors = errors,
     warnings = warnings,
     info = info,
-    n_checks = 9L
+    n_checks = 10L
   )
   class(out) <- c("gb_validation", "list")
   out

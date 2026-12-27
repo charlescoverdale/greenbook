@@ -16,8 +16,8 @@
 #' @param income Numeric vector of recipient incomes (positive).
 #'   Equivalised household disposable income is the conventional
 #'   measure.
-#' @param eta Numeric scalar. Income elasticity of marginal utility
-#'   of income. Default `1.25`.
+#' @param eta Numeric scalar, zero or more. Elasticity of the marginal
+#'   utility of income. Default `1.25`. `0` gives every income a weight of 1.
 #' @param reference Either `"median"` (default; use median of
 #'   `income` or `income_data` if supplied) or a numeric scalar
 #'   (use that income as reference).
@@ -55,6 +55,7 @@ gb_dist_weight <- function(income, eta = 1.25, reference = "median",
   validate_numeric(income, "income", require_positive = TRUE)
   validate_numeric(eta, "eta")
   if (length(eta) != 1L) cli::cli_abort("{.arg eta} must be scalar.")
+  if (eta < 0) cli::cli_abort("{.arg eta} cannot be negative: it would give poorer people a lower weight.")
 
   if (is.character(reference) && length(reference) == 1L && reference == "median") {
     if (!is.null(income_data)) {
@@ -84,11 +85,17 @@ gb_dist_weight <- function(income, eta = 1.25, reference = "median",
 #' Applies recipient-income distributional weights to a cashflow
 #' before discounting under the STPR.
 #'
-#' @param cashflow Numeric vector of net cashflows (per period).
+#' The Green Book says to show weighted estimates alongside unweighted ones
+#' (October 2026, paragraph 7.13). The result holds both, and printing or
+#' exporting it gives both.
+#'
+#' @param cashflow Numeric vector of net cashflows, one per year from year 0.
 #' @param recipient_income Numeric vector. The income of the
 #'   recipient (or representative recipient cell) in each period.
 #'   Must have the same length as `cashflow`.
-#' @param eta Numeric scalar. Default `1.25`.
+#' @param eta Numeric scalar. Default `1.25`, whatever the `vintage`. Earlier
+#'   editions of the Green Book used 1.3, so pass `1.3` with
+#'   `vintage = "2003"`; leaving it out there gives a warning.
 #' @param schedule One of `"standard"` (default), `"health"` or
 #'   `"reduced"`. See [gb_stpr()].
 #' @param reference Reference income strategy passed to
@@ -101,7 +108,7 @@ gb_dist_weight <- function(income, eta = 1.25, reference = "median",
 #' @param base_year Optional integer base year stored on the result.
 #'
 #' @return A `gb_appraisal` object with extra fields `weights`,
-#'   `eta`, and `unweighted_npv`.
+#'   `eta`, and `unweighted_npv`. `npv` is the weighted figure.
 #'
 #' @references HM Treasury (2026). The Green Book, chapter 7
 #'   (Distributional analysis and place-based analysis).
@@ -126,6 +133,12 @@ gb_dist_weighted_npv <- function(cashflow, recipient_income, eta = 1.25,
   validate_numeric(cashflow, "cashflow")
   if (length(cashflow) != length(recipient_income)) {
     cli::cli_abort("{.arg cashflow} and {.arg recipient_income} must have equal length.")
+  }
+  if (missing(eta) && identical(.stpr_vintage(vintage), "2003")) {
+    cli::cli_warn(c(
+      "{.arg eta} is 1.25, the October 2026 value, but the discount rates are from an earlier edition.",
+      "i" = "Earlier editions used 1.3: pass {.code eta = 1.3}."
+    ))
   }
 
   weights <- gb_dist_weight(recipient_income, eta = eta,

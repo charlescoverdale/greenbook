@@ -9,8 +9,8 @@
 Implements cost-benefit analysis primitives from HM Treasury Green Book
 guidance: the kinked Social Time Preference Rate (STPR), discount factors,
 net present value, equivalent annual cost, and GDP-deflator rebasing.
-Pure computation, no network access. Bundled parameter tables carry
-vintage metadata for reproducibility.
+Pure computation, no network access. \code{\link[=gb_data_versions]{gb_data_versions()}} gives the source
+and date of every bundled parameter table.
 }
 \seealso{
 Useful links:

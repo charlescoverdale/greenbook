@@ -20,7 +20,9 @@ environment. Wrap in \verb{\\\\begin\{table\}...\\\\end\{table\}} for a
 floating table.
 }
 \description{
-Render an appraisal as a LaTeX table
+One row for each summary figure: NPV (with and without distributional
+weights when they were used), PV of costs and benefits, BCR, schedule,
+horizon, price year, vintage, optimism bias and any METB.
 }
 \examples{
 app <- gb_appraise(c(100, 0, 0, 0, 0), c(0, 30, 30, 30, 30))
