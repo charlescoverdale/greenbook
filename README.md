@@ -313,7 +313,7 @@ Effects that could not be given a price count as well.
 | Package | What it does |
 |----|----|
 | [magentabook](https://github.com/charlescoverdale/magentabook) | Evaluation, after a policy has started: sample sizes and cost-effectiveness |
-| [ons](https://github.com/charlescoverdale/ons) | Data from the Office for National Statistics, such as prices, incomes and population |
+| [ons](https://github.com/charlescoverdale/ons) | Data from the Office for National Statistics, such as inflation, GDP and population |
 | [obr](https://github.com/charlescoverdale/obr) | Forecasts from the Office for Budget Responsibility |
 | [inflateR](https://github.com/charlescoverdale/inflateR) | Inflation over longer periods, and in other countries |
 | [EconEvalR](https://CRAN.R-project.org/package=EconEvalR), [decisionSupport](https://CRAN.R-project.org/package=decisionSupport) | Appraisal without the UK government’s values |

@@ -26,9 +26,9 @@ Two arguments that did nothing are gone: `source` in `gb_deflator()` and
 
 These faults are in version 0.3.0:
 
-* `gb_headline()`, `gb_progression()`, `gb_sensitivity_ob()` and the three
-  exports showed optimism bias before mitigation: 51 percent where 25.5 percent
-  was applied. The net present value was right.
+* `gb_headline()`, `gb_progression()`, `gb_to_excel()` and `gb_to_latex()` showed
+  optimism bias before mitigation: 51 percent where 25.5 percent was applied. The
+  net present value was right. `gb_to_word()` left optimism bias out.
 * `gb_sensitivity_ob()` applied HM Treasury's percentages, which are for capital
   costs, to running costs as well.
 * `gb_place_based()` left out projects from `gb_npv()` without saying so, and
@@ -38,7 +38,7 @@ These faults are in version 0.3.0:
   later lost.
 * `gb_risk_register()` left risks with no category out of its totals by category.
 * The exports called a weighted net present value "NPV", and gave a horizon one
-  year too long. `gb_to_word()` left out optimism bias.
+  year too long.
 
 ## Optimism bias on running costs
 
@@ -81,10 +81,10 @@ These faults are in version 0.3.0:
 ## Mistakes that now stop
 
 * **`NULL` was read as the first choice.** `gb_carbon_value(2030, scenario =
-  NULL)` and `gb_wellby(1, 1, scenario = NULL)` gave the low value, about
-  a half and three quarters of the central one, and `gb_optimism_bias(NULL)` gave the figure
-  for standard buildings. This can happen when a setting is missing from a list.
-  Names must now be given, and in full: `"non_standard_b"` used to work.
+  NULL)` and `gb_wellby(1, 1, scenario = NULL)` gave the low value, about a half
+  and three quarters of the central one, and `gb_optimism_bias(NULL)` gave the
+  figure for standard buildings. This can happen when a setting is missing from a
+  list. Names must now be given, and in full: `"non_standard_b"` used to work.
 
 * Percentages typed as whole numbers, such as an optimism bias of `51`; calendar
   years where years from the start are needed, which discounted everything to
@@ -103,13 +103,15 @@ These faults are in version 0.3.0:
 * `gb_compare()` with options in different price years, discount rates or
   weights.
 
-* `gb_dist_weight()` and `gb_dist_weighted_npv()` when nothing ties the weights
-  to the country as a whole: the Green Book compares with the national median. A
-  weighted net present value is now labelled, and shown beside the plain one, as
-  the Green Book asks.
+* `gb_dist_weighted_npv()` without a national median or `income_data`, because the
+  weights then compare the people affected only with each other. A weighted net
+  present value is now labelled, and shown beside the plain one, as the Green Book
+  asks.
 
 * `gb_cost_per_unit()` with an appraisal from `gb_npv()`, which has no separate
   costs.
+
+* An earlier `vintage` with the 2026 value of `eta`. Earlier editions used 1.3.
 
 * `ob_mitigation` or `metb_rate` without the option it belongs to.
 
