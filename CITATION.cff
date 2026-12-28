@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this package, please cite it as below."
 type: software
-title: "greenbook: HM Treasury Green Book Cost-Benefit Analysis Primitives"
+title: "greenbook: Cost-Benefit Analysis with the HM Treasury 'Green Book'"
 version: 0.3.0
 date-released: 2026-12-15
 url: "https://github.com/charlescoverdale/greenbook"

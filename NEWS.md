@@ -1,176 +1,132 @@
 # greenbook (development version)
 
-**Results change** for appraisals that apply HM Treasury's optimism bias
-percentages to more than capital costs, once you give the other costs
-separately. Figures that were right, such as every published discount factor
-and parameter, have not moved.
+## Cut to twenty-five functions
+
+The package had 35 functions. What is left is the arithmetic of the Green Book
+and the official values it needs. The rest repeated another function, did one
+line of arithmetic, or wrote files that other packages write better.
+
+| Removed | Use instead |
+|---|---|
+| `gb_headline()` | `summary()` of an appraisal, and `gb_eanc()` |
+| `gb_sensitivity_ob()` | `gb_appraise()` with several values of `ob_mitigation` |
+| `gb_schedule_table()` | `gb_stpr()` |
+| `gb_categories()` | The table in the help of `gb_optimism_bias()` |
+| `gb_progression()` | `gb_compare()` |
+| `gb_place_based()` | Add up the net present values of projects in the same price year and at the same discount rates |
+| `gb_risk_register()` | `sum(probability * impact)` |
+| `gb_to_excel()`, `gb_to_latex()`, `gb_to_word()` | `data.frame(year = app$years, costs = app$costs, benefits = app$benefits, pv = app$pv)`, and a package that writes the file you need |
+
+It no longer uses the openxlsx, officer and flextable packages.
+
+Two arguments that did nothing are gone: `source` in `gb_deflator()` and
+`gb_real()`, and `vintage` in `gb_metb()`.
+
+## If you used a removed function
+
+These faults are in version 0.3.0:
+
+* `gb_headline()`, `gb_progression()`, `gb_sensitivity_ob()` and the three
+  exports showed optimism bias before mitigation: 51 percent where 25.5 percent
+  was applied. The net present value was right.
+* `gb_sensitivity_ob()` applied HM Treasury's percentages, which are for capital
+  costs, to running costs as well.
+* `gb_place_based()` left out projects from `gb_npv()` without saying so, and
+  added up projects in different years' prices.
+* `gb_headline()` gave the wrong equivalent annual value when the years had gaps
+  or did not start at 0, and could give a payback year although the gain was
+  later lost.
+* `gb_risk_register()` left risks with no category out of its totals by category.
+* The exports called a weighted net present value "NPV", and gave a horizon one
+  year too long. `gb_to_word()` left out optimism bias.
 
 ## Optimism bias on running costs
 
-* `gb_appraise()` and `gb_sensitivity_ob()` gain `other_costs`, for costs that
-  the uplift should not touch. HM Treasury's percentages are for capital
-  costs, but `gb_appraise()` applied them to every cost it was given, and its
-  help did not say so. For a building that costs 100 and then 10 a year to run
-  for 60 years, with benefits of 17 a year, that turned an NPV of 46.6 into
-  -97.4. The first time in a session that a project category is used without
-  `other_costs`, a message says what was uplifted. `other_costs = 0` says
-  there are none.
+* `gb_appraise()` gains `other_costs`, for costs that optimism bias should not
+  touch. HM Treasury's percentages are for capital costs, but they were applied
+  to every cost, and the help did not say so. **Check any appraisal with running
+  costs in `costs`.** For a building that costs 100, then 10 a year for 60 years,
+  with benefits of 17 a year, the net present value was -97.4 and is 46.6 when
+  the running costs are given apart. The first time in a session that you name a
+  type of project without `other_costs`, a message says what was raised.
 
-* `ob_dimension = "duration"` is now an error in both functions. HM Treasury's
-  works duration percentages lengthen a programme. They were added to its cost.
+* `ob_dimension = "duration"` is now an error. Those percentages lengthen a
+  programme. They were added to its cost.
 
-## Results on different bases
+* An appraisal now reports the optimism bias left after mitigation. It reported
+  the figure before.
 
-* `gb_place_based()` stops when projects are in different price years or use
-  discount rates from different editions of the Green Book. It added them up.
+## Other results that change
 
-* `gb_compare()` and `gb_progression()` warn when options or stages differ in
-  price year, discount rates, distributional weights or METB.
+* `gb_vpf()` gives the figures in version 2.04 of the Department for Transport's
+  TAG data book (December 2026): GBP 2,480,451, was GBP 2,483,360; and in total
+  GBP 2,649,735, was GBP 2,652,796. Both are in 2023 prices.
 
-* `gb_dist_weighted_npv()` results are labelled as weighted wherever they are
-  printed or exported, with the unweighted NPV beside them, as the Green Book
-  asks. They were printed as "NPV". With an earlier `vintage`, leaving `eta`
-  at the 2026 value now warns.
+* `gb_eanc()` and `gb_compare()` spread a value over the years to the last one,
+  not over the number of figures. GBP 10 a year in years 1 to 5 gave 12.32 and
+  now gives 10. Results are the same when `years` runs from 0 without gaps.
 
-* `gb_wellby()` help says that `years` gives an undiscounted total.
+* `gb_carbon_npv()` records 2025 as the price year when you do not set one. It
+  recorded the first year of the emissions.
+
+* `gb_compare(by = "bcr")` now sorts the printed table. It says "Highest NPV" and
+  "Highest BCR", not "Preferred": the Green Book does not choose on either alone.
+
+* Horizons count the years after year 0, so 60 years is reported as 60, not 61.
+
+* `gb_validate()` no longer reports a rounding error as a mistake in appraisals
+  of about GBP 1bn a year. `n_checks` is now the number of checks that applied.
+  It was always 10.
 
 ## Mistakes that now stop
 
-* An optimism bias of `51` for 51 percent, a health uplift of `2` for 2
-  percent, calendar years in `gb_health_uplift()` and `gb_wellby()`, a change
-  in life satisfaction of more than 10 points, a negative number of people, a
-  negative `eta`, a `base_year` that is not a year, and an empty cash flow.
-  Each gave a number.
+* **`NULL` was read as the first choice.** `gb_carbon_value(2030, scenario =
+  NULL)` and `gb_wellby(1, 1, scenario = NULL)` gave the low value, about
+  a half and three quarters of the central one, and `gb_optimism_bias(NULL)` gave the figure
+  for standard buildings. This can happen when a setting is missing from a list.
+  Names must now be given, and in full: `"non_standard_b"` used to work.
 
-* `ob_mitigation` or `metb_rate` given without the option it belongs to now
-  warns that it was ignored.
+* Percentages typed as whole numbers, such as an optimism bias of `51`; calendar
+  years where years from the start are needed, which discounted everything to
+  about zero with `vintage = "2003"`; infinite and empty values; a negative
+  number of people; a negative `eta`; a change in life satisfaction of more than
+  10 points; and `metb` that is not `TRUE` or `FALSE`, which was read as `FALSE`.
 
-* `rlang` is now installed with the package. On a computer without it, every
-  error message was replaced by "there is no package called 'rlang'".
+* Every message names the argument, and says what it should be. On a computer
+  without the rlang package, every one was replaced by "there is no package
+  called 'rlang'". It is now installed with greenbook.
 
-## Output
+## Things that now warn
 
-* `gb_compare(by = )` now sorts the printed table. It only changed the
-  heading. The output says "Highest NPV" and "Highest BCR", not "Preferred":
-  the Green Book does not choose the preferred option on either alone.
+* Costs typed as negative numbers, because they count as benefits.
 
-* `gb_to_excel()` writes numbers as numbers, with units, and adds present
-  value costs and benefits, optimism bias before and after mitigation, METB
-  and yearly costs and benefits. `gb_to_word()` and `gb_to_latex()` report the
-  same items. All three stop if the folder does not exist: `gb_to_excel()`
-  gave only a warning.
+* `gb_compare()` with options in different price years, discount rates or
+  weights.
 
-* Horizons count the years after year 0, so a 60-year appraisal is reported
-  as 60 years, not 61.
+* `gb_dist_weight()` and `gb_dist_weighted_npv()` when nothing ties the weights
+  to the country as a whole: the Green Book compares with the national median. A
+  weighted net present value is now labelled, and shown beside the plain one, as
+  the Green Book asks.
 
-## Corrected statements
+* `gb_cost_per_unit()` with an appraisal from `gb_npv()`, which has no separate
+  costs.
 
-* `gb_carbon_value()`: the single series dates from September 2021, not
-  November 2023. The help and the error after 2050 now give the official rule
-  for later years: grow the 2050 value by 1.5 percent a year.
+* `ob_mitigation` or `metb_rate` without the option it belongs to.
 
-* `gb_vpf()`: TAG does not call the willingness-to-pay element "the VPF". The
-  help explains both figures, and how to uprate them in later years.
+## Help
 
-* `gb_cost_per_unit()`: the Green Book's measure is benefits per pound of
-  public cost, the inverse of what this function returns.
+* `gb_vpf()` and `gb_wellby()` say what the default is and what the alternatives
+  are.
 
-* `gb_stpr()`: overseas aid may use other discount rates, the one exception to
-  the single schedule.
+* The help for carbon values gives the government's rule for years after 2050,
+  and says that one series has covered every sector since September 2021.
 
-* `gb_deflator()` no longer promises a link to 'inflateR' that was never
-  written.
+* Every reference was looked up, and five were corrected.
 
-* The README is built from its own code. It said that a script downloads and
-  rewrites every bundled table. Three of the seven work that way, two are typed
-  into a script from the guidance, and two have no script.
+* `gb_economic_case()` prints braces in your text as you wrote them. It ran them
+  as code.
 
-## Tests
-
-* New tests reproduce HM Treasury's worked examples (Green Book Table 8, and
-  options Willow and Spruce), the hospital examples in the optimism bias
-  guidance, and DESNZ's examples. All of them passed on the old code as well.
-
-## Corrected references
-
-Every reference in the help pages was looked up. Five were wrong:
-
-* `gb_risk_register()` cited a 2018 edition of the Orange Book. There is
-  none: the current edition is from May 2023. The help also said HM
-  Treasury requires a monetary value for each risk, which it does not.
-* `gb_apply_ob()` cited an "Annex A2" that the optimism bias guidance does
-  not have. Mitigation factors are in paragraphs 3.12 to 3.14.
-* `gb_eanc()` cited the discounting guidance, which does not mention
-  equivalent annual cost. The help now gives the formula instead.
-* `gb_place_based()` said the Green Book introduced place-based business
-  cases. They have their own guidance, published in October 2026. The help
-  now explains how its measure of synergy differs from this function's.
-* `gb_dist_weight()` dated Acland and Greenberg 2024. The paper came out in
-  2023, and now has its volume, pages and DOI.
-
-`gb_progression()` and `gb_economic_case()` now cite the June 2026 business
-case guidance, which replaced the 2018 guides.
-
-## Bug fixes
-
-These came from an audit of every exported function against independent
-calculations. Discount factors, NPVs, BCRs and bundled values were all
-correct; the faults were in what was reported around them.
-
-* `gb_appraise()` now reports the optimism bias applied after mitigation.
-  It reported the figure before mitigation, so a 51% uplift with half
-  mitigated showed as 51% instead of 25.5% in `gb_headline()`,
-  `summary()`, the exports and `gb_progression()`. The NPV was always
-  right. The earlier figure is kept as `optimism_bias_unmitigated`.
-
-* `gb_place_based()` stops when a project has no PV costs and benefits,
-  as with objects from `gb_npv()`. It left those projects out of the
-  aggregate without a message.
-
-* `gb_eanc()`, `gb_headline()` and `gb_compare()` use the last year as the
-  horizon for the equivalent annual cost, not the number of cashflows.
-  **Results change** when `years` has gaps or does not start at 0: GBP 10
-  a year in years 1 to 5 gave 12.32 and now gives 10.
-
-* `gb_carbon_npv()` without `base_year` records 2025, the price year of
-  the DESNZ values, not the first emission year. The help page now says
-  that the present value is as at the first emission year.
-
-* Calendar years passed as `years` now stop with an explanation. With
-  `vintage = "2003"` they discounted every value to about zero.
-
-* `gb_headline()` payback is the year from which cumulative present value
-  stays above zero, whatever order the rows are in. An early gain that was
-  later lost used to count as payback.
-
-* `gb_validate()` no longer reports a rounding error as an NPV mismatch on
-  appraisals of about GBP 1bn a year.
-
-* `gb_risk_register()` groups risks with a missing category as
-  "uncategorised", so the category totals add up.
-
-* `gb_dist_weight()` and `gb_dist_weighted_npv()` warn when every income is
-  the same and no reference is given, because every weight is then 1.
-
-* `gb_to_word()` includes optimism bias and METB, as the other exports do.
-
-* `gb_economic_case()` prints text containing braces as written, rather
-  than running it as code.
-
-* `gb_compare()` and `gb_place_based()` keep the names they are given when
-  only some options are named.
-
-* `gb_wellby()` help now says that HMT's uplift for growth in GDP per head
-  is not applied.
-
-## Data
-
-* `gb_vpf()` now returns the DfT TAG data book v2.04 (December 2026),
-  Table A4.1.1: GBP 2,480,451 for willingness to pay (was GBP 2,483,360
-  in v2.03) and GBP 2,649,735 in total (was GBP 2,652,796), still in
-  2023 prices and 2023 values. **Results change** by -0.12% for any
-  appraisal that values fatalities; DfT's change log does not itemise the
-  revision. `gb_data_versions()` records the new edition.
+* The guides and the README are new. Their figures come from the code.
 
 # greenbook 0.3.0
 

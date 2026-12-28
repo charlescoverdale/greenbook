@@ -1,168 +1,175 @@
 ---
-title: "Getting started with greenbook"
+title: "An appraisal from start to finish"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Getting started with greenbook}
+  %\VignetteIndexEntry{An appraisal from start to finish}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>"
-)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+m <- function(x) sprintf("GBP %.1fm", x / 1e6)
+k <- function(x) sprintf("GBP %s", format(round(x, -3), big.mark = ",", scientific = FALSE))
+pct <- function(x) sprintf("%.0f percent", 100 * x)
 ```
+
+A council is deciding whether to refurbish an old library. This guide works
+through the appraisal step by step: put everything in one year's prices, allow
+for optimism, discount, test the answer, and compare the options. The library and its figures are made up. The discount rates,
+prices and percentages are the official ones.
 
 ```{r setup}
 library(greenbook)
 ```
 
-## Why greenbook
+## 1. Put everything in the same prices
 
-`greenbook` provides cost-benefit analysis primitives from the HM Treasury
-Green Book: the kinked STPR, discount factors, NPV, equivalent annual
-cost, GDP-deflator rebasing, optimism bias, distributional weights and
-monetised valuation.
-
-The bundled parameter tables come from published documents. This gives the
-date of each; the full table has the source and notes too:
+The architect's quote is GBP 8m, in 2024 prices. The appraisal is in 2026
+prices, so move it:
 
 ```{r}
-gb_data_versions()[, c("dataset", "last_updated")]
+quote <- gb_rebase(8e6, from = 2024, to = 2026)
+quote
 ```
 
-## The kinked STPR
-
-The Green Book Social Time Preference Rate is 3.00 percent for years 1
-to 30, 2.50 percent for years 31 to 75 and 2.25 percent for years 76 to
-125, following HM Treasury's update of 28 October 2026. `gb_stpr()`
-returns the rate for any year:
+The library's accounts show what it costs to run, in the cash of each year.
+`gb_real()` takes the inflation out:
 
 ```{r}
-gb_stpr(c(10, 30, 31, 75, 76, 125))
-gb_schedule_table()
+running_cash <- c(`2023` = 316000, `2024` = 331000, `2025` = 339000)
+running <- gb_real(running_cash, year = 2023:2025, base_year = 2026)
+running
 ```
 
-HM Treasury advises against discounting beyond year 125, so the
-default schedule stops there. The schedule in force before October
-2026, with its health and reduced (pure time preference excluded)
-variants, is available as `vintage = "2003"` for reproducing earlier
-appraisals:
+In 2026 prices the cost is about GBP 350,000 in every year. The rise in the
+accounts was inflation.
+
+```{r, include = FALSE}
+stopifnot(all(abs(running - 350000) < 6000))
+```
+
+The deflator for 2026 is a forecast, so these figures will move a little when
+the official ones come out.
+
+## 2. Lay out the costs and benefits
+
+The Green Book uses 30 years for refurbishing a building, on top of year 0
+(paragraph 6.11). That makes 31 values, with the building work in year 0:
 
 ```{r}
-gb_stpr(c(10, 30, 31, 75, 76, 200, 300), vintage = "2003")
-gb_schedule_table(vintage = "2003")
+capital  <- c(quote, rep(0, 30))
+upkeep   <- c(0, rep(350000, 30))
+benefits <- c(0, rep(1100000, 30))
 ```
 
-## Discount factors
+## 3. Allow for optimism, and discount
 
-`gb_discount_factor()` applies the kinked schedule annually using
-`prod(1 + r_t)`:
+Projects tend to cost more than planned. If an organisation has no record of its
+own, HM Treasury has a standard allowance for each type of project. Its guidance
+counts refurbishment as a non-standard building:
 
 ```{r}
-gb_discount_factor(0:5)
-gb_discount_factor(c(0, 30, 31, 75, 76))
+gb_optimism_bias("non_standard_buildings")
 ```
 
-The kink is correctly handled across band boundaries:
+The percentage is for capital costs only. So the building work goes in `costs`,
+which is raised by it, and the upkeep goes in `other_costs`, which is not:
 
 ```{r}
-df_30 <- gb_discount_factor(30)
-df_31 <- gb_discount_factor(31)
-df_31 / df_30  # 1 / 1.025 = 0.9756, the year-31 single-period factor
+refurbish <- gb_appraise(costs = capital, other_costs = upkeep, benefits = benefits,
+                         ob = "non_standard_buildings", base_year = 2026)
+summary(refurbish)
 ```
 
-## Net present value
-
-A simple appraisal: capital spending of GBP 100 in year 0, then benefits
-of GBP 30 a year from year 1 to year 9.
+The refurbishment is worth `r m(refurbish$npv)` more than it costs, in today's
+value. Each pound spent brings GBP `r sprintf("%.2f", refurbish$bcr)` of benefit.
 
 ```{r}
-costs <- c(100, rep(0, 9))
-benefits <- c(0, rep(30, 9))
-appraisal <- gb_npv(benefits - costs, base_year = 2024)
-appraisal
+gb_validate(refurbish)
 ```
 
-The result is a `gb_appraisal` object, which keeps the cash flow, the
-present values, the schedule, the discounting vintage and the price year.
-Use `summary()` for a more detailed view:
+`gb_validate()` looks for slips such as costs typed as negative numbers. It
+cannot tell whether the figures themselves are right.
+
+## 4. Ask how wrong it could be
+
+The Green Book asks for sensitivity tests and switching values (paragraph
+6.103). The first are a matter of running the appraisal again. Here the council
+shows it has dealt with part of the risk of overspending:
 
 ```{r}
-summary(appraisal)
+managed <- c(0, 0.25, 0.5, 0.75)
+npv <- sapply(managed, function(share) {
+  gb_appraise(capital, benefits, other_costs = upkeep, base_year = 2026,
+              ob = "non_standard_buildings", ob_mitigation = share)$npv
+})
+data.frame(managed, npv = round(npv, -4))
 ```
 
-## Optimism bias and running costs
-
-`gb_appraise()` takes costs and benefits separately, and can add optimism
-bias. HM Treasury's percentages were measured on capital costs, and its
-guidance multiplies "the present value of the capital costs" by them
-(Optimism Bias, 2003, paragraph 3.16). So give running costs in
-`other_costs`, which is left as it is.
-
-A specialist building costs 100, then 10 a year to run, and brings benefits
-of 17 a year for 60 years:
+A switching value is how far one figure can move before the net present value is
+zero. For the benefits:
 
 ```{r}
-capital <- c(100, rep(0, 60))
-running <- c(0, rep(10, 60))
-benefits <- c(0, rep(17, 60))
-app <- gb_appraise(capital, benefits, ob = "non_standard_buildings",
-                   other_costs = running)
-summary(app)
+fall <- 1 - refurbish$pv_costs / refurbish$pv_benefits
+fall
 ```
 
-If the running costs go in `costs` with the rest, the 51 percent is added to
-60 years of them as well, and the answer changes sign:
+```{r, include = FALSE}
+stopifnot(fall > 0.05, fall < 0.15)
+```
+
+If the benefits come in `r pct(fall)` lower than planned, the refurbishment only
+breaks even. That is a thin margin, and worth telling the people who decide.
+
+## 5. Compare the options
+
+The other choice is to repair the roof and the heating for GBP 2m. That keeps
+the library open for 10 years, with fewer visitors:
 
 ```{r}
-gb_appraise(capital + running, benefits, ob = "non_standard_buildings")$npv
+repair <- gb_appraise(costs = c(2e6, rep(0, 10)), other_costs = c(0, rep(350000, 10)),
+                      benefits = c(0, rep(800000, 10)),
+                      ob = "non_standard_buildings", base_year = 2026)
+options <- gb_compare(refurbish = refurbish, repair = repair)
+options$summary_table[c("option", "npv", "bcr", "eanc")]
 ```
 
-For running costs the guidance offers no percentage, except for outsourcing.
-It asks how much they could rise before the proposal stops being worthwhile
-(paragraph 4.1):
+```{r, include = FALSE}
+s <- options$summary_table
+stopifnot(s$npv[1] > 2 * s$npv[2], s$bcr[1] < s$bcr[2], s$eanc[1] < s$eanc[2])
+```
+
+Refurbishing has the higher net present value, but it also lasts three times as
+long. `eanc` spreads each value evenly over its own years, and there the repair
+does better: `r k(s$eanc[2])` a year against `r k(s$eanc[1])`. (That measure is
+common practice, not part of the Green Book.) The numbers do not settle this one. The Green Book says as
+much: a ranking is a start, "not sufficient on its own" (paragraph 6.95).
+
+## 6. Check an older appraisal
+
+HM Treasury lowered the discount rate on 28 October 2026. To see an appraisal as
+it was before, ask for the earlier rates:
 
 ```{r}
-app$npv / sum(gb_discount(running))  # as a share of the running costs
+before <- gb_appraise(capital, benefits, other_costs = upkeep, base_year = 2026,
+                      ob = "non_standard_buildings", vintage = "2003")
+c(before = before$npv, now = refurbish$npv)
 ```
 
-## Equivalent annual net cost
+The project is the same, and only the rate has changed. Under the earlier rates
+the refurbishment was worth `r m(before$npv)`, so say which rates you used.
 
-To compare options of different durations, annualise the NPV. This is
-common practice, but not a Green Book metric:
-
-```{r}
-gb_eanc(appraisal)
+```{r, include = FALSE}
+stopifnot(before$npv > 0, before$npv < refurbish$npv)
 ```
 
-## Real-terms rebasing
+## Where the numbers come from
 
-`gb_real()` converts nominal values at year-of-occurrence prices to
-real values at a chosen base year:
-
-```{r}
-gb_real(nominal_values = c(100, 110, 120),
-        year = 2020:2022,
-        base_year = 2024)
+```{r, eval = FALSE}
+gb_data_versions()
 ```
 
-`gb_rebase()` does the same operation between two real-terms base
-years:
-
-```{r}
-gb_rebase(c(100, 200, 300), from = 2020, to = 2024)
-```
-
-`gb_deflator()` exposes the underlying factor:
-
-```{r}
-gb_deflator(from = 2020, to = 2024)
-```
-
-## Further reading
-
-The carbon and environment vignette covers carbon values and the
-valuation functions (WELLBY, VPF, QALY). `gb_data_versions()` gives the
-source of every bundled parameter.
+lists the document and edition behind every table in the package. The guide to
+carbon, health, safety and wellbeing shows how to put a value on effects that
+have no price.

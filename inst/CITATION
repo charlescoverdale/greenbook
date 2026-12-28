@@ -2,7 +2,7 @@ citHeader("To cite the greenbook package in publications:")
 
 bibentry(
   bibtype  = "Manual",
-  title    = "{greenbook}: HM Treasury Green Book Cost-Benefit Analysis Primitives",
+  title    = "{greenbook}: Cost-Benefit Analysis with the HM Treasury 'Green Book'",
   author   = person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com"),
   year     = 2026,
   note     = paste("R package version", meta$Version),

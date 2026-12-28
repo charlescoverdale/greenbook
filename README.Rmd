@@ -1,227 +1,270 @@
 ---
-output:
-  github_document:
-    html_preview: false
-    md_extensions: -implicit_figures
+output: github_document
 ---
 
-<!-- README.md is generated from README.Rmd. Please edit that file -->
+<!-- README.md is built from README.Rmd. Edit that file. -->
 
-```{r setup, include = FALSE}
+```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.path = "man/figures/README-", dpi = 150)
 options(cli.num_colors = 1L, cli.unicode = FALSE, width = 80)
+library(greenbook)
+m <- function(x) sprintf("GBP %.2fm", x / 1e6)
 ```
 
 # greenbook
 
-[![CRAN status](https://www.r-pkg.org/badges/version/greenbook)](https://CRAN.R-project.org/package=greenbook) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/greenbook)](https://cran.r-project.org/package=greenbook) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/greenbook)](https://CRAN.R-project.org/package=greenbook) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![CRAN status](https://www.r-pkg.org/badges/version/greenbook)](https://CRAN.R-project.org/package=greenbook) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/greenbook)](https://CRAN.R-project.org/package=greenbook) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/greenbook)](https://CRAN.R-project.org/package=greenbook) [![R-CMD-check](https://github.com/charlescoverdale/greenbook/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/greenbook/actions/workflows/R-CMD-check.yaml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-Cost-benefit analysis primitives from the HM Treasury Green Book, in R.
-
+**greenbook** does the sums behind a UK government business case: what a project's costs and benefits are worth today, using the official rates and values.
 
 ## What is the Green Book?
 
-The [Green Book](https://www.gov.uk/government/publications/the-green-book--2) is HM Treasury's guidance on how to appraise proposals that use public money. UK government departments and arm's length bodies must follow it when they develop proposals involving significant public money, and the devolved governments in Scotland, Wales and Northern Ireland have adopted it. The current edition is from 2026.
+Should the government build a new bypass, a clinic, or nothing at all? The [Green Book](https://www.gov.uk/government/publications/the-green-book--2) is HM Treasury's guidance on how to answer. Departments must follow it when they propose significant public spending, and Scotland, Wales and Northern Ireland have adopted it too.
 
-This package covers five areas:
+The idea is simple. List the costs and benefits of each option, year by year. Put a money value on as many as you can. Then add them up, counting a benefit in thirty years' time for less than one today.
 
-- **Discounting**: the kinked Social Time Preference Rate (STPR): 3.00 percent for years 1 to 30, 2.50 percent for years 31 to 75 and 2.25 percent for years 76 to 125, as set by HM Treasury on 28 October 2026. The earlier 3.5 percent schedule remains available as `vintage = "2003"`.
-- **Real-terms appraisal**: rebasing nominal cashflows using the GDP deflator at market prices.
-- **Optimism bias**: upper and lower bounds for capital cost and works duration by project type, and for operating cost on outsourcing projects (HM Treasury 2003, from Mott MacDonald 2002).
-- **Distributional analysis**: iso-elastic weights on net benefits accruing to different income groups.
-- **Monetised valuation**: WELLBYs for wellbeing, Value of Preventing a Fatality (VPF) for life-safety, Quality-Adjusted Life Years (QALYs) for health (with the 2 percent a year uplift to future health values that replaced the health discount rate), and DESNZ carbon values for emissions.
+The hard part is the detail. Money in the future is discounted at a rate that steps down over time. Building costs are raised, because projects tend to run over. A tonne of carbon, a year of good health and a prevented death each have an official value, in a different year's prices, from a different department. And they change. In 2026 alone, HM Treasury lowered the discount rate and changed how health is valued, and the government's carbon values moved to new prices.
 
-The Green Book is supplemented by topic-specific guidance from HMT, DESNZ and DfT.
+`greenbook` keeps those numbers in one place, each with its source, and does the arithmetic. Every figure is checked against the document it came from, and the sums against the worked examples that HM Treasury publishes. Nothing is downloaded.
 
+It is not an official HM Treasury product.
 
-## How is it used?
+## How is this different from what already exists?
 
-An appraisal of a public-spending option typically:
+Most appraisals are done in spreadsheets, with rates copied in by hand. A spreadsheet is fine for one project. It is harder to check, and harder to update when the rates change.
 
-1. Builds a profile of costs and benefits in real terms, by year, in a fixed price base.
-2. Adjusts for optimism bias at the outset. The Green Book asks for your organisation's own record of past errors first, and offers HM Treasury's percentages, which are for capital costs, where there is none.
-3. Discounts each year's cash flow under the kinked STPR to compute net present value (NPV) and benefit-cost ratio (BCR).
-4. Where redistribution is an objective, or the effects on income groups are highly significant, applies distributional weights and shows the result next to the unweighted one.
-5. Runs sensitivity tests on the largest assumptions and works out switching values. `greenbook` has a sensitivity test for optimism bias. It has no function for switching values.
-
-`greenbook` puts these steps in R, so that an appraisal is code that can be tested, reviewed and run again.
-
-
-## Why this package?
-
-We know of no other package on CRAN or PyPI that implements the Green Book (searched December 2026). The arithmetic is simple, but the parameters change. In 2026 alone HM Treasury cut and flattened the STPR and replaced the health discount rate with a 2 percent a year uplift to health values (October), DESNZ put its carbon values in 2025 prices (November), and NICE raised its cost-effectiveness range (March).
-
-- **Reproducibility**: every `gb_appraisal` records its discounting vintage, and the discount rates in force before October 2026 are still here. `gb_data_versions()` gives the source and date of every bundled table.
-- **Auditability**: the bundled values are tested against the published documents, and the calculations against HM Treasury's and DESNZ's worked examples and all 552 discount factors in the published tables.
-- **Maintenance**: when the guidance changes, the new values arrive in a package update and your results change with them. To reproduce an old appraisal, set `vintage` and use the package version it was made with.
-
-The package is pure computation: no network calls, no API keys.
-
+R has general tools. [EconEvalR](https://CRAN.R-project.org/package=EconEvalR) works out net present values and benefit-cost ratios, [decisionSupport](https://CRAN.R-project.org/package=decisionSupport) handles uncertain costs and benefits, and [BCEA](https://CRAN.R-project.org/package=BCEA) covers health economics in depth. You bring the discount rate and the values. `greenbook` comes with the UK government's, including the rates that applied before October 2026, so you can also redo an older appraisal. We found no other package for the Green Book on CRAN or PyPI in December 2026.
 
 ## Installation
 
-```{r, eval = FALSE}
+```r
 install.packages("greenbook")
 
-# Development version:
+# Or install the development version from GitHub
+# install.packages("devtools")
 devtools::install_github("charlescoverdale/greenbook")
 ```
 
+This page describes the development version. The version on CRAN, 0.3.0, has ten more functions and some errors: the [change log](https://github.com/charlescoverdale/greenbook/blob/main/NEWS.md) lists them.
 
-## Quick start
+## Examples
 
-A building that costs GBP 40m, then GBP 1m a year to run for 60 years, with benefits of GBP 3m a year. HM Treasury's optimism bias percentage applies to the building, not to the running costs, so they are given separately:
+Suppose a council wants to build a community centre, and must make the case for the money. The project and its figures are made up. The rates and values are the official ones.
+
+### 1. What is a benefit in the future worth today?
 
 ```{r}
 library(greenbook)
-
-capital  <- c(40, rep(0, 60)) * 1e6
-running  <- c(0, rep(1, 60)) * 1e6
-benefits <- c(0, rep(3, 60)) * 1e6
-
-app <- gb_appraise(
-  capital, benefits,
-  other_costs = running,
-  ob = "standard_buildings", ob_mitigation = 0.5,
-  base_year = 2026
-)
-summary(app)
+years <- c(1, 10, 30, 60)
+round(100 * gb_discount_factor(years), 1)
 ```
 
-How much depends on the optimism bias adjustment:
+A benefit of GBP 100 in ten years counts for GBP `r round(100 * gb_discount_factor(10))` today, and one in sixty years for GBP `r round(100 * gb_discount_factor(60))`. Until October 2026 the rates were higher, so the future counted for less:
+
+```{r discounting, fig.width = 7, fig.height = 4, fig.alt = "Line chart of what GBP 100 is worth today if it arrives in 0 to 125 years. Both lines start at GBP 100 and fall. The line for the rates since October 2026 stays above the line for the earlier rates: GBP 20 against GBP 15 at 60 years."}
+year <- 0:125
+now    <- 100 * gb_discount_factor(year)
+before <- 100 * gb_discount_factor(year, vintage = "2003")
+
+par(mar = c(4.5, 4.5, 2.5, 1), las = 1, bty = "l")
+plot(year, now, type = "l", lwd = 2, col = "#1f4e79", xlim = c(0, 125), ylim = c(0, 100),
+     xaxs = "i", yaxs = "i", xaxt = "n", xlab = "Years from now", ylab = "GBP")
+axis(1, at = c(0, 25, 50, 75, 100, 125))
+lines(year, before, lwd = 2, col = "#c55a11")
+text(40, 42, "Rates since October 2026", col = "#1f4e79", adj = 0)
+text(27, 13, "Earlier rates", col = "#c55a11", adj = 0)
+title("What GBP 100 in the future is worth today", adj = 0, font.main = 1)
+```
+
+```{r, include = FALSE}
+stopifnot(all(now[-1] > before[-1]), round(now[61]) == 20, round(before[61]) == 15)
+```
+
+### 2. Is the community centre worth building?
+
+It costs GBP 40m to build and GBP 1m a year to run, and brings benefits of GBP 3m a year. The Green Book counts 60 years for a new building. HM Treasury's allowance for overspending is for the building, not for the running costs, so the two are given separately:
 
 ```{r}
-gb_sensitivity_ob(capital, benefits, ob = "standard_buildings", other_costs = running)
+build    <- c(40e6, rep(0, 60))
+running  <- c(0, rep(1e6, 60))
+benefits <- c(0, rep(3e6, 60))
+
+centre <- gb_appraise(costs = build, other_costs = running, benefits = benefits,
+                      ob = "standard_buildings", base_year = 2026)
+summary(centre)
 ```
 
-Distributional weights, for a benefit of GBP 30 a year to people on GBP 15,000. The Green Book asks for the weighted and unweighted figures together:
+```{r, include = FALSE}
+old <- gb_appraise(build, benefits, other_costs = running, ob = "standard_buildings", vintage = "2003")
+stopifnot(centre$npv > 5 * old$npv, old$npv > 0, round(centre$bcr, 2) == 1.09)
+```
+
+Yes, by `r m(centre$npv)`. Each pound spent brings back GBP `r sprintf("%.2f", centre$bcr)`. Under the rates before October 2026 (`vintage = "2003"`) the same project was worth only `r m(old$npv)`.
+
+### 3. What if it costs more than planned?
+
+```{r overrun, fig.width = 7, fig.height = 4, fig.alt = "Line chart. The net present value of the community centre falls in a straight line from about GBP 16m with no overspend to about minus GBP 8m with a 60 percent overspend. It crosses zero at 41 percent, beyond HM Treasury's allowance of 24 percent."}
+overspend <- seq(0, 0.6, by = 0.01)
+value <- sapply(overspend, function(share) {
+  gb_appraise(build, benefits, other_costs = running, ob = share)$npv
+})
+
+par(mar = c(4.5, 4.5, 2.5, 1), las = 1, bty = "l")
+plot(100 * overspend, value / 1e6, type = "l", lwd = 2, col = "#1f4e79", xlim = c(0, 60), ylim = c(-10, 20),
+     xaxs = "i", yaxs = "i", xlab = "Building cost above plan (percent)", ylab = "Net present value (GBP million)")
+abline(h = 0, col = "grey50")
+points(24, centre$npv / 1e6, pch = 19, col = "#c55a11")
+text(25, centre$npv / 1e6 + 1.5, "HM Treasury's allowance", col = "#c55a11", adj = 0)
+title("How far can the building run over?", adj = 0, font.main = 1)
+```
+
+```{r, include = FALSE}
+even <- (sum(gb_discount(benefits - running)) / 40e6 - 1)
+stopifnot(round(100 * even) == 41, abs(value[1] / 1e6 - 16) < 0.6, abs(value[61] / 1e6 + 8) < 0.6)
+```
+
+The project still pays its way at HM Treasury's allowance of 24 percent. It stops doing so when the building runs `r round(100 * even)` percent over.
+
+### 4. What are its effects on carbon, health and wellbeing worth?
+
+Each effect has an official value. They are published in four different price years, so ask for the same one each time:
 
 ```{r}
-gb_dist_weighted_npv(
-  cashflow = rep(30, 5),
-  recipient_income = rep(15000, 5),
-  income_data = seq(10000, 100000, length.out = 10)
-)
+round(c(
+  tonne_of_carbon     = gb_carbon_value(2026, base_year = 2026),
+  prevented_death     = gb_vpf(2026),
+  year_of_good_health = gb_qaly(1, base_year = 2026),
+  happier_by_a_point  = gb_wellby(1, persons = 1, base_year = 2026)
+))
 ```
 
-100 tonnes of CO2e a year, and a one-point rise in life satisfaction for 100 people for a year, both in 2026 prices:
+"Happier by a point" is one point on a scale of 0 to 10, for one person for one year. Multiply by the number of tonnes or people in each year, and add the result to `benefits`.
+
+### 5. Would it be better to refurbish the old hall?
+
+That costs GBP 15m and lasts 30 years:
 
 ```{r}
-gb_carbon_npv(rep(100, 7), 2026:2032, base_year = 2026)
-gb_wellby(1, persons = 100, base_year = 2026)
+hall <- gb_appraise(costs = c(15e6, rep(0, 30)), other_costs = c(0, rep(1.1e6, 30)),
+                    benefits = c(0, rep(2.5e6, 30)),
+                    ob = "non_standard_buildings", base_year = 2026)
+both <- gb_compare(new_centre = centre, old_hall = hall)
+both$summary_table[c("option", "npv", "bcr", "pv_costs")]
 ```
 
-The bundled tables and the date of each:
-
-```{r}
-gb_data_versions()[, c("dataset", "last_updated")]
+```{r, include = FALSE}
+s <- both$summary_table
+stopifnot(s$npv[1] > s$npv[2], s$bcr[1] < s$bcr[2])
 ```
 
+The new centre does more good in total. The hall does a little more for each pound. The Green Book treats a ranking like this as a start. Effects that could not be given a price count as well.
 
-## Function inventory
+## Functions
 
-| Family | Functions |
+### Discounting
+
+| Function | What it gives |
 |---|---|
-| Discounting | `gb_stpr()`, `gb_discount_factor()`, `gb_discount()`, `gb_npv()`, `gb_eanc()` |
-| Real / nominal | `gb_deflator()`, `gb_real()`, `gb_rebase()` |
-| Optimism bias | `gb_optimism_bias()`, `gb_apply_ob()`, `gb_categories()` |
-| Distributional | `gb_dist_weight()`, `gb_dist_weighted_npv()` |
-| Valuation | `gb_wellby()`, `gb_vpf()`, `gb_qaly()`, `gb_health_uplift()` |
-| Carbon | `gb_carbon_value()`, `gb_carbon_npv()` |
-| Adjustments | `gb_metb()` (outside Green Book guidance: no default rate) |
-| Appraisal | `gb_appraise()`, `gb_compare()`, `gb_progression()`, `gb_place_based()`, `gb_economic_case()`, `gb_validate()` |
-| Risk | `gb_risk_register()` |
-| Sensitivity | `gb_sensitivity_ob()` |
-| Reporting | `gb_headline()`, `gb_cost_per_unit()`, `gb_to_latex()`, `gb_to_excel()`, `gb_to_word()` |
-| Lookups | `gb_schedule_table()`, `gb_data_versions()` |
+| `gb_stpr()` | The discount rate for each year, now or before October 2026 |
+| `gb_discount_factor()` | What a pound in each year is worth today |
+| `gb_discount()` | The present value of each figure in a series |
+| `gb_npv()` | The net present value of a cash flow |
+| `gb_eanc()` | A net present value spread evenly over the years |
 
+### Appraisal
 
-## Bundled data sources
-
-Every parameter table is taken from a published HM Treasury, DfT, DESNZ or NICE document. `gb_data_versions()` returns the full provenance.
-
-| Table | Source |
+| Function | What it gives |
 |---|---|
-| STPR schedule | HMT Green Book supplementary guidance: discounting, October 2026 (plus the pre-October 2026 schedule as vintage `"2003"`) |
-| GDP deflator (1990-2031, 2025 = 100; 2026 onwards are OBR forecasts) | HMT GDP deflators, October 2026 (Budget) release |
-| Optimism bias (upper and lower bounds) | HMT Supplementary Green Book Guidance: Optimism Bias (2003), Table 1 (Mott MacDonald 2002) |
-| WELLBY (10k / 13k / 16k, 2019 prices) | HMT Wellbeing Guidance for Appraisal, July 2021 |
-| QALY (70k in 2020-21 prices) | HMT Green Book, October 2026, paragraph 8.57 |
-| NICE cost-effectiveness range (25k to 35k per QALY gained) | NICE health technology evaluations manual (PMG36), updated March 2026 |
-| VPF (2,480,451 willingness to pay; 2,649,735 total; 2023 prices and values) | DfT TAG data book v2.04, December 2026, Table A4.1.1 |
-| DESNZ carbon (2020-2050, 2025 prices) | DESNZ Valuation of Energy Use and GHG Emissions for Appraisal, data tables 1 to 18 (October 2026), Table 3 |
+| `gb_appraise()` | Net present value and benefit-cost ratio, from costs and benefits |
+| `gb_compare()` | Two or more options side by side |
+| `gb_cost_per_unit()` | Cost per home, patient or tonne, when benefits have no price |
+| `gb_validate()` | Common mistakes in an appraisal |
+| `gb_economic_case()` | The appraisal laid out under the headings of a business case |
 
-`data-raw/` has scripts for five of the tables. Those for the deflator, the VPF and the carbon values download the published workbook and read the figures from it. The discount rates and optimism bias are typed from the guidance, and so are the WELLBY and QALY values, which have no script.
+### Adjustments
 
-## Discount rate review (2026)
+| Function | What it gives |
+|---|---|
+| `gb_optimism_bias()` | HM Treasury's allowance for overspending, by type of project |
+| `gb_apply_ob()` | Costs with that allowance added |
+| `gb_dist_weight()` | The weight for a gain to people on a given income |
+| `gb_dist_weighted_npv()` | A net present value with those weights, beside the plain one |
+| `gb_metb()` | An uplift for the harm done by taxes, which the Green Book does not ask for |
 
-The independent [Green Book Discount Rate Review](https://www.gov.uk/government/publications/green-book-discount-rate-review-2026) (Freeman and Groom, June 2026) recommended a lower and flatter schedule. HM Treasury adopted it on 28 October 2026, and `greenbook` 0.2.0 makes the new schedule the default:
+### Prices
 
-| | Before 28 October 2026 (`vintage = "2003"`) | From 28 October 2026 (`vintage = "2026-10"`, default) |
-|---|---|---|
-| Years 1 to 30 | 3.5% | 3.00% |
-| Years 31 to 75 | 3.0% | 2.50% |
-| Years 76 to 125 | 2.5% | 2.25% |
-| Beyond year 125 | 2.0% to 1.0% | not discounted: use other methods |
-| Health | discount at 1.5% (1.286% and 1.071% in later bands) | discount at the STPR after uprating future health values by 2% a year (`gb_health_uplift()`) |
-| Sensitivity test with pure time preference excluded | 3.0% baseline (`schedule = "reduced"`) | no longer recommended |
-| Elasticity of marginal utility (distributional weights) | 1.3 | 1.25 |
+| Function | What it gives |
+|---|---|
+| `gb_deflator()` | How much prices rose between two years |
+| `gb_real()` | Cash figures with inflation taken out |
+| `gb_rebase()` | Figures moved from one price year to another |
 
-To reproduce an appraisal made under the earlier guidance, pass `vintage = "2003"` (or the edition label, `"2018"`, `"2022"` or `"2026-02"`) and `eta = 1.3`:
+### Values
 
-```{r}
-gb_npv(c(-100, rep(30, 9)), vintage = "2003")
+| Function | What it gives |
+|---|---|
+| `gb_carbon_value()` | The value of a tonne of emissions, 2020 to 2050 |
+| `gb_carbon_npv()` | The present value of a stream of emissions |
+| `gb_qaly()` | The value of a year in good health |
+| `gb_health_uplift()` | Future health effects, raised by 2 percent a year |
+| `gb_vpf()` | The value of preventing a death |
+| `gb_wellby()` | The value of a change in life satisfaction |
+| `gb_data_versions()` | The document and edition behind every table |
+
+### Where the numbers come from
+
+| Values | Document |
+|---|---|
+| Discount rates: 3.00, 2.50 and 2.25 percent for years 1 to 30, 31 to 75 and 76 to 125 | HM Treasury, [guidance on discounting](https://www.gov.uk/government/publications/green-book-supplementary-guidance-discounting), October 2026 |
+| Earlier rates: 3.5 percent, falling to 1.0 | HM Treasury, Green Book, 2003 to 2022 editions |
+| Optimism bias, six types of project | HM Treasury, [guidance on optimism bias](https://www.gov.uk/government/publications/green-book-supplementary-guidance-optimism-bias), 2003 |
+| GDP deflator, 1990 to 2031 | HM Treasury, [GDP deflators](https://www.gov.uk/government/collections/gdp-deflators-at-market-prices-and-money-gdp), October 2026 |
+| Carbon: GBP `r sprintf("%.0f", gb_carbon_value(2030))` a tonne in 2030, 2025 prices | Department for Energy Security and Net Zero, [valuation of greenhouse gas emissions](https://www.gov.uk/government/publications/valuation-of-energy-use-and-greenhouse-gas-emissions-for-appraisal), November 2026 |
+| Preventing a death: GBP 2.48m, or GBP 2.65m with lost output and medical costs, 2023 prices | Department for Transport, [TAG data book](https://www.gov.uk/government/publications/tag-data-book) v2.04, December 2026 |
+| A year of good health: GBP 70,000, 2020-21 prices | HM Treasury, [Green Book](https://www.gov.uk/government/publications/the-green-book--2), October 2026 |
+| NICE's range: GBP 25,000 to GBP 35,000 | NICE, [technology appraisal manual](https://www.nice.org.uk/process/pmg36/chapter/committee-recommendations-2), December 2026 |
+| A point of life satisfaction for a year: GBP 13,000, 2019 prices | HM Treasury, [wellbeing guidance](https://www.gov.uk/government/publications/green-book-supplementary-guidance-wellbeing), July 2021 |
+
+```{r, include = FALSE}
+stopifnot(gb_stpr(c(1, 30, 31, 75, 76, 125)) == c(0.03, 0.03, 0.025, 0.025, 0.0225, 0.0225),
+          gb_stpr(c(1, 301), vintage = "2003") == c(0.035, 0.01), gb_qaly(1) == 70000, gb_wellby(1, 1) == 13000,
+          round(gb_vpf() / 1e6, 2) == 2.48, round(gb_vpf(series = "total") / 1e6, 2) == 2.65,
+          gb_qaly(1, "nice_lower") == 25000, gb_qaly(1, "nice_upper") == 35000)
 ```
 
+### Good to know
 
-## Limitations
+- **Use one price year.** `base_year` in `gb_appraise()` is only a label. Give the same year to every function that returns a value.
+- **Two figures exist for preventing a death.** `gb_vpf()` gives what people are willing to pay. `series = "total"` adds lost output and medical costs, as the Department for Transport does for road casualties. Say which one you used.
+- **Wellbeing is not discounted for you.** `gb_wellby()` gives a plain total. The 2021 guidance used the health rate, which HM Treasury has since withdrawn without saying what replaces it. The help page shows the choices.
+- **Give running costs in `other_costs`.** HM Treasury's allowance is for building costs. Applied to 60 years of running costs, it can turn a good project into a bad one.
+- **Carbon values stop at 2050.** The help page gives the government's rule for later years.
+- **Discounting stops at year 125**, as HM Treasury advises.
+- **Prices for 2026 to 2031 are forecasts**, and will change.
+- **Weights need a national median income.** Look it up for the year you need, and give it in `reference`.
 
-- `gb_appraise()` and the functions that use it take real values as given. The price year is a label: nothing is rebased, and the valuation functions return different price years unless you pass `base_year` to each.
-- `gb_vpf()` rebases the 2023 VPF to other price years with the GDP deflator, but does not uprate it for growth in real income between value years, as TAG does. For the later years of an appraisal, use `gb_health_uplift()`. Its default is the willingness-to-pay element; `series = "total"` adds losses to society.
-- `gb_wellby()` does not discount. The July 2021 guidance discounts wellbeing at the health rate, which HM Treasury withdrew in October 2026 without saying what replaces it for WELLBYs.
-- The QALY value's 2020-21 price base is rebased from calendar year 2020, within 1 percent of HM Treasury's financial-year deflator.
-- The DESNZ carbon values cover 2020 to 2050. For later years, government guidance grows the 2050 value by 1.5 percent a year: see `?gb_carbon_value`.
-- There are no functions for switching values, or for the Green Book's return on public sector cost.
+## Academic references
 
-
-## Source documents
-
-- [HM Treasury, The Green Book (2026)](https://www.gov.uk/government/publications/the-green-book--2/the-green-book-2026)
-- [Supplementary Green Book Guidance: discounting](https://www.gov.uk/government/publications/green-book-supplementary-guidance-discounting)
-- [Green Book Discount Rate Review: Summary of Findings and Recommendations, June 2026](https://www.gov.uk/government/publications/green-book-discount-rate-review-2026)
-- [Supplementary Green Book Guidance: optimism bias](https://www.gov.uk/government/publications/green-book-supplementary-guidance-optimism-bias)
-- [Wellbeing Guidance for Appraisal: Supplementary Green Book Guidance, July 2021](https://www.gov.uk/government/publications/green-book-supplementary-guidance-wellbeing)
-- [DESNZ Valuation of Energy Use and GHG Emissions for Appraisal, updated November 2026](https://www.gov.uk/government/publications/valuation-of-energy-use-and-greenhouse-gas-emissions-for-appraisal)
-- [DfT Transport Analysis Guidance (TAG)](https://www.gov.uk/guidance/transport-analysis-guidance-tag)
-
+- Freeman, M. C. and Groom, B. (2026). [Green Book Discount Rate Review](https://www.gov.uk/government/publications/green-book-discount-rate-review-2026). HM Treasury. The independent review behind the new rates.
+- Acland, D. and Greenberg, D. H. (2023). The elasticity of marginal utility of income for distributional weighting and social discounting: a meta-analysis. *Journal of Benefit-Cost Analysis*, 14(2), 386-405. [doi:10.1017/bca.2023.29](https://doi.org/10.1017/bca.2023.29). The evidence on how much more a pound is worth to someone poor.
+- Mott MacDonald (2002). Review of Large Public Procurement in the UK. HM Treasury. The study of past projects behind the optimism bias percentages.
 
 ## Related packages
 
-| Package | Description |
+| Package | What it does |
 |---|---|
-| [`magentabook`](https://github.com/charlescoverdale/magentabook) | Companion: HM Treasury Magenta Book evaluation primitives (appraisal-to-evaluation spine) |
-| [`obr`](https://github.com/charlescoverdale/obr) | OBR fiscal forecasts (CBA inputs, public finances) |
-| [`ons`](https://github.com/charlescoverdale/ons) | UK Office for National Statistics data (CPI, GDP, population) |
-| [`inflateR`](https://github.com/charlescoverdale/inflateR) | Inflation adjustment for real-terms cashflows |
-| [`inflationkit`](https://github.com/charlescoverdale/inflationkit) | Inflation analysis (decomposition, core measures, persistence) |
-| [`debtkit`](https://github.com/charlescoverdale/debtkit) | Debt sustainability analysis |
-| [`ivcheck`](https://github.com/charlescoverdale/ivcheck) | IV diagnostics (for causal impact estimates feeding the appraisal) |
+| [magentabook](https://github.com/charlescoverdale/magentabook) | Evaluation, after a policy has started: sample sizes and cost-effectiveness |
+| [ons](https://github.com/charlescoverdale/ons) | Data from the Office for National Statistics, such as prices, incomes and population |
+| [obr](https://github.com/charlescoverdale/obr) | Forecasts from the Office for Budget Responsibility |
+| [inflateR](https://github.com/charlescoverdale/inflateR) | Inflation over longer periods, and in other countries |
+| [EconEvalR](https://CRAN.R-project.org/package=EconEvalR), [decisionSupport](https://CRAN.R-project.org/package=decisionSupport) | Appraisal without the UK government's values |
 
+## Licence
 
-## Citation
+The package is under the MIT licence. The government's guidance and figures are Crown copyright, under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). NICE's range is from its published manual.
 
-`citation("greenbook")` gives the package and the Green Book itself:
-
-```{r}
-citation("greenbook")
-```
-
-
-## Issues
-
-Report bugs or request features at [GitHub Issues](https://github.com/charlescoverdale/greenbook/issues).
-
+Please report problems at [GitHub Issues](https://github.com/charlescoverdale/greenbook/issues).
 
 ## Keywords
 
-cost-benefit-analysis, appraisal, hm-treasury, green-book, public-policy, economics, discounting, npv, social-time-preference-rate, optimism-bias, distributional-weighting, wellby, value-of-statistical-life, carbon-valuation, desnz
+cost-benefit analysis, Green Book, HM Treasury, economic appraisal, business case, discount rate, net present value, benefit-cost ratio, optimism bias, carbon values, QALY, WELLBY, value of a prevented fatality, distributional weights
