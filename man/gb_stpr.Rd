@@ -2,100 +2,76 @@
 % Please edit documentation in R/stpr.R
 \name{gb_stpr}
 \alias{gb_stpr}
-\title{Social Time Preference Rate}
+\title{The Green Book discount rate}
 \usage{
 gb_stpr(years, schedule = "standard", vintage = "2026-10")
 }
 \arguments{
-\item{years}{Integer vector of years from the base year (year 0 is
-the base year). Must be non-negative.}
+\item{years}{Whole numbers counted from the start of the appraisal, which is
+year 0.}
 
-\item{schedule}{One of \code{"standard"} (default), \code{"health"} or
-\code{"reduced"}. Only the \code{"2003"} vintage has the \code{"health"} and
-\code{"reduced"} schedules. \code{"health"} is the health discount rate:
-1.500, 1.286 and 1.071 percent for years 1 to 30, 31 to 75 and 76
-to 125, published only to year 125. \code{"reduced"} is the sensitivity
-schedule with pure time preference excluded: 3.00 percent declining
-to 0.86 percent. \code{"catastrophic"} is accepted, with a warning, as the
-old name of \code{"reduced"}. The October 2026 guidance has neither: it
-replaces the health discount rate with a 2 percent a year uplift to
-future real health values (see \code{\link[=gb_health_uplift]{gb_health_uplift()}}), and no longer
-recommends the pure time preference sensitivity test.}
+\item{schedule}{\code{"standard"} (default), \code{"health"} or \code{"reduced"}. The last
+two exist only with \code{vintage = "2003"}. \code{"health"} is the rate that used to
+apply to health effects: 1.500, 1.286 and 1.071 percent for years 1 to 30,
+31 to 75 and 76 to 125, and nothing after that. \code{"reduced"} leaves out pure
+time preference, for a sensitivity test the guidance used to ask for: 3.00
+percent, falling to 0.86 percent. (\code{"catastrophic"} is its old name. It
+works, with a warning.)}
 
-\item{vintage}{Discounting vintage. \code{"2026-10"} (default) is the
-schedule HM Treasury published on 28 October 2026 following the
-Green Book Discount Rate Review 2026: 3.00 percent for years 1 to
-30, 2.50 percent for years 31 to 75 and 2.25 percent for years 76
-to 125. \code{"2003"} is the schedule in force from the 2003 Green Book
-until October 2026: 3.5 percent declining to 1.0 percent. \code{"2026"}
-is accepted for \code{"2026-10"}, and \code{"2018"}, \code{"2020"}, \code{"2022"} and
-\code{"2026-02"} (the February 2026 edition, which kept the 3.5 percent
-schedule) are accepted for \code{"2003"}.}
+\item{vintage}{\code{"2026-10"} (default) for the rates HM Treasury published on
+28 October 2026, or \code{"2003"} for those in force from 2003 until then: 3.5
+percent, falling to 1.0 percent. The name of an edition works as well:
+\code{"2026"} means \code{"2026-10"}, and \code{"2018"}, \code{"2020"}, \code{"2022"} and \code{"2026-02"}
+mean \code{"2003"}.}
 }
 \value{
-A numeric vector of discount rates (decimals, e.g. 0.03 for
-3 percent), one per element of \code{years}.
+A numeric vector as long as \code{years}: rates as decimals, so \code{0.03} is
+3 percent.
 }
 \description{
-Returns the HM Treasury Green Book Social Time Preference Rate (STPR)
-for a vector of years from a base year. The schedule is kinked: the
-rate steps down as the horizon lengthens. Two vintages are bundled.
+Returns HM Treasury's discount rate, called the Social Time Preference Rate
+(STPR), for each year of an appraisal. The rate falls in steps as the years
+go by: 3.00 percent for years 1 to 30, 2.50 percent for years 31 to 75 and
+2.25 percent for years 76 to 125. The rates in force before 28 October 2026
+are here too.
 }
 \details{
-The STPR is derived from the Ramsey formula: a risk-free rate (pure
-time preference, plus a wealth effect from expected per-capita
-consumption growth, plus an adjustment for rare disaster risk) and a
-systematic risk premium. In the 2026-10 vintage these are 0.50,
-1.875, -0.50 and 1.00 percent. HM Treasury raises the resulting
-risk-free rate by 0.125 percentage points to 2.00 percent after
-comparing it with surveys of experts, other countries' rates and real gilt
-yields (paragraph 2.11), which gives 3.00 percent.
-The kink reflects uncertainty about long-run growth and gilt yields.
+The October 2026 rates stop at year 125. HM Treasury says that discounting
+"is not an analytically meaningful technique" after that (paragraph 3.10),
+so later years are an error.
 
-The 2026-10 schedule stops at year 125. HM Treasury advises that
-discounting "is not an analytically meaningful technique" beyond
-that point (paragraph 3.10), so years above 125 are an error under
-that vintage rather than being silently extrapolated. Appraise
-later effects by other means, or use \code{vintage = "2003"} to reproduce
-an appraisal made under the earlier guidance.
+That guidance has no separate rate for health. The value of future health
+effects is raised by 2 percent a year instead: see \code{\link[=gb_health_uplift]{gb_health_uplift()}}. It
+also drops the test without pure time preference.
 
-One group of proposals is outside this schedule. For Official Development
-Assistance other rates may be appropriate, and the guidance says to ask the
-Foreign, Commonwealth & Development Office (paragraphs 3.1 and 3.11).
+The rate for years 1 to 30 adds up like this: 0.50 for pure time preference,
+1.875 for growth in consumption and -0.50 for the risk of a rare disaster
+make 1.875 percent. HM Treasury raises that to 2.00 after comparing it with
+surveys of experts, other countries' rates and real gilt yields (paragraph
+2.11), and adds a risk premium of 1.00.
 
-The \code{"2003"} health and reduced schedules are stored unrounded, as
-3/7 and 6/7 of the standard rate. HM Treasury computed its published
-discount factor tables from these unrounded rates; the printed rates
-(1.286 percent, 2.57 percent and so on) are roundings of them.
+Overseas aid is the one exception. Other rates may be right for Official
+Development Assistance, and the guidance says to ask the Foreign,
+Commonwealth & Development Office (paragraphs 3.1 and 3.11).
+
+The \code{"health"} and \code{"reduced"} rates are kept unrounded, as 3/7 and 6/7 of
+the standard rate. HM Treasury's tables of discount factors were worked out
+that way: the rates it printed, such as 1.286 percent, are rounded.
 }
 \examples{
-gb_stpr(0:5)
-gb_stpr(c(10, 30, 31, 75, 76))
-gb_stpr(c(10, 30, 31, 75, 76), vintage = "2003")
-gb_stpr(c(10, 30, 31), schedule = "health", vintage = "2003")
-gb_stpr(c(10, 30, 31), schedule = "reduced", vintage = "2003")
+gb_stpr(c(1, 30, 31, 75, 76))
+gb_stpr(c(1, 30, 31, 75, 76), vintage = "2003")
 }
 \references{
-HM Treasury (2026). The Green Book: UK Government Guidance on
-Appraisal, updated 28 October 2026.
-
-HM Treasury (2026). Green Book supplementary guidance: discounting,
-updated 28 October 2026, paragraphs 2.11, 3.1, 3.2, 3.8, 3.10 and 3.11.
+HM Treasury (2026). Green Book supplementary guidance: discounting. Updated
+28 October 2026.
 \url{https://www.gov.uk/government/publications/green-book-supplementary-guidance-discounting}
 
 HM Treasury (2022). The Green Book: Central Government Guidance on
-Appraisal and Evaluation, Annex A6, Table 5 (the \code{"2003"} standard,
-health and reduced schedules, to year 125). The February 2026 edition of
-the discounting guidance repeated them (Tables 3.A and 3.B) and went on
-beyond year 125. HM Treasury has since replaced that edition and it is no
-longer online.
-
-Freeman, M. C. and Groom, B. (2026). Green Book Discount Rate Review:
-Summary of Findings and Recommendations. HM Treasury.
+Appraisal and Evaluation, Annex A6, Tables 5 to 7: the earlier rates to year
+125. The rates after year 125 are in the 2003 edition, Table 6.1.
 }
 \seealso{
-\code{\link[=gb_discount_factor]{gb_discount_factor()}}, \code{\link[=gb_discount]{gb_discount()}}, \code{\link[=gb_npv]{gb_npv()}}.
-
 Other discounting:
 \code{\link[=gb_discount]{gb_discount()}},
 \code{\link[=gb_discount_factor]{gb_discount_factor()}},

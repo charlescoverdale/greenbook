@@ -1,36 +1,26 @@
-#' Discount factor under the kinked STPR
+#' Discount factors
 #'
-#' Returns the present-value discount factor for each year, applying
-#' the kinked Social Time Preference Rate schedule annually.
+#' Returns the number that turns a future value into its value today, for each
+#' year. The factors match the tables HM Treasury publishes.
 #'
-#' @param years Integer vector of years from the base year. Must be
-#'   `>= base_year`.
-#' @param schedule One of `"standard"` (default), `"health"` or
-#'   `"reduced"`. See [gb_stpr()].
-#' @param base_year Integer base year offset. Default `0`.
-#' @param vintage Discounting vintage, `"2026-10"` (default) or
-#'   `"2003"`. See [gb_stpr()].
+#' @param years Whole numbers, counted from `base_year`.
+#' @param schedule,vintage Which discount rates to use. See [gb_stpr()].
+#' @param base_year The year that counts as year 0. Default `0`. Set it to use
+#'   calendar years: `gb_discount_factor(2026:2030, base_year = 2026)`.
 #'
-#' @return A numeric vector of discount factors. `1` for `years == base_year`.
+#' @return A numeric vector as long as `years`. The base year has a factor of 1.
 #'
 #' @details
-#' The discount factor at year `t` is computed as the reciprocal of
-#' the cumulative product of `(1 + r_k)` for periods `k = 1, ..., t`,
-#' where `r_k` is the STPR for year `k`. This handles the kinked
-#' schedule correctly across band transitions (e.g. year 30 to year
-#' 31). Within a single band, the closed-form annuity factor
-#' `(1 - (1 + r)^(-n)) / r` agrees with `sum(gb_discount_factor(1:n))`
-#' to machine precision.
+#' The factor for year `t` is 1 divided by the product of `1 + rate` over years
+#' 1 to `t`. When the rate falls at year 31, only years from 31 on use the lower
+#' rate (supplementary guidance on discounting, paragraph 3.9).
 #'
 #' @references
-#' HM Treasury (2026). The Green Book, chapter 6 (Shortlist
-#' appraisal), section on discounting.
-#'
-#' HM Treasury. Supplementary Green Book Guidance: Discounting.
+#' HM Treasury (2026). Green Book supplementary guidance: discounting, Annex A.
+#' Updated 28 October 2026.
 #' \url{https://www.gov.uk/government/publications/green-book-supplementary-guidance-discounting}
 #'
 #' @family discounting
-#' @seealso [gb_stpr()], [gb_npv()], [gb_eanc()].
 #'
 #' @export
 #' @examples
@@ -39,102 +29,66 @@
 #' gb_discount_factor(c(0, 30, 31, 75, 76), vintage = "2003")
 gb_discount_factor <- function(years, schedule = "standard", base_year = 0L,
                                vintage = "2026-10") {
-  validate_year(years, arg = "years", min_year = -.Machine$integer.max)
-  validate_year(base_year, arg = "base_year", min_year = -.Machine$integer.max)
-  if (length(base_year) != 1L) {
-    cli::cli_abort("{.arg base_year} must be scalar.")
-  }
+  .check_years(years, "years")
+  .check_years(base_year, "base_year", one = TRUE)
   if (any(years < base_year)) {
-    cli::cli_abort("All {.arg years} must be {.code >=} {.arg base_year} ({.val {base_year}}).")
+    cli::cli_abort("{.arg years} cannot be before {.arg base_year} ({base_year}).")
   }
-
-  rel <- as.integer(years - base_year)
-  if (length(rel) == 0L) return(numeric(0))
-  if (any(rel >= 1900L)) .stop_calendar_years()
-
-  max_y <- max(rel)
-  if (max_y == 0L) return(rep_len(1, length(rel)))
-
-  period_rates <- gb_stpr(seq_len(max_y), schedule = schedule, vintage = vintage)
-  cumulative <- cumprod(1 + period_rates)
-
-  out <- numeric(length(rel))
-  out[rel == 0L] <- 1
-  nonzero <- rel > 0L
-  out[nonzero] <- 1 / cumulative[rel[nonzero]]
-  out
+  since <- years - base_year
+  .check_count(since)
+  rates <- gb_stpr(0:max(since), schedule = schedule, vintage = vintage)
+  rates[1] <- 0 # year 0 is not discounted
+  1 / cumprod(1 + rates)[since + 1]
 }
 
-.stop_calendar_years <- function(call = parent.frame()) {
-  cli::cli_abort(c(
-    "{.arg years} must count from the start of the appraisal (0, 1, 2, ...), not calendar years.",
-    "i" = "Subtract the first year, for example {.code years - min(years)}."
-  ), call = call)
-}
-
-#' Apply discount factors to a stream
+#' Discount a stream of values
 #'
-#' @param values Numeric vector of cashflow values (real terms, base
-#'   year fixed).
-#' @param years Integer vector of years from the base year (`0`, `1`,
-#'   `2`, ...), not calendar years. Defaults to `0, 1, 2, ...`.
-#' @param schedule One of `"standard"` (default), `"health"` or
-#'   `"reduced"`. See [gb_stpr()].
-#' @param vintage Discounting vintage, `"2026-10"` (default) or
-#'   `"2003"`. See [gb_stpr()].
+#' Multiplies each value by the discount factor for its year. Add the results up
+#' for the present value, or use [gb_npv()].
 #'
-#' @return A numeric vector of discounted (present-value) cashflows.
+#' @param values Numbers, in real terms: with inflation taken out. See
+#'   [gb_real()].
+#' @param years Whole numbers counted from the start of the appraisal (`0`, `1`,
+#'   `2`, ...), one for each value. By default the first value is in year 0.
+#' @param schedule,vintage Which discount rates to use. See [gb_stpr()].
+#'
+#' @return A numeric vector as long as `values`: the present value of each.
+#'
+#' @references HM Treasury (2026). The Green Book, paragraphs 6.52 to 6.58.
+#'
 #' @family discounting
-#' @seealso [gb_discount_factor()], [gb_npv()].
-#' @references HM Treasury (2026). The Green Book, chapter 6
-#'   (Shortlist appraisal), section on discounting.
 #' @export
 #' @examples
-#' gb_discount(c(0, 100, 100, 100))
+#' # The example in Table 8 of the Green Book
+#' gb_discount(rep(1000, 6))
 gb_discount <- function(values, years = seq_along(values) - 1L, schedule = "standard",
                         vintage = "2026-10") {
-  validate_numeric(values, "values")
-  validate_year(years, "years", min_year = -.Machine$integer.max)
-  if (length(values) != length(years)) {
-    cli::cli_abort("{.arg values} and {.arg years} must have equal length.")
-  }
+  .check_numbers(values, "values")
+  .check_count(years)
+  .check_same_length(values, years, "values", "years")
   values * gb_discount_factor(years, schedule = schedule, vintage = vintage)
 }
 
 #' Net present value
 #'
-#' Computes the net present value of a cashflow stream under the
-#' Green Book STPR. Returns a `gb_appraisal` object carrying the NPV,
-#' the input cashflow, the discount factors, the schedule used, and
-#' methodology vintage.
+#' Discounts a net cash flow and adds it up. If you have costs and benefits
+#' separately, use [gb_appraise()], which also gives the benefit-cost ratio.
 #'
-#' @param cashflow Numeric vector of net cashflows in real terms (one
-#'   value per year).
-#' @param years Integer vector of years matching `cashflow`, counted from
-#'   the start of the appraisal (`0`, `1`, `2`, ...), not calendar years.
-#'   Defaults to `0, 1, ..., length(cashflow) - 1`. A year may appear more
-#'   than once.
-#' @param schedule One of `"standard"` (default), `"health"` or
-#'   `"reduced"`. See [gb_stpr()].
-#' @param base_year Optional integer recording the price base year for
-#'   the cashflow (e.g. `2024`). It is a label, stored on the returned object:
-#'   nothing is rebased.
-#' @param vintage Discounting vintage, `"2026-10"` (default) or `"2003"`.
-#'   Selects the STPR schedule (see [gb_stpr()]) and is stored on the
-#'   returned object. Before version 0.2.0 this was a label only and
-#'   defaulted to `"2022"`.
+#' @param cashflow Numbers: benefits less costs in each year, in real terms.
+#' @param years Whole numbers counted from the start of the appraisal (`0`, `1`,
+#'   `2`, ...), one for each value. By default the first value is in year 0.
+#' @param schedule,vintage Which discount rates to use. See [gb_stpr()].
+#' @param base_year The price year of the cash flow, such as `2026`. It is a
+#'   label, kept with the result: no value is changed.
 #'
-#' @return A `gb_appraisal` object: a list with class
-#'   `c("gb_appraisal", "list")` and elements
-#'   `npv`, `cashflow`, `years`, `pv`, `schedule`, `base_year`, `vintage`.
+#' @return A `gb_appraisal`: a list with `npv`, `cashflow`, `years`, `pv` (the
+#'   present value of each year), `schedule`, `base_year` and `vintage`. Use
+#'   `summary()` for a report.
 #'
-#' @references
-#' HM Treasury (2026). The Green Book, chapter 6 (Shortlist
-#' appraisal), section on discounting.
+#' @references HM Treasury (2026). The Green Book, paragraphs 6.52 to 6.58 and
+#'   Table 10. The Green Book calls the result net present social value.
 #'
 #' @family discounting
-#' @seealso [gb_appraise()], [gb_eanc()], [gb_dist_weighted_npv()],
-#'   [gb_carbon_npv()].
 #'
 #' @export
 #' @examples
@@ -146,12 +100,11 @@ gb_npv <- function(cashflow,
                    schedule = "standard",
                    base_year = NULL,
                    vintage = "2026-10") {
-  validate_numeric(cashflow, "cashflow")
-  if (length(cashflow) == 0L) cli::cli_abort("{.arg cashflow} is empty.")
-  validate_base_year(base_year)
+  .check_numbers(cashflow, "cashflow")
+  .check_price_year(base_year)
   schedule <- .match_schedule(schedule)
-  .stpr_vintage(vintage)
   if (is.null(years)) years <- seq_along(cashflow) - 1L
+  .check_same_length(cashflow, years, "cashflow", "years")
   pv <- gb_discount(cashflow, years, schedule = schedule, vintage = vintage)
 
   out <- list(
@@ -167,56 +120,51 @@ gb_npv <- function(cashflow,
   out
 }
 
-#' Equivalent annual net cost (or benefit)
+#' Equivalent annual value
 #'
-#' Converts a present value to an annualised equivalent over a fixed
-#' horizon under the STPR. Often used to compare options of different
-#' durations.
+#' Spreads a net present value evenly over the years of an appraisal. That helps
+#' to compare options that last for different lengths of time.
 #'
-#' @param npv Either a numeric scalar NPV, or a `gb_appraisal` object.
-#' @param years Project horizon in years. If `npv` is a `gb_appraisal`
-#'   and `years` is missing, its last year, `max(npv$years)`, is used.
-#' @param schedule One of `"standard"` (default), `"health"` or
-#'   `"reduced"`. See [gb_stpr()].
-#' @param vintage Discounting vintage, `"2026-10"` (default) or `"2003"`.
-#'   Ignored when `npv` is a `gb_appraisal`, whose own schedule and
-#'   vintage are used.
+#' @param npv A net present value, or a `gb_appraisal` from [gb_appraise()] or
+#'   [gb_npv()].
+#' @param years The number of years to spread it over. Needed when `npv` is a
+#'   number. For an appraisal the default is its last year.
+#' @param schedule,vintage Which discount rates to use. See [gb_stpr()]. An
+#'   appraisal brings its own, so these are ignored for one, with a warning.
 #'
-#' @return A numeric scalar: the equivalent annual amount in real
-#'   terms, base year aligned with the input.
+#' @return A single number: the amount a year, from year 1 to the last year,
+#'   that has the same present value.
 #'
-#' @section Source:
-#' The formula is the present value divided by the sum of the discount
-#' factors over the horizon. Neither the Green Book (October 2026) nor its
-#' supplementary guidance on discounting mentions equivalent annual cost,
-#' so do not cite them for it.
+#' @details
+#' This is the present value divided by the sum of the discount factors for
+#' years 1 to `years`. It is common practice, but not a Green Book measure:
+#' neither the Green Book (October 2026) nor its guidance on discounting
+#' mentions it, so do not cite them for it.
 #'
 #' @family discounting
-#' @seealso [gb_npv()], [gb_appraise()].
 #'
 #' @export
 #' @examples
-#' app <- gb_npv(c(-100, 30, 30, 30, 30, 30))
-#' gb_eanc(app)
+#' ten_years <- gb_npv(c(-100, rep(15, 10)))
+#' twenty_years <- gb_npv(c(-180, rep(15, 20)))
+#' gb_eanc(ten_years)
+#' gb_eanc(twenty_years)
 gb_eanc <- function(npv, years, schedule = "standard", vintage = "2026-10") {
   if (inherits(npv, "gb_appraisal")) {
-    npv_val <- npv$npv
-    if (missing(years) || is.null(years)) {
-      years <- max(npv$years)
+    if (!missing(schedule) || !missing(vintage)) {
+      cli::cli_warn("{.arg schedule} and {.arg vintage} are ignored: the appraisal brings its own.")
     }
-    schedule <- npv$schedule %||% schedule
-    vintage <- npv$vintage %||% vintage
-  } else if (is.numeric(npv) && length(npv) == 1L) {
-    npv_val <- npv
-  } else {
-    cli::cli_abort("{.arg npv} must be a numeric scalar or a {.cls gb_appraisal}.")
+    if (missing(years) || is.null(years)) years <- .horizon(npv)
+    schedule <- npv$schedule
+    vintage <- npv$vintage
+    npv <- npv$npv
+  } else if (missing(years)) {
+    cli::cli_abort("{.arg years} is needed when {.arg npv} is a number.")
   }
-  validate_year(years, "years", min_year = 1L)
-  if (length(years) != 1L) {
-    cli::cli_abort("{.arg years} must be scalar.")
+  .check_numbers(npv, "npv", one = TRUE)
+  .check_years(years, "years", one = TRUE)
+  if (years < 1) {
+    cli::cli_abort("{.arg years} must be 1 or more: there is no year after year 0 to spread the value over.")
   }
-
-  factors <- gb_discount_factor(seq_len(years), schedule = schedule,
-                                vintage = vintage)
-  npv_val / sum(factors)
+  npv / sum(gb_discount_factor(seq_len(years), schedule = schedule, vintage = vintage))
 }

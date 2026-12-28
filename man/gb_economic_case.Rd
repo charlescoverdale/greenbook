@@ -2,7 +2,7 @@
 % Please edit documentation in R/economic_case.R
 \name{gb_economic_case}
 \alias{gb_economic_case}
-\title{Render an appraisal as a Five Case Model economic case}
+\title{Lay out the economic case of a business case}
 \usage{
 gb_economic_case(
   appraisal,
@@ -14,69 +14,53 @@ gb_economic_case(
 )
 }
 \arguments{
-\item{appraisal}{A \code{gb_appraisal} from \code{\link[=gb_appraise]{gb_appraise()}}, or a
-\code{gb_comparison} from \code{\link[=gb_compare]{gb_compare()}}.}
+\item{appraisal}{An appraisal from \code{\link[=gb_appraise]{gb_appraise()}} or \code{\link[=gb_npv]{gb_npv()}}, or a
+comparison from \code{\link[=gb_compare]{gb_compare()}}.}
 
-\item{critical_success_factors}{Character vector of CSFs.}
+\item{critical_success_factors, options_considered}{Text, one item for each
+factor or option.}
 
-\item{options_considered}{Character vector of long-listed option
-names.}
+\item{non_monetised_impacts}{A data frame of effects with no money value, for
+example with columns for the impact, its direction and its size. It is
+printed as it is.}
 
-\item{non_monetised_impacts}{Optional data frame with columns
-\code{impact}, \code{direction} (\code{"+"}/\code{"-"}), \code{materiality}
-(\code{"H"}/\code{"M"}/\code{"L"}), \code{notes}.}
+\item{recommendation}{The preferred option and why, as one piece of text.}
 
-\item{recommendation}{Optional character: the preferred option
-and rationale.}
-
-\item{vfm_statement}{Optional character: the value-for-money
-judgment.}
+\item{vfm_statement}{Your judgement of value for money, as one piece of text.}
 }
 \value{
-A \code{gb_economic_case} object.
+A \code{gb_economic_case}: a list of what you gave. Print it for the
+layout.
 }
 \description{
-Wraps a \code{gb_appraisal} with the structural sections HMT business
-case guidance expects in the Economic Case (the second of the
-five cases in the Five Case Model: Strategic, Economic,
-Commercial, Financial, Management).
+Prints an appraisal under the headings of the economic case, the second of
+the five cases HM Treasury asks for in a business case, beside the text you
+write for the other headings. It does no sums and judges nothing.
 }
 \details{
-The Five Case Model is HM Treasury's standard structure for
-business cases. The Economic Case is the part where Green Book
-appraisal sits: monetised costs and benefits, non-monetised
-impacts, switching values, sensitivity tests, value for money
-judgment, recommended option. \code{gb_economic_case} puts the
-appraisal beside the text you supply for the other sections. Switching
-values and sensitivity tests are yours to add: the Green Book asks for both
-for the preferred option (paragraph 6.103), and greenbook has no function
-for switching values.
+The Green Book also asks for sensitivity tests and switching values for the
+preferred option (paragraph 6.103). For the first, run \code{\link[=gb_appraise]{gb_appraise()}} again
+with other values. There is no function here for the second.
 }
 \examples{
-app <- gb_appraise(c(100, 0, 0, 0, 0), c(0, 30, 30, 30, 30))
+app <- gb_appraise(costs = c(100, 0, 0, 0, 0), benefits = c(0, 30, 30, 30, 30))
 gb_economic_case(
   app,
-  critical_success_factors = c("Strategic fit", "Value for money", "Achievability"),
-  options_considered = c("Do nothing", "Do minimum", "Do maximum"),
-  recommendation = "Do maximum: highest NPV, and meets every success factor"
+  critical_success_factors = c("Strategic fit", "Affordability"),
+  options_considered = c("Business as usual", "Do minimum", "Do maximum"),
+  recommendation = "Do maximum: the only option that meets both factors."
 )
 }
 \references{
 HM Treasury (2026). Guidance on developing business cases
-for projects and programmes, which sets out the Five Case Model. It
-replaced the 2018 project and programme guides in June 2026.
+for projects and programmes.
 \url{https://www.gov.uk/government/publications/guidance-on-developing-business-cases}
 }
 \seealso{
-\code{\link[=gb_appraise]{gb_appraise()}}, \code{\link[=gb_compare]{gb_compare()}}.
-
 Other appraisal:
 \code{\link[=gb_appraise]{gb_appraise()}},
 \code{\link[=gb_compare]{gb_compare()}},
-\code{\link[=gb_place_based]{gb_place_based()}},
-\code{\link[=gb_progression]{gb_progression()}},
-\code{\link[=gb_risk_register]{gb_risk_register()}},
-\code{\link[=gb_sensitivity_ob]{gb_sensitivity_ob()}},
+\code{\link[=gb_cost_per_unit]{gb_cost_per_unit()}},
 \code{\link[=gb_validate]{gb_validate()}}
 }
 \concept{appraisal}

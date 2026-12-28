@@ -2,67 +2,51 @@
 % Please edit documentation in R/distributional.R
 \name{gb_dist_weight}
 \alias{gb_dist_weight}
-\title{Distributional weight for a recipient income}
+\title{Distributional weights}
 \usage{
 gb_dist_weight(income, eta = 1.25, reference = "median", income_data = NULL)
 }
 \arguments{
-\item{income}{Numeric vector of recipient incomes (positive).
-Equivalised household disposable income is the conventional
-measure.}
+\item{income}{One or more incomes, above zero. The Green Book asks for median
+household income, equivalised: adjusted for the size of the household.}
 
-\item{eta}{Numeric scalar, zero or more. Elasticity of the marginal
-utility of income. Default \code{1.25}. \code{0} gives every income a weight of 1.}
+\item{eta}{How fast a pound loses value as income rises: the elasticity of
+the marginal utility of consumption. Default \code{1.25}, the Green Book's value
+since 28 October 2026. Earlier editions used \code{1.3}. \code{0} gives everyone a
+weight of 1.}
 
-\item{reference}{Either \code{"median"} (default; use median of
-\code{income} or \code{income_data} if supplied) or a numeric scalar
-(use that income as reference).}
+\item{reference}{The income to compare with: a number, or \code{"median"}
+(default) for the median of \code{income_data}. Without \code{income_data} it is the
+median of \code{income}, which is not what the Green Book asks for.}
 
-\item{income_data}{Optional numeric vector. Reference income
-distribution for computing the median. Use, e.g., the ONS
-household disposable income distribution. If \code{NULL} (default),
-the median of \code{income} is used, so if every income is the same all
-weights are 1 (with a warning). The Green Book compares with the
-national median.}
+\item{income_data}{Incomes across the whole population, to take the median
+of.}
 }
 \value{
-A numeric vector of weights, same length as \code{income}.
+A numeric vector as long as \code{income}. Incomes below the reference
+have weights above 1.
 }
 \description{
-Returns the Green Book distributional weight applied to net
-benefits accruing to a recipient at income \code{income}, relative to
-a reference income (median by default), under iso-elastic utility:
-}
-\details{
-\deqn{w_i = (y_{ref} / y_i) ^ \eta}
-
-Default \code{eta = 1.25}, the elasticity of marginal utility of
-consumption in the Green Book as updated on 28 October 2026, which
-adopted the estimate of the Green Book Discount Rate Review 2026.
-Earlier editions used 1.3; pass \code{eta = 1.3} to reproduce an
-appraisal made under them. Higher eta places greater weight on
-lower-income recipients.
+A pound is worth more to someone poor than to someone rich. This returns the
+Green Book's weight for that: \code{(reference / income)^eta}, where the reference
+is the national median income.
 }
 \examples{
-# Weights across deciles of a stylised income distribution
-income_deciles <- seq(10000, 100000, length.out = 10)
-gb_dist_weight(income_deciles)
+# Against a national median of GBP 35,000 (a made-up figure)
+gb_dist_weight(c(15000, 35000, 70000), reference = 35000)
 }
 \references{
-HM Treasury (2026). The Green Book, chapter 7 (Distributional
-analysis and place-based analysis), updated 28 October 2026.
+HM Treasury (2026). The Green Book, paragraphs 7.9 to 7.15.
 
 Freeman, M. C. and Groom, B. (2026). Green Book Discount Rate Review:
-Technical Annexes. HM Treasury.
+Technical Annexes. HM Treasury. The source of 1.25.
 
-Acland, D. and Greenberg, D.H. (2023). The Elasticity of Marginal
-Utility of Income for Distributional Weighting and Social
-Discounting: A Meta-Analysis. Journal of Benefit-Cost Analysis, 14(2),
-386-405. \doi{10.1017/bca.2023.29}
+Acland, D. and Greenberg, D.H. (2023). The Elasticity of Marginal Utility of
+Income for Distributional Weighting and Social Discounting: A Meta-Analysis.
+Journal of Benefit-Cost Analysis, 14(2), 386-405.
+\doi{10.1017/bca.2023.29}
 }
 \seealso{
-\code{\link[=gb_dist_weighted_npv]{gb_dist_weighted_npv()}}.
-
 Other distributional:
 \code{\link[=gb_dist_weighted_npv]{gb_dist_weighted_npv()}}
 }

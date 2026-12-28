@@ -2,47 +2,41 @@
 % Please edit documentation in R/discounting.R
 \name{gb_eanc}
 \alias{gb_eanc}
-\title{Equivalent annual net cost (or benefit)}
+\title{Equivalent annual value}
 \usage{
 gb_eanc(npv, years, schedule = "standard", vintage = "2026-10")
 }
 \arguments{
-\item{npv}{Either a numeric scalar NPV, or a \code{gb_appraisal} object.}
+\item{npv}{A net present value, or a \code{gb_appraisal} from \code{\link[=gb_appraise]{gb_appraise()}} or
+\code{\link[=gb_npv]{gb_npv()}}.}
 
-\item{years}{Project horizon in years. If \code{npv} is a \code{gb_appraisal}
-and \code{years} is missing, its last year, \code{max(npv$years)}, is used.}
+\item{years}{The number of years to spread it over. Needed when \code{npv} is a
+number. For an appraisal the default is its last year.}
 
-\item{schedule}{One of \code{"standard"} (default), \code{"health"} or
-\code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
-
-\item{vintage}{Discounting vintage, \code{"2026-10"} (default) or \code{"2003"}.
-Ignored when \code{npv} is a \code{gb_appraisal}, whose own schedule and
-vintage are used.}
+\item{schedule, vintage}{Which discount rates to use. See \code{\link[=gb_stpr]{gb_stpr()}}. An
+appraisal brings its own, so these are ignored for one, with a warning.}
 }
 \value{
-A numeric scalar: the equivalent annual amount in real
-terms, base year aligned with the input.
+A single number: the amount a year, from year 1 to the last year,
+that has the same present value.
 }
 \description{
-Converts a present value to an annualised equivalent over a fixed
-horizon under the STPR. Often used to compare options of different
-durations.
+Spreads a net present value evenly over the years of an appraisal. That helps
+to compare options that last for different lengths of time.
 }
-\section{Source}{
-
-The formula is the present value divided by the sum of the discount
-factors over the horizon. Neither the Green Book (October 2026) nor its
-supplementary guidance on discounting mentions equivalent annual cost,
-so do not cite them for it.
+\details{
+This is the present value divided by the sum of the discount factors for
+years 1 to \code{years}. It is common practice, but not a Green Book measure:
+neither the Green Book (October 2026) nor its guidance on discounting
+mentions it, so do not cite them for it.
 }
-
 \examples{
-app <- gb_npv(c(-100, 30, 30, 30, 30, 30))
-gb_eanc(app)
+ten_years <- gb_npv(c(-100, rep(15, 10)))
+twenty_years <- gb_npv(c(-180, rep(15, 20)))
+gb_eanc(ten_years)
+gb_eanc(twenty_years)
 }
 \seealso{
-\code{\link[=gb_npv]{gb_npv()}}, \code{\link[=gb_appraise]{gb_appraise()}}.
-
 Other discounting:
 \code{\link[=gb_discount]{gb_discount()}},
 \code{\link[=gb_discount_factor]{gb_discount_factor()}},

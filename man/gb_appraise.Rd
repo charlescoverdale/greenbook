@@ -2,7 +2,7 @@
 % Please edit documentation in R/appraise.R
 \name{gb_appraise}
 \alias{gb_appraise}
-\title{Full Green Book appraisal in one call}
+\title{Appraise a proposal}
 \usage{
 gb_appraise(
   costs,
@@ -20,115 +20,95 @@ gb_appraise(
 )
 }
 \arguments{
-\item{costs}{Numeric vector of cost values per period (real
-terms, base year fixed). Sign convention: enter as positive
-numbers; \code{gb_appraise()} handles the netting. If you use \code{ob}, give
-only the costs the uplift is meant for, and the rest in \code{other_costs}.}
+\item{costs}{Numbers: costs in each year, as positive numbers and in real
+terms. If you use \code{ob}, give only the costs it is meant for.}
 
-\item{benefits}{Numeric vector of benefit values per period.
-Same length as \code{costs}.}
+\item{benefits}{Numbers: benefits in each year, as long as \code{costs}.}
 
-\item{years}{Optional integer vector of years counted from the start
-of the appraisal (\code{0}, \code{1}, \code{2}, ...), not calendar years. Defaults
-to \code{0:(length(costs) - 1)}.}
+\item{years}{Whole numbers counted from the start of the appraisal (\code{0}, \code{1},
+\code{2}, ...), one for each value. By default the first value is in year 0.}
 
-\item{schedule}{One of \code{"standard"} (default), \code{"health"} or
-\code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
+\item{schedule, vintage}{Which discount rates to use. See \code{\link[=gb_stpr]{gb_stpr()}}.}
 
-\item{ob}{Optional. Either a category name (character) or a
-number written as a decimal (\code{0.51} for 51 percent). The uplift is
-applied to every value in \code{costs}, and not to \code{other_costs}.}
+\item{ob}{Optimism bias: a type of project from \code{\link[=gb_optimism_bias]{gb_optimism_bias()}}, such as
+\code{"standard_buildings"}, for HM Treasury's upper figure, or your own number
+as a decimal (\code{0.51} for 51 percent). By default there is none.}
 
-\item{ob_dimension}{One of \code{"capex"} (default) or \code{"opex"}, which only
-\code{"outsourcing"} has. Only used when \code{ob} is a category name. See
-\code{\link[=gb_optimism_bias]{gb_optimism_bias()}}. Works duration percentages lengthen the
-programme and do not raise costs, so \code{"duration"} is an error here.}
+\item{ob_dimension}{\code{"capex"} (default), or \code{"opex"} with
+\code{ob = "outsourcing"}. Used only when \code{ob} is a type of project.}
 
-\item{ob_mitigation}{Numeric in \verb{[0, 1]}. Mitigation fraction. See
-\code{\link[=gb_apply_ob]{gb_apply_ob()}}.}
+\item{ob_mitigation}{The share of the optimism bias that has been dealt with,
+from \code{0} (default) to \code{1}. See \code{\link[=gb_apply_ob]{gb_apply_ob()}} for when it may be used.}
 
-\item{metb}{Logical. If \code{TRUE}, applies a marginal excess tax burden
-uplift to costs. The Green Book sets no METB and says the costs of
-raising public funds should not generally be included, so leave this
-\code{FALSE} for Green Book appraisal. See \code{\link[=gb_metb]{gb_metb()}}.}
+\item{metb}{\code{TRUE} to raise costs by a marginal excess tax burden. The Green
+Book does not ask for one, so the default is \code{FALSE}. See \code{\link[=gb_metb]{gb_metb()}}.}
 
-\item{metb_rate}{Numeric. The METB rate, required when \code{metb = TRUE}.
-No default: take it from the framework that sets one.}
+\item{metb_rate}{The rate for \code{metb = TRUE}, as a decimal. There is no
+default.}
 
-\item{base_year}{Optional integer. The price year of \code{costs} and
-\code{benefits}. It is a label: nothing is rebased. The valuation functions
-return different price years unless told otherwise (carbon 2025, VPF
-2023, QALY 2020-21, WELLBY 2019), so pass the same \code{base_year} to each
-of them.}
+\item{base_year}{The price year of the costs and benefits, such as \code{2026}. It
+is a label, kept with the result: no value is changed. The official values
+in this package come in different price years, so give the same \code{base_year}
+to \code{\link[=gb_carbon_value]{gb_carbon_value()}}, \code{\link[=gb_qaly]{gb_qaly()}} and \code{\link[=gb_wellby]{gb_wellby()}}, and the same \code{year}
+to \code{\link[=gb_vpf]{gb_vpf()}}.}
 
-\item{vintage}{Discounting vintage, \code{"2026-10"} (default) or \code{"2003"}.
-Selects the STPR schedule (see \code{\link[=gb_stpr]{gb_stpr()}}) and is stored on the
-returned object.}
-
-\item{other_costs}{Optional numeric vector of costs that the optimism
-bias uplift does not cover, such as running costs. Same length as
-\code{costs}. Added to \code{costs} after the uplift and before any METB. Use
-\code{0} to say there are none.}
+\item{other_costs}{Numbers: costs that the optimism bias does not cover, such
+as running costs, as long as \code{costs}. \code{0} says there are none.}
 }
 \value{
-A \code{gb_appraisal} object with extra fields \code{bcr},
-\code{pv_costs}, \code{pv_benefits}, \code{costs}, \code{benefits},
-\code{optimism_bias}, \code{metb_applied}. \code{costs} is the total after the uplift,
-with \code{other_costs} added. \code{optimism_bias} is the uplift applied, after
-mitigation. When \code{ob} is supplied, \code{optimism_bias_unmitigated} and
-\code{ob_mitigation} record the two figures behind it. \code{other_costs} and
-\code{metb_rate} are kept when supplied.
+A \code{gb_appraisal}. Use \code{summary()} for a report. It is a list with:
+\itemize{
+\item \code{npv}, \code{bcr}, \code{pv_costs} and \code{pv_benefits}. \code{bcr} is \code{NA} when the present
+value of costs is zero or less.
+\item \code{years}, \code{costs} (after optimism bias, with \code{other_costs} added),
+\code{benefits}, \code{cashflow} (benefits less costs) and \code{pv} (its present value in
+each year).
+\item \code{optimism_bias}, the share the costs were raised by, after mitigation. With
+\code{ob}, also \code{optimism_bias_unmitigated} and \code{ob_mitigation}.
+\item \code{schedule}, \code{vintage}, \code{base_year}, \code{metb_applied}, and \code{other_costs},
+\code{metb_rate} and \code{ob_category} when given.
+}
 }
 \description{
-Runs an end-to-end appraisal: optionally applies optimism bias to
-costs, optionally applies a marginal excess tax burden (METB),
-computes NPV under the kinked
-STPR, and returns BCR alongside provenance.
+Takes the costs and benefits of each year and works out the net present
+value (NPV) and the benefit-cost ratio (BCR). It can raise the costs for
+optimism bias first.
 }
-\section{Which costs the uplift applies to}{
+\section{Which costs the optimism bias applies to}{
 
-\code{ob} raises every value in \code{costs}. HM Treasury's percentages for buildings,
-civil engineering and equipment were measured on capital costs, and are
-meant for those alone: "The present value of the capital costs should be
-multiplied by the optimism bias factor" (2003 guidance, paragraph 3.16).
-For running costs, Mott MacDonald could not recommend a percentage except for
-outsourcing, and the guidance asks for sensitivity tests instead
-(paragraph 4.1). So put capital costs in \code{costs} and running costs in
-\code{other_costs}. Over a long appraisal this can change the sign of the NPV:
+\code{ob} raises every value in \code{costs}, and nothing in \code{other_costs}. HM
+Treasury's percentages for buildings, civil engineering and equipment were
+measured on capital costs and are meant for those alone (2003 guidance,
+paragraph 3.16). There is no percentage for running costs, except for
+outsourcing: the guidance asks for sensitivity tests instead (paragraph
+4.1). So \strong{put capital costs in \code{costs} and running costs in
+\code{other_costs}}. Over a long appraisal this can change the sign of the NPV:
 see the second example.
 }
 
 \examples{
 costs <- c(100, 50, 50, 0, 0, 0, 0, 0, 0, 0)
 benefits <- c(0, 0, 0, 30, 30, 30, 30, 30, 30, 30)
-app <- gb_appraise(costs, benefits, ob = "non_standard_buildings",
-                   ob_mitigation = 0.5, base_year = 2024, other_costs = 0)
-app
+app <- gb_appraise(costs, benefits, base_year = 2026)
+summary(app)
 
-# A building that costs 100, then 10 a year to run for 60 years. The uplift
-# is for the building only.
-capital <- c(100, rep(0, 60))
-running <- c(0, rep(10, 60))
-gb_appraise(capital, c(0, rep(17, 60)), ob = "non_standard_buildings",
-            other_costs = running)
+# A building that costs 100, and then 10 a year to run for 60 years.
+# Optimism bias is for the building only.
+gb_appraise(costs = c(100, rep(0, 60)), other_costs = c(0, rep(10, 60)),
+            benefits = c(0, rep(17, 60)), ob = "non_standard_buildings")
 }
 \references{
-HM Treasury (2026). The Green Book: UK Government Guidance on Appraisal.
+HM Treasury (2026). The Green Book: UK Government Guidance on Appraisal,
+Table 10.
 
 HM Treasury (2003). Supplementary Green Book Guidance: Optimism Bias,
-paragraphs 3.16, 3.24 and 4.1.
+paragraphs 3.16 and 4.1.
 }
 \seealso{
-\code{\link[=gb_npv]{gb_npv()}}, \code{\link[=gb_optimism_bias]{gb_optimism_bias()}}, \code{\link[=gb_metb]{gb_metb()}},
-\code{\link[=gb_dist_weighted_npv]{gb_dist_weighted_npv()}}.
-
 Other appraisal:
 \code{\link[=gb_compare]{gb_compare()}},
+\code{\link[=gb_cost_per_unit]{gb_cost_per_unit()}},
 \code{\link[=gb_economic_case]{gb_economic_case()}},
-\code{\link[=gb_place_based]{gb_place_based()}},
-\code{\link[=gb_progression]{gb_progression()}},
-\code{\link[=gb_risk_register]{gb_risk_register()}},
-\code{\link[=gb_sensitivity_ob]{gb_sensitivity_ob()}},
 \code{\link[=gb_validate]{gb_validate()}}
 }
 \concept{appraisal}

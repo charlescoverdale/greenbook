@@ -2,59 +2,52 @@
 % Please edit documentation in R/carbon.R
 \name{gb_carbon_value}
 \alias{gb_carbon_value}
-\title{DESNZ carbon value for appraisal}
+\title{Carbon values}
 \usage{
 gb_carbon_value(year, scenario = "central", base_year = NULL)
 }
 \arguments{
-\item{year}{Integer scalar or vector. Year of the emission. Must
-be within the bundled DESNZ range.}
+\item{year}{One or more years from 2020 to 2050: when the emission happens.}
 
-\item{scenario}{One of \code{"low"}, \code{"central"} (default), \code{"high"}.}
+\item{scenario}{\code{"central"} (default), \code{"low"} or \code{"high"}.}
 
-\item{base_year}{Optional integer to rebase the value via
-\code{gb_deflator()}. If \code{NULL}, the published 2025 base year is
-used.}
+\item{base_year}{The price year you want. By default the values are in 2025
+prices, as published. Another year moves them with \code{\link[=gb_deflator]{gb_deflator()}}.}
 }
 \value{
-Numeric vector of GBP per tCO2e values.
+A numeric vector as long as \code{year}: GBP per tonne of CO2 equivalent.
 }
 \description{
-Returns the DESNZ Carbon Value for Appraisal in GBP per tonne of
-CO2-equivalent at the published 2025 base-year prices, from the
-October 2026 data tables. Three scenarios: low, central, high.
+Returns the government's value of a tonne of greenhouse gas emissions, for
+use in appraisal, by the year of the emission.
 }
 \details{
-Since September 2021 the government has published one series, in place of
-separate traded and non-traded values. The October 2026 data tables put the
-November 2023 path in 2025 prices (ONS September 2026 GDP deflator);
-earlier releases of this package returned 2022 prices, which
-\code{base_year = 2022} reproduces.
+The values are those of the Department for Energy Security and Net Zero
+(DESNZ), data tables of October 2026. Compared with the tables of November
+2023 they are the same path in newer prices. One series covers every sector
+since September 2021.
 
-The published values cover 2020 to 2050. For later years, the government's
-2021 paper advises growing the 2050 value by 1.5 percent a year in real
-terms: \code{gb_carbon_value(2050) * 1.015^(year - 2050)}. Stopping at 2050
-instead leaves out half the value of a 60-year stream of emissions that
-starts in 2026.
+The tables stop at 2050. The government's 2021 paper says how to go further:
+raise the 2050 value by 1.5 percent a year in real terms, which is
+\code{gb_carbon_value(2050) * 1.015^(year - 2050)}. Stopping at 2050 instead
+leaves out half the value of a steady stream of emissions over 60 years from
+2026.
 }
 \examples{
-gb_carbon_value(2024)
-gb_carbon_value(2020:2030)
+gb_carbon_value(2026:2030)
 gb_carbon_value(2030, scenario = "high")
+gb_carbon_value(2030, base_year = 2026)
 }
 \references{
-DESNZ (2026). Valuation of Energy Use and Greenhouse
-Gas Emissions for Appraisal (updated 2 November 2026). Data tables
-1 to 18 (October 2026), Table 3.
+DESNZ (2026). Valuation of energy use and greenhouse gas emissions for
+appraisal, updated 2 November 2026. Data tables 1 to 18, Table 3.
+\url{https://www.gov.uk/government/publications/valuation-of-energy-use-and-greenhouse-gas-emissions-for-appraisal}
 
-Department for Business, Energy and Industrial Strategy (2021).
-Valuation of greenhouse gas emissions: for policy appraisal and
-evaluation.
+Department for Business, Energy and Industrial Strategy (2021). Valuation of
+greenhouse gas emissions: for policy appraisal and evaluation.
 \url{https://www.gov.uk/government/publications/valuing-greenhouse-gas-emissions-in-policy-appraisal/valuation-of-greenhouse-gas-emissions-for-policy-appraisal-and-evaluation}
 }
 \seealso{
-\code{\link[=gb_carbon_npv]{gb_carbon_npv()}}.
-
 Other carbon:
 \code{\link[=gb_carbon_npv]{gb_carbon_npv()}}
 }

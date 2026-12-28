@@ -2,67 +2,57 @@
 % Please edit documentation in R/valuation.R
 \name{gb_qaly}
 \alias{gb_qaly}
-\title{Value of a Quality-Adjusted Life Year}
+\title{Value of a year in good health}
 \usage{
 gb_qaly(qalys, scenario = "dhsc", base_year = NULL)
 }
 \arguments{
-\item{qalys}{Numeric scalar or vector. Quality-Adjusted Life
-Years gained or lost.}
+\item{qalys}{How many QALYs, gained or lost.}
 
-\item{scenario}{One of \code{"dhsc"} (default, the Green Book value of
-GBP 70,000), \code{"nice_lower"} (GBP 25,000) or \code{"nice_upper"}
-(GBP 35,000).}
+\item{scenario}{\code{"dhsc"} (default) for the Green Book's value. The other two
+are the range NICE uses to decide what the NHS should pay for:
+\code{"nice_lower"} is GBP 25,000 and \code{"nice_upper"} GBP 35,000 for each QALY
+gained.}
 
-\item{base_year}{Optional integer year to express the Green Book
-value in. If \code{NULL}, the value is returned in 2020-21 prices. NICE's
-thresholds are not in any price base, so they are never rebased and
+\item{base_year}{The price year you want. By default the Green Book's value
+is in 2020-21 prices, as published. NICE's figures have no price year, so
 \code{base_year} is ignored for them, with a warning.}
 }
 \value{
-A numeric scalar or vector: monetised value in GBP.
+A numeric vector as long as \code{qalys}, in GBP.
 }
 \description{
-Returns the monetary value of QALYs gained or lost. The default is
-the Green Book's willingness-to-pay value of GBP 70,000 per QALY in
-2020-21 prices (Green Book, October 2026, paragraph 8.57). NICE's
-cost-effectiveness thresholds for health technology evaluation are
-also available: GBP 25,000 to GBP 35,000 per QALY gained since NICE
-updated its manual in March 2026 (previously GBP 20,000 to GBP
-30,000).
+Puts a money value on quality-adjusted life years (QALYs). One QALY is one
+year of life in full health. The Green Book values it at GBP 70,000 in
+2020-21 prices.
 }
 \details{
-greenbook bundles calendar-year deflators, so the 2020-21 price base
-is rebased from calendar year 2020. Starting from 2020-21 in HM Treasury's
-financial-year series gives a figure within 0.2 percent of this for 2023 to
-2025, and within 1 percent for other years to 2031. For example,
-\code{gb_qaly(1, base_year = 2025)} gives about GBP 85,158, against GBP 85,040
-for 2025-26.
+Use the Green Book's value to appraise a policy. NICE's range is a rule about
+the NHS budget. It went up in March 2026, from GBP 20,000 to 30,000. For
+highly specialised technologies NICE uses GBP 100,000, which is not here.
 
-The Green Book also says the value of future real health effects
-should be uprated by 2 percent a year (paragraph 8.58). Apply that
-with \code{\link[=gb_health_uplift]{gb_health_uplift()}} before discounting.
+The value of future health effects rises by 2 percent a year (Green Book,
+paragraph 8.58). Apply that with \code{\link[=gb_health_uplift]{gb_health_uplift()}} before discounting.
 
-Before version 0.3.0 the Green Book value was treated as 2024 prices,
-which understated rebased values by about 15 percent, and the NICE
-thresholds were the pre-2026 range and were deflated as if they had
-a price base.
+The deflators in this package are for calendar years, so 2020-21 prices are
+treated as 2020 prices. That gives GBP 85,158 in 2025 prices. Starting from
+2020-21 in HM Treasury's series for financial years gives GBP 85,040 for
+2025-26. The two are within 1 percent of each other for every year from 2021
+to 2031.
 }
 \examples{
 gb_qaly(1)
-gb_qaly(1, base_year = 2025)
+gb_qaly(1, base_year = 2026)
 gb_qaly(1, scenario = "nice_upper")
 }
 \references{
-HM Treasury (2026). The Green Book: UK Government Guidance
-on Appraisal (October 2026), paragraphs 8.57 and 8.58.
+HM Treasury (2026). The Green Book (October 2026), paragraphs 8.57 and 8.58.
 
-NICE (2026). NICE health technology evaluations: the manual
-(PMG36, updated March 2026), sections 6.3.4 to 6.3.8.
+NICE (2026). NICE technology appraisal and highly specialised technologies
+guidance: the manual (PMG36), sections 6.3.4 to 6.3.8.
+\url{https://www.nice.org.uk/process/pmg36/chapter/committee-recommendations-2}
 }
 \seealso{
-\code{\link[=gb_health_uplift]{gb_health_uplift()}}, \code{\link[=gb_wellby]{gb_wellby()}}, \code{\link[=gb_vpf]{gb_vpf()}}.
-
 Other valuation:
 \code{\link[=gb_health_uplift]{gb_health_uplift()}},
 \code{\link[=gb_vpf]{gb_vpf()}},

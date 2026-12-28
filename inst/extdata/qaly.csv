@@ -1,4 +1,4 @@
 scenario,value_gbp,price_base,base_year,source,notes
 dhsc,70000,2020-21,2020,"HM Treasury (2026), The Green Book (October 2026), paragraph 8.57","Willingness-to-pay value of a QALY, 2020-21 prices. Rebased from calendar year 2020, the nearest bundled deflator year."
-nice_lower,25000,none,NA,"NICE (2026), Health technology evaluations: the manual (PMG36, updated March 2026), sections 6.3.4 to 6.3.7","Lower end of NICE's cost-effectiveness range, GBP per QALY gained. Not in a price base, so never rebased."
-nice_upper,35000,none,NA,"NICE (2026), Health technology evaluations: the manual (PMG36, updated March 2026), sections 6.3.7 and 6.3.8","Upper end of NICE's cost-effectiveness range, GBP per QALY gained. Not in a price base, so never rebased."
+nice_lower,25000,none,NA,"NICE (2026), NICE technology appraisal and highly specialised technologies guidance: the manual (PMG36, updated December 2026), sections 6.3.4 to 6.3.7","Lower end of NICE's cost-effectiveness range, GBP per QALY gained. Not in a price base, so never rebased."
+nice_upper,35000,none,NA,"NICE (2026), NICE technology appraisal and highly specialised technologies guidance: the manual (PMG36, updated December 2026), sections 6.3.7 and 6.3.8","Upper end of NICE's cost-effectiveness range, GBP per QALY gained. Not in a price base, so never rebased."

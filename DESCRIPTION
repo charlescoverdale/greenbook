@@ -1,17 +1,19 @@
 Package: greenbook
-Title: HM Treasury Green Book Cost-Benefit Analysis Primitives
+Title: Cost-Benefit Analysis with the HM Treasury 'Green Book'
 Version: 0.3.0.9000
 Authors@R:
     person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
       comment = c(ORCID = "0009-0005-0405-6153"))
-Description: Implements cost-benefit analysis primitives from HM
-    Treasury Green Book guidance (HM Treasury, 2026): the kinked
-    Social Time Preference Rate (STPR) as revised in October 2026,
-    with the earlier schedule retained for reproducibility, discount factors,
-    net present value (NPV), equivalent annual cost, and real-terms
-    rebasing using the GDP deflator. Designed for UK central government
-    appraisal. The source and date of every bundled parameter table are
-    recorded.
+Description: Appraises public spending under HM Treasury's 'Green Book' (HM
+    Treasury, 2026)
+    <https://www.gov.uk/government/publications/the-green-book--2>. Works
+    out discount factors, net present value and benefit-cost ratios at the
+    official discount rates, both those of October 2026 and the earlier
+    ones. Adjusts costs for optimism bias, applies distributional weights,
+    and takes out inflation with the gross domestic product deflator.
+    Gives the UK government's values for carbon emissions, health, safety
+    and wellbeing, each with its source. All values are bundled, and
+    nothing is downloaded.
 Depends: R (>= 4.1.0)
 License: MIT + file LICENSE
 Encoding: UTF-8
@@ -25,10 +27,7 @@ Imports:
 Suggests:
     testthat (>= 3.0.0),
     knitr,
-    rmarkdown,
-    openxlsx,
-    officer,
-    flextable
+    rmarkdown
 Config/testthat/edition: 3
 URL: https://github.com/charlescoverdale/greenbook
 BugReports: https://github.com/charlescoverdale/greenbook/issues

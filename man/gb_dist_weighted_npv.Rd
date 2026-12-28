@@ -2,7 +2,7 @@
 % Please edit documentation in R/distributional.R
 \name{gb_dist_weighted_npv}
 \alias{gb_dist_weighted_npv}
-\title{Distributionally-weighted net present value}
+\title{Net present value with distributional weights}
 \usage{
 gb_dist_weighted_npv(
   cashflow,
@@ -16,59 +16,45 @@ gb_dist_weighted_npv(
 )
 }
 \arguments{
-\item{cashflow}{Numeric vector of net cashflows, one per year from year 0.}
+\item{cashflow}{Numbers: benefits less costs in each year from year 0, in
+real terms.}
 
-\item{recipient_income}{Numeric vector. The income of the
-recipient (or representative recipient cell) in each period.
-Must have the same length as \code{cashflow}.}
+\item{recipient_income}{The income of the people affected in each year, as
+long as \code{cashflow}.}
 
-\item{eta}{Numeric scalar. Default \code{1.25}, whatever the \code{vintage}. Earlier
-editions of the Green Book used 1.3, so pass \code{1.3} with
-\code{vintage = "2003"}; leaving it out there gives a warning.}
+\item{eta, reference, income_data}{See \code{\link[=gb_dist_weight]{gb_dist_weight()}}. Give a national
+median in \code{reference}, or \code{income_data}. Without either, incomes are
+compared with each other, with a warning. \code{eta} is \code{1.25} whatever the
+\code{vintage}: use \code{1.3} with \code{vintage = "2003"}.}
 
-\item{schedule}{One of \code{"standard"} (default), \code{"health"} or
-\code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
+\item{schedule, vintage}{Which discount rates to use. See \code{\link[=gb_stpr]{gb_stpr()}}.}
 
-\item{reference}{Reference income strategy passed to
-\code{gb_dist_weight()}.}
-
-\item{income_data}{Optional reference income distribution. Needed (or a
-numeric \code{reference}) when every recipient has the same income: see
-\code{\link[=gb_dist_weight]{gb_dist_weight()}}.}
-
-\item{vintage}{Discounting vintage, \code{"2026-10"} (default) or \code{"2003"}.
-See \code{\link[=gb_stpr]{gb_stpr()}}.}
-
-\item{base_year}{Optional integer base year stored on the result.}
+\item{base_year}{The price year of the cash flow, such as \code{2026}. It is a
+label, kept with the result: no value is changed.}
 }
 \value{
-A \code{gb_appraisal} object with extra fields \code{weights},
-\code{eta}, and \code{unweighted_npv}. \code{npv} is the weighted figure.
+A \code{gb_appraisal}, as from \code{\link[=gb_npv]{gb_npv()}}, that also holds \code{weights},
+\code{eta} and \code{unweighted_npv}. \code{npv} is the weighted figure, and \code{cashflow}
+and \code{pv} are weighted too.
 }
 \description{
-Applies recipient-income distributional weights to a cashflow
-before discounting under the STPR.
+Multiplies the net cash flow of each year by the weight for the people who
+receive it, then discounts it.
 }
 \details{
-The Green Book says to show weighted estimates alongside unweighted ones
-(October 2026, paragraph 7.13). The result holds both, and printing or
-exporting it gives both.
+The Green Book says weighted results must be shown beside unweighted ones
+(paragraph 7.13). The result holds both, and printing it shows both.
 }
 \examples{
-# 5-year benefit stream of GBP 30 going to a low-decile recipient
-gb_dist_weighted_npv(
-  cashflow = rep(30, 5),
-  recipient_income = rep(15000, 5),
-  income_data = seq(10000, 100000, length.out = 10)
-)
+# GBP 30 a year for people on GBP 15,000, against a national median of
+# GBP 35,000 (a made-up figure)
+gb_dist_weighted_npv(rep(30, 5), recipient_income = rep(15000, 5),
+                     reference = 35000)
 }
 \references{
-HM Treasury (2026). The Green Book, chapter 7
-(Distributional analysis and place-based analysis).
+HM Treasury (2026). The Green Book, paragraphs 7.9 to 7.15.
 }
 \seealso{
-\code{\link[=gb_dist_weight]{gb_dist_weight()}}, \code{\link[=gb_npv]{gb_npv()}}.
-
 Other distributional:
 \code{\link[=gb_dist_weight]{gb_dist_weight()}}
 }

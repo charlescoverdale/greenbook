@@ -2,55 +2,51 @@
 % Please edit documentation in R/valuation.R
 \name{gb_health_uplift}
 \alias{gb_health_uplift}
-\title{Uprate future health values by 2 percent a year}
+\title{Raise the value of future health effects}
 \usage{
 gb_health_uplift(values, years = seq_along(values) - 1L, rate = 0.02)
 }
 \arguments{
-\item{values}{Numeric vector of real health values, for example
-QALYs monetised with \code{\link[=gb_qaly]{gb_qaly()}}, one per year.}
+\item{values}{Numbers: the value of the health effects in each year, for
+example from \code{\link[=gb_qaly]{gb_qaly()}}.}
 
-\item{years}{Integer vector of years counted from the start of the
-appraisal (\code{0}, \code{1}, \code{2}, ...), not calendar years, matching
-\code{values}. Defaults to \verb{0, 1, 2, ...}. Year 0 is not uprated.}
+\item{years}{Whole numbers counted from the start of the appraisal (\code{0}, \code{1},
+\code{2}, ...), one for each value. By default the first value is in year 0,
+which is not raised.}
 
-\item{rate}{Numeric scalar between 0 and 1. Annual uplift as a decimal.
-Default \code{0.02}, the Green Book value.}
+\item{rate}{The yearly rise as a decimal. Default \code{0.02}, the Green Book's.}
 }
 \value{
-A numeric vector the same length as \code{values}: \code{values * (1 + rate)^years}.
+A numeric vector as long as \code{values}: \code{values * (1 + rate)^years}.
 }
 \description{
-Applies the Green Book's uplift to the value of future real health
-effects. Since October 2026 the Green Book has had no health discount
-rate. Instead, the value of future real health effects is uprated by
-2 percent a year and then discounted at the standard STPR (Green Book,
-October 2026, paragraph 8.58). HM Treasury describes this as
-equivalent to the old approach of discounting health at a lower rate.
-Results still differ, because the STPR fell at the same time: 10 QALYs a
-year for 30 years are worth GBP 18.3m now and GBP 17.1m under the 2003
-health schedule.
+The value of health effects goes up as people get richer. The Green Book
+allows for that by raising it by 2 percent a year, and then discounting at
+the standard rate (paragraph 8.58). This does the first step.
 }
 \details{
-Use one approach or the other. The uplift goes with \code{vintage = "2026-10"}
-and the standard schedule. The 2003 health schedule already has the effect
-in it, so applying both counts it twice.
+This took the place of the lower discount rate for health in October 2026.
+\strong{Use one or the other.} The old health rate, \code{schedule = "health"} with
+\code{vintage = "2003"}, already has the rise in it, and using both counts it
+twice.
+
+HM Treasury calls the two approaches equivalent, but the standard rate came
+down at the same time, so results differ. Ten QALYs a year for 30 years are
+worth GBP 18.3m now, against GBP 17.1m with the old health rate.
 }
 \examples{
-# 10 QALYs a year for five years, valued, uprated and discounted
+# 10 QALYs a year for five years: value them, raise them, discount them
 health <- gb_health_uplift(gb_qaly(rep(10, 5)))
 sum(gb_discount(health))
 }
 \references{
-HM Treasury (2026). The Green Book: UK Government Guidance
-on Appraisal (October 2026), paragraph 8.58.
+HM Treasury (2026). The Green Book (October 2026), paragraph 8.58.
 
-HM Treasury (2026). Green Book Discount Rate Review: HM Treasury
-response (October 2026).
+HM Treasury (2026). Green Book Discount Rate Review: HM Treasury response,
+paragraph 2.6.
+\url{https://www.gov.uk/government/publications/green-book-discount-rate-review-2026}
 }
 \seealso{
-\code{\link[=gb_qaly]{gb_qaly()}}, \code{\link[=gb_discount]{gb_discount()}}, \code{\link[=gb_stpr]{gb_stpr()}}.
-
 Other valuation:
 \code{\link[=gb_qaly]{gb_qaly()}},
 \code{\link[=gb_vpf]{gb_vpf()}},

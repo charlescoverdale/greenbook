@@ -2,52 +2,46 @@
 % Please edit documentation in R/optimism_bias.R
 \name{gb_apply_ob}
 \alias{gb_apply_ob}
-\title{Apply an optimism bias uplift to a cost stream}
+\title{Raise costs for optimism bias}
 \usage{
 gb_apply_ob(values, ob_pct, mitigation = 0)
 }
 \arguments{
-\item{values}{Numeric vector of baseline values. The published
-percentages are for capital costs, so leave running costs out.}
+\item{values}{Numbers. HM Treasury's percentages are for capital costs, so
+leave running costs out.}
 
-\item{ob_pct}{Numeric scalar. Optimism bias percentage as a
-decimal: \code{0.51} for 51 percent. Pass \code{gb_optimism_bias(category)} to
-use the published upper bound. Use a negative number to lower a
+\item{ob_pct}{The allowance as a decimal: \code{0.51} for 51 percent. Use
+\code{\link[=gb_optimism_bias]{gb_optimism_bias()}} for HM Treasury's figure. A negative number lowers a
 stream of benefits.}
 
-\item{mitigation}{Numeric scalar in \verb{[0, 1]}. Fraction of the
-upper bound that has been mitigated through project definition
-and risk management. Default \code{0} (no mitigation; full upper
-bound applied). The guidance asks for evidence, independently
-verified, before any reduction (paragraph 3.17), and aims for the lower
-bound rather than zero (paragraph 3.15): \code{mitigation = 1} removes the
-whole uplift. Add what the mitigation costs to the project's costs
-(Green Book, paragraph 6.83).}
+\item{mitigation}{The share of the allowance that has been dealt with, from
+\code{0} (none, the default) to \code{1} (all of it).}
 }
 \value{
-A numeric vector the same length as \code{values}, with the
-uplift applied.
+A numeric vector as long as \code{values}.
 }
 \description{
-Applies an OB uplift, optionally with a mitigation factor that
-represents progress on risk identification and management:
-\code{cost_with_ob = cost_baseline * (1 + ob_pct * (1 - mitigation))}.
+Multiplies each value by \code{1 + ob_pct * (1 - mitigation)}.
+}
+\details{
+The guidance sets conditions for \code{mitigation}. There must be evidence for it,
+checked by someone independent (paragraph 3.17). It should bring the
+allowance down to the lower figure, not to zero (paragraph 3.15). What the
+mitigation costs goes into the project's own costs (Green Book, paragraph
+6.83).
 }
 \examples{
 costs <- c(100, 50, 50)
-ob <- gb_optimism_bias("non_standard_buildings")
-gb_apply_ob(costs, ob)
-gb_apply_ob(costs, ob, mitigation = 0.5)
+upper <- gb_optimism_bias("non_standard_buildings")
+gb_apply_ob(costs, upper)
+gb_apply_ob(costs, upper, mitigation = 0.5)
 }
 \references{
-HM Treasury (2003). Supplementary Green Book Guidance:
-Optimism Bias, paragraphs 3.12 to 3.17.
+HM Treasury (2003). Supplementary Green Book Guidance: Optimism
+Bias, paragraphs 3.12 to 3.17.
 }
 \seealso{
-\code{\link[=gb_optimism_bias]{gb_optimism_bias()}}, \code{\link[=gb_appraise]{gb_appraise()}}.
-
 Other optimism bias:
-\code{\link[=gb_categories]{gb_categories()}},
 \code{\link[=gb_optimism_bias]{gb_optimism_bias()}}
 }
 \concept{optimism bias}

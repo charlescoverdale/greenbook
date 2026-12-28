@@ -2,7 +2,7 @@
 % Please edit documentation in R/discounting.R
 \name{gb_discount}
 \alias{gb_discount}
-\title{Apply discount factors to a stream}
+\title{Discount a stream of values}
 \usage{
 gb_discount(
   values,
@@ -12,34 +12,29 @@ gb_discount(
 )
 }
 \arguments{
-\item{values}{Numeric vector of cashflow values (real terms, base
-year fixed).}
+\item{values}{Numbers, in real terms: with inflation taken out. See
+\code{\link[=gb_real]{gb_real()}}.}
 
-\item{years}{Integer vector of years from the base year (\code{0}, \code{1},
-\code{2}, ...), not calendar years. Defaults to \verb{0, 1, 2, ...}.}
+\item{years}{Whole numbers counted from the start of the appraisal (\code{0}, \code{1},
+\code{2}, ...), one for each value. By default the first value is in year 0.}
 
-\item{schedule}{One of \code{"standard"} (default), \code{"health"} or
-\code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
-
-\item{vintage}{Discounting vintage, \code{"2026-10"} (default) or
-\code{"2003"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
+\item{schedule, vintage}{Which discount rates to use. See \code{\link[=gb_stpr]{gb_stpr()}}.}
 }
 \value{
-A numeric vector of discounted (present-value) cashflows.
+A numeric vector as long as \code{values}: the present value of each.
 }
 \description{
-Apply discount factors to a stream
+Multiplies each value by the discount factor for its year. Add the results up
+for the present value, or use \code{\link[=gb_npv]{gb_npv()}}.
 }
 \examples{
-gb_discount(c(0, 100, 100, 100))
+# The example in Table 8 of the Green Book
+gb_discount(rep(1000, 6))
 }
 \references{
-HM Treasury (2026). The Green Book, chapter 6
-(Shortlist appraisal), section on discounting.
+HM Treasury (2026). The Green Book, paragraphs 6.52 to 6.58.
 }
 \seealso{
-\code{\link[=gb_discount_factor]{gb_discount_factor()}}, \code{\link[=gb_npv]{gb_npv()}}.
-
 Other discounting:
 \code{\link[=gb_discount_factor]{gb_discount_factor()}},
 \code{\link[=gb_eanc]{gb_eanc()}},

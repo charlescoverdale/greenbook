@@ -2,7 +2,7 @@
 % Please edit documentation in R/valuation.R
 \name{gb_wellby}
 \alias{gb_wellby}
-\title{Wellbeing valuation in GBP (WELLBY)}
+\title{Value of a change in wellbeing}
 \usage{
 gb_wellby(
   life_satisfaction_change,
@@ -13,66 +13,68 @@ gb_wellby(
 )
 }
 \arguments{
-\item{life_satisfaction_change}{Numeric scalar or vector. Change
-in life satisfaction on the 0 to 10 scale (signed; can be
-positive or negative).}
+\item{life_satisfaction_change}{Points on the 0 to 10 scale, up or down.}
 
-\item{persons}{Number of people experiencing the change.}
+\item{persons}{How many people it affects.}
 
-\item{years}{Duration in years. Default \code{1}. The result is the
-undiscounted total over that time. In an appraisal, value one year at a
-time and discount the stream: see Details.}
+\item{years}{How long it lasts, in years. Default \code{1}. The result is the
+total over that time, \strong{not discounted}: see Discounting.}
 
-\item{base_year}{Optional integer base year to express the
-monetary value in. If \code{NULL} (default), the published 2019
-price is returned. Otherwise the value is uplifted via
-\code{gb_deflator()} to \code{base_year} prices.}
+\item{base_year}{The price year you want. By default the values are in 2019
+prices, as published. Another year moves them with \code{\link[=gb_deflator]{gb_deflator()}}.}
 
-\item{scenario}{One of \code{"low"}, \code{"central"} (default), \code{"high"}.}
+\item{scenario}{\code{"central"} (default), \code{"low"} or \code{"high"}.}
 }
 \value{
-A numeric scalar or vector: the WELLBY value in GBP at
-the requested base year.
+Numbers, in GBP: one for each set of inputs.
 }
 \description{
-Monetises a life-satisfaction change as Well-being Adjusted
-Life Years (WELLBYs) per HMT Wellbeing Guidance for Appraisal
-(July 2021). One WELLBY equals a one-point change in life
-satisfaction on a 0 to 10 scale, for one person, for one year.
-The central published unit value is GBP 13,000 in 2019 prices,
-with a low-high sensitivity of GBP 10,000 to GBP 16,000.
+Puts a money value on a change in life satisfaction, using the WELLBY: one
+point on a scale of 0 to 10, for one person, for one year. HM Treasury values
+it at GBP 13,000 in 2019 prices, with a range of GBP 10,000 to GBP 16,000.
 }
-\details{
-With \code{years} above 1 nothing is discounted. Thirty years of one WELLBY a
-year come to GBP 390,000, against GBP 316,889 at the 1.5 percent health
-discount rate that the July 2021 guidance asks for. HM Treasury withdrew
-that rate in October 2026, and the guidance on wellbeing has not been
-updated to say what replaces it. State the rate you use. To reproduce an
-appraisal made under the earlier guidance:
-\code{gb_discount(gb_wellby(rep(1, 30), 1), schedule = "health", vintage = "2003")}.
+\section{Discounting}{
 
-Rebasing changes only the price base. HMT's guidance (July 2021,
-section on price year and discounting) also uprates the 2019 value by
-growth in real GDP per head, raised to the power 1.3. greenbook does
-not apply that uplift, so \code{gb_wellby(1, 1, base_year = 2025)} is the
-2019 value in 2025 prices. For the full uprating, multiply the result
-by \verb{(GDP per head in base_year / GDP per head in 2019)^1.3}, with GDP
-per head in real terms.
+This function never discounts. That is the default, and there is no option to
+change it, because the official guidance has a gap. HM Treasury's 2021
+guidance discounts wellbeing at the health rate, which starts at 1.5 percent.
+In October 2026 HM Treasury withdrew that rate, and it has not said what
+replaces it for wellbeing. So value one year at a time, discount the stream
+yourself, and say which rate you used. For one point for one person over 30
+years:
+\itemize{
+\item undiscounted, \code{gb_wellby(1, 1, years = 30)}: GBP 390,000
+\item the 2021 guidance,
+\code{sum(gb_discount(gb_wellby(rep(1, 30), 1), schedule = "health", vintage = "2003"))}:
+GBP 316,889
+\item today's standard rate, \code{sum(gb_discount(gb_wellby(rep(1, 30), 1)))}:
+GBP 262,450
+\item today's rate after raising values by 2 percent a year, as the Green Book
+does for health,
+\code{sum(gb_discount(gb_health_uplift(gb_wellby(rep(1, 30), 1))))}: GBP 339,762
 }
+}
+
+\section{Prices}{
+
+\code{base_year} changes the prices only. HM Treasury's guidance also raises the
+value with real GDP per head. For that, multiply the result by
+\verb{(GDP per head in base_year / GDP per head in 2019)^1.3}, with GDP per head
+in real terms.
+}
+
 \examples{
-# 1-point lift in life satisfaction for 100 people for 5 years
-gb_wellby(1, persons = 100, years = 5)
-gb_wellby(1, persons = 100, years = 5, scenario = "low")
-# Express in 2024 prices
-gb_wellby(1, persons = 100, years = 5, base_year = 2024)
+# Life satisfaction half a point higher for 100 people for a year
+gb_wellby(0.5, persons = 100)
+gb_wellby(0.5, persons = 100, base_year = 2026)
+gb_wellby(0.5, persons = 100, scenario = "low")
 }
 \references{
 HM Treasury (2021). Wellbeing Guidance for Appraisal:
 Supplementary Green Book Guidance.
+\url{https://www.gov.uk/government/publications/green-book-supplementary-guidance-wellbeing}
 }
 \seealso{
-\code{\link[=gb_vpf]{gb_vpf()}}, \code{\link[=gb_qaly]{gb_qaly()}}.
-
 Other valuation:
 \code{\link[=gb_health_uplift]{gb_health_uplift()}},
 \code{\link[=gb_qaly]{gb_qaly()}},

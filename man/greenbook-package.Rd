@@ -4,13 +4,12 @@
 \name{greenbook-package}
 \alias{greenbook}
 \alias{greenbook-package}
-\title{greenbook: HM Treasury Green Book Cost-Benefit Analysis Primitives}
+\title{greenbook: cost-benefit analysis under HM Treasury's Green Book}
 \description{
-Implements cost-benefit analysis primitives from HM Treasury Green Book
-guidance: the kinked Social Time Preference Rate (STPR), discount factors,
-net present value, equivalent annual cost, and GDP-deflator rebasing.
-Pure computation, no network access. \code{\link[=gb_data_versions]{gb_data_versions()}} gives the source
-and date of every bundled parameter table.
+The Green Book's discount rates and discount factors, net present value and
+benefit-cost ratio, optimism bias, distributional weights, GDP deflators, and
+the official values of carbon, health, safety and wellbeing. Nothing is
+downloaded. \code{\link[=gb_data_versions]{gb_data_versions()}} gives the source of every bundled table.
 }
 \seealso{
 Useful links:

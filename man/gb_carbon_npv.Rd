@@ -2,7 +2,7 @@
 % Please edit documentation in R/carbon.R
 \name{gb_carbon_npv}
 \alias{gb_carbon_npv}
-\title{Net present value of an emissions path}
+\title{Present value of a stream of emissions}
 \usage{
 gb_carbon_npv(
   emissions,
@@ -15,61 +15,48 @@ gb_carbon_npv(
 )
 }
 \arguments{
-\item{emissions}{Numeric vector of emissions per year, in tCO2e
-(positive = emitted, negative = avoided / abated).}
+\item{emissions}{Numbers: tonnes of CO2 equivalent in each year.}
 
-\item{years}{Integer vector of years matching \code{emissions}.}
+\item{years}{The calendar year of each, from 2020 to 2050.}
 
-\item{scenario}{One of \code{"low"}, \code{"central"} (default), \code{"high"}.}
+\item{scenario}{\code{"central"} (default), \code{"low"} or \code{"high"}.}
 
-\item{schedule}{One of \code{"standard"} (default), \code{"health"} or
-\code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
+\item{schedule, vintage}{Which discount rates to use. See \code{\link[=gb_stpr]{gb_stpr()}}.}
 
-\item{base_year}{Optional integer price base year for monetary values
-(e.g. \code{2024}). If supplied, carbon values are rebased via
-\code{gb_deflator()}. If \code{NULL}, values stay in the published 2025
-prices and the result records 2025. This sets the prices only, not
-the year discounted to: see Details.}
+\item{base_year}{The price year you want. By default the values are in 2025
+prices, as published. This sets the prices, not the year discounted to.}
 
-\item{sign}{Character. \code{"cost"} (default) treats positive
-\code{emissions} as a cost (negative cashflow); \code{"benefit"} treats
-positive as avoided emissions (positive cashflow).}
-
-\item{vintage}{Discounting vintage, \code{"2026-10"} (default) or \code{"2003"}.
-See \code{\link[=gb_stpr]{gb_stpr()}}.}
+\item{sign}{\code{"cost"} (default) if \code{emissions} are given off, or \code{"benefit"}
+if they are avoided.}
 }
 \value{
-A \code{gb_appraisal} object.
+A \code{gb_appraisal}, as from \code{\link[=gb_npv]{gb_npv()}}, that also holds \code{emissions},
+\code{years_calendar}, \code{carbon_scenario} and \code{emissions_sign}.
 }
 \description{
-Multiplies an emissions vector (tCO2e per year) by the DESNZ
-carbon value at each year, then discounts under the kinked STPR.
-Returns a \code{gb_appraisal} object.
+Multiplies the emissions of each year by the carbon value for that year, and
+discounts the result.
 }
 \details{
-The present value is as at the first year in \code{years}. If the rest of
-the appraisal starts earlier, value the emissions with
-\code{\link[=gb_carbon_value]{gb_carbon_value()}} and discount them from the appraisal's own start
-year, for example for an appraisal starting in 2024:
-\code{gb_npv(-emissions * gb_carbon_value(years), years = years - 2024)}.
-Adding the two present values without this step overstates the carbon
-cost.
+\strong{The present value is for the first year in \code{years}.} If the rest of your
+appraisal starts earlier, adding the two overstates the carbon. Discount from
+the year your appraisal starts instead. For one that starts in 2026:
+\code{gb_npv(-emissions * gb_carbon_value(years), years = years - 2026)}.
 }
 \examples{
-# 100 tCO2e emitted each year from 2024 to 2030
-emissions <- rep(100, 7)
-years <- 2024:2030
-gb_carbon_npv(emissions, years, base_year = 2024)
+# 100 tonnes a year from 2026 to 2032, in 2026 prices
+gb_carbon_npv(rep(100, 7), years = 2026:2032, base_year = 2026)
 }
 \references{
-DESNZ (2026). Valuation of Energy Use and Greenhouse
-Gas Emissions for Appraisal (updated 2 November 2026). HM Treasury (2026).
-The Green Book, chapter 8 (Valuation of social costs and social
-benefits).
+DESNZ (2026). Valuation of energy use and greenhouse gas emissions for
+appraisal, updated 2 November 2026. Data tables 1 to 18, Table 3.
+\url{https://www.gov.uk/government/publications/valuation-of-energy-use-and-greenhouse-gas-emissions-for-appraisal}
+
+Department for Business, Energy and Industrial Strategy (2021). Valuation of
+greenhouse gas emissions: for policy appraisal and evaluation.
+\url{https://www.gov.uk/government/publications/valuing-greenhouse-gas-emissions-in-policy-appraisal/valuation-of-greenhouse-gas-emissions-for-policy-appraisal-and-evaluation}
 }
 \seealso{
-\code{\link[=gb_carbon_value]{gb_carbon_value()}}, \code{\link[=gb_npv]{gb_npv()}}.
-
 Other carbon:
 \code{\link[=gb_carbon_value]{gb_carbon_value()}}
 }

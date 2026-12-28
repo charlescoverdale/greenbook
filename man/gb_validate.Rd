@@ -2,60 +2,47 @@
 % Please edit documentation in R/validate.R
 \name{gb_validate}
 \alias{gb_validate}
-\title{Lint a Green Book appraisal for common errors}
+\title{Check an appraisal for common mistakes}
 \usage{
 gb_validate(appraisal)
 }
 \arguments{
-\item{appraisal}{A \code{gb_appraisal} object.}
+\item{appraisal}{A \code{gb_appraisal}, from \code{\link[=gb_appraise]{gb_appraise()}} or \code{\link[=gb_npv]{gb_npv()}}.}
 }
 \value{
-A \code{gb_validation} object with elements \code{pass}, \code{errors},
-\code{warnings}, \code{info}, and \code{n_checks}.
+A \code{gb_validation}: a list with \code{pass} (\code{TRUE} if there are no
+errors), \code{errors}, \code{warnings} and \code{info}, and \code{n_checks}, the number of
+checks that applied to this appraisal. Each item in the three lists has a
+\code{check}, its name, and a \code{message}.
 }
 \description{
-Inspects a \code{gb_appraisal} for sign-convention errors, a missing or
-implausible price year, an unknown schedule or vintage, and other common
-authoring mistakes. Returns a structured report of errors, warnings and
-points to note.
+Looks over an appraisal and lists errors, warnings and points to note.
 }
 \details{
-It cannot tell whether the costs and benefits you passed were in the
-prices of \code{base_year}: they are plain numbers. See \code{\link[=gb_appraise]{gb_appraise()}}.
+It sees only the numbers. It cannot tell whether costs and benefits were
+really in the prices of \code{base_year}, or whether anything was left out.
 
-Checks performed:
-\itemize{
-\item Cashflow length matches \code{years} length
-\item Schedule is one of the valid options
-\item Base year is plausible (1900 to 2100)
-\item Vintage matches a recognised Green Book edition
-\item If \code{costs} and \code{benefits} are present (from \code{gb_appraise()}),
-costs are non-negative and benefits are non-negative
-\item NPV is finite (no NaN / Inf)
-\item PV costs and PV benefits are consistent with NPV
-}
+\strong{Errors:} parts are missing, there is not one cash flow for each year, the
+schedule is not known, the price year is not between 1900 and 2100, or the
+NPV is not finite or is not benefits less costs.
 
-Warnings flag suspicious patterns: missing base year, unusual
-optimism bias values, and a marginal excess tax burden applied to
-costs (the Green Book sets no METB rate and says the costs of raising
-public funds should not generally be included). Very long horizons
-(100 years or more) are noted for information, and so is a published
-optimism bias percentage applied to every cost with no \code{other_costs}.
+\strong{Warnings:} there is no price year, the vintage is not known, a cost or
+benefit is negative, optimism bias is outside 0 to 300 percent, or a marginal
+excess tax burden was applied.
+
+\strong{Points to note:} the discount rates are those from before October 2026,
+the horizon is 100 years or more, or one of HM Treasury's optimism bias
+percentages was applied to every cost.
 }
 \examples{
-app <- gb_appraise(c(100, 0, 0, 0, 0), c(0, 30, 30, 30, 30))
+app <- gb_appraise(costs = c(100, 0, 0, 0, 0), benefits = c(0, 30, 30, 30, 30))
 gb_validate(app)
 }
 \seealso{
-\code{\link[=gb_appraise]{gb_appraise()}}.
-
 Other appraisal:
 \code{\link[=gb_appraise]{gb_appraise()}},
 \code{\link[=gb_compare]{gb_compare()}},
-\code{\link[=gb_economic_case]{gb_economic_case()}},
-\code{\link[=gb_place_based]{gb_place_based()}},
-\code{\link[=gb_progression]{gb_progression()}},
-\code{\link[=gb_risk_register]{gb_risk_register()}},
-\code{\link[=gb_sensitivity_ob]{gb_sensitivity_ob()}}
+\code{\link[=gb_cost_per_unit]{gb_cost_per_unit()}},
+\code{\link[=gb_economic_case]{gb_economic_case()}}
 }
 \concept{appraisal}

@@ -1,36 +1,34 @@
-#' Compare multiple appraisal options
+#' Compare options
 #'
-#' Builds a side-by-side comparison of two or more `gb_appraisal`
-#' objects. Returns a `gb_comparison` with a summary table, the rank of
-#' each option by NPV and by BCR, and the option with the highest of each.
+#' Puts two or more appraisals side by side, with their net present value (NPV),
+#' benefit-cost ratio (BCR) and equivalent annual value, and ranks them.
 #'
-#' @param ... `gb_appraisal` objects to compare. Pass as named
-#'   arguments to control labels (e.g. `do_minimum = app1`). They should
-#'   share a price year, discounting vintage and schedule; if they do not, a
-#'   warning says what differs.
-#' @param by Character. The rank the printed table is sorted by: `"npv"`
-#'   (default) or `"bcr"`. `summary_table` itself keeps the order given.
+#' @param ... Two or more appraisals from [gb_appraise()] or [gb_npv()]. Name
+#'   them to label the options: `gb_compare(small = a, large = b)`. A warning
+#'   says so if their price years, discount rates or weights differ.
+#' @param by How to sort the printed table: `"npv"` (default) or `"bcr"`.
 #'
-#' @return A `gb_comparison` object: a list with class
-#'   `c("gb_comparison", "list")` and elements `options`,
-#'   `summary_table` (NPV, BCR, equivalent annual cost, PV costs, PV
-#'   benefits and both ranks), `preferred_npv` and `preferred_bcr` (the
-#'   options with the highest NPV and the highest BCR), and `by`.
+#' @return A `gb_comparison`: a list with `options`, `summary_table`,
+#'   `preferred_npv` and `preferred_bcr` (the options with the highest NPV and
+#'   BCR) and `by`. `summary_table` is a data frame with one row for each
+#'   option, in the order given, and the columns `option`, `npv`, `bcr`, `eanc`
+#'   (see [gb_eanc()]), `pv_costs`, `pv_benefits`, `rank_npv` and `rank_bcr`.
+#'   `bcr`, `pv_costs` and `pv_benefits` are `NA` for an appraisal from
+#'   [gb_npv()], which has no separate costs. `eanc` is `NA` for one with only
+#'   year 0.
 #'
 #' @details
-#' HM Treasury's business case guidance asks for around five shortlisted
-#' options. Business as usual, the benchmark for the others, and the do
-#' minimum must both be among them (paragraph 8.45).
+#' The ranks are a starting point, not a choice. The Green Book calls them an
+#' "initial ranking" that is "not sufficient on its own", and says not to judge
+#' value for money by BCR thresholds (paragraphs 6.95 to 6.97). In HM Treasury's
+#' own worked example the preferred option has neither the highest NPV nor the
+#' highest BCR.
 #'
-#' The ranks are a starting point, not a choice of preferred option. The
-#' Green Book calls them an "initial ranking" that is "not sufficient on its
-#' own", and says not to judge value for money with BCR thresholds
-#' (paragraphs 6.95 to 6.97). HM Treasury's own worked example prefers an
-#' option with neither the highest NPV nor the highest BCR.
+#' Business as usual and the do minimum should both be among the options. HM
+#' Treasury's guidance on business cases asks for around five (paragraph 8.45).
 #'
 #' @references
-#' HM Treasury (2026). The Green Book: UK Government Guidance on Appraisal
-#' (October 2026), paragraphs 6.92 to 6.99.
+#' HM Treasury (2026). The Green Book, paragraphs 6.92 to 6.99.
 #'
 #' HM Treasury (2026). Guidance on developing business cases for projects
 #' and programmes, paragraphs 8.45 and 8.65.
@@ -40,57 +38,77 @@
 #' appraisal calculations, chapter 9.
 #'
 #' @family appraisal
-#' @seealso [gb_appraise()], [gb_economic_case()].
 #'
 #' @export
 #' @examples
-#' do_minimum <- gb_appraise(c(50, 0, 0, 0, 0), c(0, 20, 20, 20, 20))
-#' do_max <- gb_appraise(c(150, 0, 0, 0, 0), c(0, 50, 50, 50, 50))
-#' gb_compare(do_minimum = do_minimum, do_max = do_max)
+#' small <- gb_appraise(costs = c(50, 0, 0, 0, 0), benefits = c(0, 20, 20, 20, 20))
+#' large <- gb_appraise(costs = c(150, 0, 0, 0, 0), benefits = c(0, 50, 50, 50, 50))
+#' gb_compare(small = small, large = large)
 gb_compare <- function(..., by = "npv") {
-  by <- match.arg(by, c("npv", "bcr"))
+  .choose(by, c("npv", "bcr"), "by")
   options <- list(...)
-  if (length(options) < 2L) {
-    cli::cli_abort("{.fn gb_compare} requires at least two appraisals.")
+  if (!all(vapply(options, inherits, logical(1), "gb_appraisal"))) {
+    cli::cli_abort(c(
+      "Every option must be an appraisal, from {.fn gb_appraise} or {.fn gb_npv}.",
+      "i" = "If yours are in a list, use {.code do.call(gb_compare, options)}."
+    ))
   }
-  names(options) <- .fill_names(options, "option_")
-  for (i in seq_along(options)) {
-    if (!inherits(options[[i]], "gb_appraisal")) {
-      cli::cli_abort("All inputs must be {.cls gb_appraisal} objects.")
-    }
+  if (length(options) < 2L) cli::cli_abort("Give at least two appraisals to compare.")
+
+  labels <- names(options) %||% rep("", length(options))
+  unnamed <- is.na(labels) | labels == ""
+  labels[unnamed] <- paste0("option_", seq_along(options))[unnamed]
+  if (anyDuplicated(labels)) cli::cli_abort("Each option needs its own name.")
+  names(options) <- labels
+  .warn_basis(options)
+
+  field <- function(name) {
+    vapply(options, function(a) as.numeric(a[[name]] %||% NA_real_), numeric(1), USE.NAMES = FALSE)
   }
-  .warn_basis(options, "options")
-
-  rows <- lapply(seq_along(options), function(i) {
-    a <- options[[i]]
-    eanc <- tryCatch(gb_eanc(a), error = function(e) NA_real_)
-    data.frame(
-      option = names(options)[i],
-      npv = a$npv,
-      bcr = a$bcr %||% NA_real_,
-      eanc = eanc,
-      pv_costs = a$pv_costs %||% NA_real_,
-      pv_benefits = a$pv_benefits %||% NA_real_,
-      stringsAsFactors = FALSE
-    )
-  })
-  tbl <- do.call(rbind, rows)
-
+  tbl <- data.frame(
+    option = labels,
+    npv = field("npv"),
+    bcr = field("bcr"),
+    eanc = vapply(options, function(a) if (.horizon(a) > 0L) gb_eanc(a) else NA_real_,
+                  numeric(1), USE.NAMES = FALSE),
+    pv_costs = field("pv_costs"),
+    pv_benefits = field("pv_benefits"),
+    stringsAsFactors = FALSE
+  )
   tbl$rank_npv <- rank(-tbl$npv, ties.method = "min", na.last = "keep")
   tbl$rank_bcr <- rank(-tbl$bcr, ties.method = "min", na.last = "keep")
-
-  preferred_npv <- tbl$option[which.max(tbl$npv)]
-  preferred_bcr <- if (any(!is.na(tbl$bcr))) tbl$option[which.max(tbl$bcr)] else NA_character_
 
   out <- list(
     options = options,
     summary_table = tbl,
-    preferred_npv = preferred_npv,
-    preferred_bcr = preferred_bcr,
+    preferred_npv = tbl$option[which.max(tbl$npv)],
+    preferred_bcr = if (all(is.na(tbl$bcr))) NA_character_ else tbl$option[which.max(tbl$bcr)],
     by = by
   )
   class(out) <- c("gb_comparison", "list")
   out
+}
+
+# Warn when the options were not measured on the same basis
+.warn_basis <- function(options, call = parent.frame()) {
+  differ <- function(get) length(unique(lapply(options, get))) > 1L
+  price <- lapply(options, function(a) a$base_year)
+  basis <- c(
+    "price year" = length(unique(unlist(price))) > 1L,
+    "discounting vintage" = differ(function(a) .stpr_vintage(a$vintage)),
+    "discount schedule" = differ(function(a) a$schedule),
+    "distributional weights" = differ(function(a) as.numeric(a$eta %||% 0)),
+    "marginal excess tax burden" = differ(function(a) as.numeric(a$metb_rate %||% 0))
+  )
+  if (any(basis)) {
+    cli::cli_warn(c(
+      "These options differ in {names(basis)[basis]}, so their NPVs cannot be compared.",
+      "i" = "Appraise them again on one basis first."
+    ), call = call)
+  } else if (any(lengths(price) == 0L) && any(lengths(price) > 0L)) {
+    cli::cli_warn("Some of these options have no {.arg base_year}, so nothing can tell whether their prices match.",
+                  call = call)
+  }
 }
 
 #' @export

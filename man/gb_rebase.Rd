@@ -2,33 +2,29 @@
 % Please edit documentation in R/deflator.R
 \name{gb_rebase}
 \alias{gb_rebase}
-\title{Rebase a real-terms series to a different base year}
+\title{Move real values to another price year}
 \usage{
 gb_rebase(values, from, to)
 }
 \arguments{
-\item{values}{Numeric vector of real-terms values.}
+\item{values}{Numbers, all in \code{from} prices.}
 
-\item{from}{Integer base year of the input series.}
+\item{from}{The price year they are in now.}
 
-\item{to}{Integer target base year.}
+\item{to}{The price year you want.}
 }
 \value{
-A numeric vector of values in \code{to}-year real prices.
+A numeric vector as long as \code{values}, in \code{to} prices.
 }
 \description{
-Multiplies values currently in \code{from}-year real prices by the
-deflator factor to express them in \code{to}-year real prices.
+Converts values that are all in the prices of one year into the prices of
+another.
 }
 \examples{
-gb_rebase(c(100, 200, 300), from = 2020, to = 2024)
-}
-\references{
-HM Treasury (2026). The Green Book, chapter 6
-(Shortlist appraisal), section on inflation.
+gb_rebase(c(100, 200, 300), from = 2020, to = 2026)
 }
 \seealso{
-\code{\link[=gb_deflator]{gb_deflator()}}, \code{\link[=gb_real]{gb_real()}}.
+\code{\link[=gb_deflator]{gb_deflator()}} for the years covered.
 
 Other deflator:
 \code{\link[=gb_deflator]{gb_deflator()}},

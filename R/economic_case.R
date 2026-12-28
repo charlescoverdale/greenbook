@@ -1,52 +1,41 @@
-#' Render an appraisal as a Five Case Model economic case
+#' Lay out the economic case of a business case
 #'
-#' Wraps a `gb_appraisal` with the structural sections HMT business
-#' case guidance expects in the Economic Case (the second of the
-#' five cases in the Five Case Model: Strategic, Economic,
-#' Commercial, Financial, Management).
+#' Prints an appraisal under the headings of the economic case, the second of
+#' the five cases HM Treasury asks for in a business case, beside the text you
+#' write for the other headings. It does no sums and judges nothing.
 #'
-#' @param appraisal A `gb_appraisal` from [gb_appraise()], or a
-#'   `gb_comparison` from [gb_compare()].
-#' @param critical_success_factors Character vector of CSFs.
-#' @param options_considered Character vector of long-listed option
-#'   names.
-#' @param non_monetised_impacts Optional data frame with columns
-#'   `impact`, `direction` (`"+"`/`"-"`), `materiality`
-#'   (`"H"`/`"M"`/`"L"`), `notes`.
-#' @param recommendation Optional character: the preferred option
-#'   and rationale.
-#' @param vfm_statement Optional character: the value-for-money
-#'   judgment.
+#' @param appraisal An appraisal from [gb_appraise()] or [gb_npv()], or a
+#'   comparison from [gb_compare()].
+#' @param critical_success_factors,options_considered Text, one item for each
+#'   factor or option.
+#' @param non_monetised_impacts A data frame of effects with no money value, for
+#'   example with columns for the impact, its direction and its size. It is
+#'   printed as it is.
+#' @param recommendation The preferred option and why, as one piece of text.
+#' @param vfm_statement Your judgement of value for money, as one piece of text.
 #'
-#' @return A `gb_economic_case` object.
+#' @return A `gb_economic_case`: a list of what you gave. Print it for the
+#'   layout.
 #'
 #' @details
-#' The Five Case Model is HM Treasury's standard structure for
-#' business cases. The Economic Case is the part where Green Book
-#' appraisal sits: monetised costs and benefits, non-monetised
-#' impacts, switching values, sensitivity tests, value for money
-#' judgment, recommended option. `gb_economic_case` puts the
-#' appraisal beside the text you supply for the other sections. Switching
-#' values and sensitivity tests are yours to add: the Green Book asks for both
-#' for the preferred option (paragraph 6.103), and greenbook has no function
-#' for switching values.
+#' The Green Book also asks for sensitivity tests and switching values for the
+#' preferred option (paragraph 6.103). For the first, run [gb_appraise()] again
+#' with other values. There is no function here for the second.
 #'
 #' @references HM Treasury (2026). Guidance on developing business cases
-#'   for projects and programmes, which sets out the Five Case Model. It
-#'   replaced the 2018 project and programme guides in June 2026.
+#'   for projects and programmes.
 #'   \url{https://www.gov.uk/government/publications/guidance-on-developing-business-cases}
 #'
 #' @family appraisal
-#' @seealso [gb_appraise()], [gb_compare()].
 #'
 #' @export
 #' @examples
-#' app <- gb_appraise(c(100, 0, 0, 0, 0), c(0, 30, 30, 30, 30))
+#' app <- gb_appraise(costs = c(100, 0, 0, 0, 0), benefits = c(0, 30, 30, 30, 30))
 #' gb_economic_case(
 #'   app,
-#'   critical_success_factors = c("Strategic fit", "Value for money", "Achievability"),
-#'   options_considered = c("Do nothing", "Do minimum", "Do maximum"),
-#'   recommendation = "Do maximum: highest NPV, and meets every success factor"
+#'   critical_success_factors = c("Strategic fit", "Affordability"),
+#'   options_considered = c("Business as usual", "Do minimum", "Do maximum"),
+#'   recommendation = "Do maximum: the only option that meets both factors."
 #' )
 gb_economic_case <- function(appraisal,
                              critical_success_factors = NULL,
@@ -54,11 +43,15 @@ gb_economic_case <- function(appraisal,
                              non_monetised_impacts = NULL,
                              recommendation = NULL,
                              vfm_statement = NULL) {
-  if (!inherits(appraisal, "gb_appraisal") &&
-      !inherits(appraisal, "gb_comparison")) {
-    cli::cli_abort(
-      "{.arg appraisal} must be a {.cls gb_appraisal} or {.cls gb_comparison}."
-    )
+  if (!inherits(appraisal, c("gb_appraisal", "gb_comparison"))) {
+    cli::cli_abort("{.arg appraisal} must come from {.fn gb_appraise}, {.fn gb_npv} or {.fn gb_compare}, not {.obj_type_friendly {appraisal}}.")
+  }
+  .check_text(critical_success_factors, "critical_success_factors")
+  .check_text(options_considered, "options_considered")
+  .check_text(recommendation, "recommendation", one = TRUE)
+  .check_text(vfm_statement, "vfm_statement", one = TRUE)
+  if (!is.null(non_monetised_impacts) && !is.data.frame(non_monetised_impacts)) {
+    cli::cli_abort("{.arg non_monetised_impacts} must be a data frame, not {.obj_type_friendly {non_monetised_impacts}}.")
   }
 
   out <- list(
@@ -73,41 +66,39 @@ gb_economic_case <- function(appraisal,
   out
 }
 
+.check_text <- function(x, arg, one = FALSE, call = parent.frame()) {
+  if (is.null(x)) return(invisible(NULL))
+  if (!is.character(x)) cli::cli_abort("{.arg {arg}} must be text, not {.obj_type_friendly {x}}.", call = call)
+  if (anyNA(x)) cli::cli_abort("{.arg {arg}} has missing values.", call = call)
+  if (one && length(x) != 1L) {
+    cli::cli_abort("{.arg {arg}} must be one piece of text, not {length(x)}.", call = call)
+  }
+  invisible(x)
+}
+
 #' @export
 print.gb_economic_case <- function(x, ...) {
+  bullets <- function(title, items) {
+    cli::cli_h2(title)
+    if (is.null(items)) cli::cli_alert_info("Not specified")
+    for (item in items) cli::cli_li("{item}")
+  }
+  text <- function(title, words) {
+    if (is.null(words)) return()
+    cli::cli_h2(title)
+    cli::cli_text("{words}")
+  }
+
   cli::cli_h1("Economic Case (Five Case Model)")
-
-  cli::cli_h2("Critical success factors")
-  if (!is.null(x$critical_success_factors)) {
-    for (csf in x$critical_success_factors) cli::cli_li("{csf}")
-  } else {
-    cli::cli_alert_info("Not specified")
-  }
-
-  cli::cli_h2("Options considered")
-  if (!is.null(x$options_considered)) {
-    for (o in x$options_considered) cli::cli_li("{o}")
-  } else {
-    cli::cli_alert_info("Not specified")
-  }
-
+  bullets("Critical success factors", x$critical_success_factors)
+  bullets("Options considered", x$options_considered)
   cli::cli_h2("Monetised summary")
   print(x$appraisal)
-
   if (!is.null(x$non_monetised_impacts)) {
     cli::cli_h2("Non-monetised impacts")
     print(x$non_monetised_impacts, row.names = FALSE)
   }
-
-  if (!is.null(x$vfm_statement)) {
-    cli::cli_h2("Value for money")
-    cli::cli_text("{x$vfm_statement}")
-  }
-
-  if (!is.null(x$recommendation)) {
-    cli::cli_h2("Recommendation")
-    cli::cli_text("{x$recommendation}")
-  }
-
+  text("Value for money", x$vfm_statement)
+  text("Recommendation", x$recommendation)
   invisible(x)
 }

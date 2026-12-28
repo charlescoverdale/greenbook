@@ -2,70 +2,69 @@
 % Please edit documentation in R/valuation.R
 \name{gb_vpf}
 \alias{gb_vpf}
-\title{Value of Preventing a Fatality}
+\title{Value of preventing a fatality}
 \usage{
 gb_vpf(year = 2023, series = "central")
 }
 \arguments{
-\item{year}{Integer scalar. The year whose prices the value is
-expressed in. Default \code{2023}, TAG's published price base, which
-returns the published figure. Other years are rebased with
-\code{\link[=gb_deflator]{gb_deflator()}}.}
+\item{year}{The price year you want. Default \code{2023}, the prices TAG uses.
+Another year moves the figure with \code{\link[=gb_deflator]{gb_deflator()}}.}
 
-\item{series}{Character. \code{"central"} (default) is the
-willingness-to-pay element. \code{"total"}, 7 percent higher, adds net output
-and medical and ambulance costs. See Details for which to use.}
+\item{series}{Which figure. See the next section.}
 }
 \value{
-Numeric scalar: the VPF in GBP at \code{year} prices.
+A single number, in GBP.
 }
 \description{
-Returns DfT's Value of Preventing a Fatality (VPF) from the TAG data
-book, optionally rebased to another year's prices. TAG v2.04 (December
-2026) gives GBP 2,480,451 for the willingness-to-pay element and
-GBP 2,649,735 in total, both in 2023 prices and 2023 values.
+Returns the Department for Transport's value of preventing one death. This is
+what people would pay between them for small cuts in risk that add up to one
+death fewer. It is not the value of a life.
 }
-\details{
-TAG does not label either figure "the VPF". The willingness-to-pay element
-is what people would pay for a small cut in the risk of dying (notes to
-Table A4.1.1). TAG's own description of the value of preventing a fatality
-also includes losses to society, which is the total (unit A4.1,
-paragraphs 2.2.1 and 2.2.2). Use \code{"total"} for road casualties appraised
-under TAG, and say which figure you used.
+\section{Two figures, and which is the default}{
 
-Rebasing changes only the price base. TAG moves the 2023 value to a later
-value year with growth in real GDP per head, raised to a power of 1.3 for
-the willingness-to-pay element (notes to Table A4.1.1). greenbook does not,
-so \code{gb_vpf(2025)} is the 2023 value expressed in 2025 prices.
-
-For the later years of an appraisal, the willingness-to-pay element is
-uprated by 2 percent a year and then discounted at the standard rate (TAG
-unit A4.1, paragraph 2.2.13; Green Book, paragraph 8.58). Do that with
-\code{\link[=gb_health_uplift]{gb_health_uplift()}}: over 60 years it adds about 60 percent.
-
-Before version 0.3.0, other years were the 2023 figure grown at a flat
-2 percent a year and labelled as that year's prices; that series had
-no published source and has been removed.
+The Transport Analysis Guidance (TAG) data book gives two figures that people
+call the VPF. Both are in 2023 prices.
+\itemize{
+\item \code{"central"}, \strong{the default}, is GBP 2,480,451: what people are willing to
+pay for a small cut in the risk of dying.
+\item \code{"total"}, the alternative, is GBP 2,649,735, or 7 percent more. It adds the
+economic output lost to others, and medical and ambulance costs.
 }
+
+The Green Book describes the VPF as the value of a small change in risk
+(paragraph 8.55), which fits the first. TAG counts losses to society as part
+of the value of preventing a fatality (unit A4.1, paragraphs 2.2.1 and
+2.2.2), which fits the second. For road casualties under TAG, use \code{"total"}.
+Say which one you used.
+}
+
+\section{Later years}{
+
+\code{year} changes the prices only. For the later years of an appraisal, TAG and
+the Green Book raise the willingness-to-pay figure by 2 percent a year before
+discounting (unit A4.1, paragraph 2.2.13; Green Book, paragraph 8.58). Use
+\code{\link[=gb_health_uplift]{gb_health_uplift()}} for that. Over 60 years it adds about 60 percent.
+
+To move from 2023 to the year the appraisal starts, TAG also raises the
+figure with real GDP per head. This function does not.
+}
+
 \examples{
 gb_vpf()
 gb_vpf(series = "total")
-gb_vpf(2025) # 2023 value in 2025 prices
+gb_vpf(2026) # the same value in 2026 prices
 }
 \references{
-Department for Transport (2026). TAG data book v2.04
-(December 2026), Table A4.1.1, Average value of prevention per casualty
-by severity and element of cost.
+Department for Transport (2026). TAG data book v2.04 (December 2026), Table
+A4.1.1.
 \url{https://www.gov.uk/government/publications/tag-data-book}
 
 Department for Transport (2026). TAG unit A4.1: social impact appraisal
-(December 2026), paragraphs 2.2.1, 2.2.2 and 2.2.13.
+(December 2026).
 
-HM Treasury (2026). The Green Book (October 2026), paragraph 8.55.
+HM Treasury (2026). The Green Book (October 2026), paragraphs 8.55 and 8.58.
 }
 \seealso{
-\code{\link[=gb_health_uplift]{gb_health_uplift()}}, \code{\link[=gb_wellby]{gb_wellby()}}, \code{\link[=gb_qaly]{gb_qaly()}}, \code{\link[=gb_deflator]{gb_deflator()}}.
-
 Other valuation:
 \code{\link[=gb_health_uplift]{gb_health_uplift()}},
 \code{\link[=gb_qaly]{gb_qaly()}},

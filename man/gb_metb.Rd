@@ -2,55 +2,37 @@
 % Please edit documentation in R/adjustments.R
 \name{gb_metb}
 \alias{gb_metb}
-\title{Apply a marginal excess tax burden to public expenditure}
+\title{Marginal excess tax burden}
 \usage{
-gb_metb(values, rate, vintage = NULL)
+gb_metb(values, rate)
 }
 \arguments{
-\item{values}{Numeric vector of expenditure values.}
+\item{values}{Numbers: public spending.}
 
-\item{rate}{Numeric scalar. The METB rate as a decimal, between 0
-and 1. Required.}
-
-\item{vintage}{Defunct. Supplying it is an error, because no Green
-Book edition sets a rate.}
+\item{rate}{The rate as a decimal, from \code{0} to \code{1}. Take it from the
+framework that sets one, and cite that framework.}
 }
 \value{
-A numeric vector the same length as \code{values}, with the
-uplift applied: \code{values * (1 + rate)}.
+A numeric vector as long as \code{values}: \code{values * (1 + rate)}.
 }
 \description{
-Uplifts expenditure by a user-supplied rate to reflect the welfare
-cost of raising the money through distortionary taxation.
+Raises public spending by a rate you supply, to stand for the harm done by
+the taxes that pay for it. \strong{The Green Book does not ask for this.} It is
+here for appraisals under another framework that does.
 }
-\section{Not part of Green Book appraisal}{
-
-No edition of the Green Book sets a marginal excess tax burden
-(METB). The 2018 and 2022 editions leave the cost of raising public
-funds out of shortlist appraisal (paragraph 5.9), and the 2026
-edition says these costs should not generally be included, because
-most proposals are funded from budgets fixed in advance (paragraph
-6.44). Its one exception, private finance model options, is handled
-by discounting costs at a gilt rate as an extra sensitivity (Annex A),
-not by an uplift.
-
-So this function has no default rate. Use it only for an appraisal
-framework that sets a rate, and cite that framework. Before version
-0.3.0 it defaulted to 20 percent and returned 30 percent for
-\code{vintage = "2003"}; neither value appears in any Green Book edition.
+\details{
+The Green Book says the costs of raising public funds should not generally
+be included, because most proposals are paid for from budgets fixed in
+advance (2026, paragraph 6.44). Its one exception is private finance, and
+that is handled by an extra test with a gilt rate (Annex A), not by an
+uplift. The 2018 and 2022 editions left these costs out as well (paragraph
+5.9). No edition sets a rate, so there is no default here.
 }
-
 \examples{
-# A framework that sets a 20 percent rate
+# Under a framework that sets 20 percent
 gb_metb(c(100, 200), rate = 0.20)
 }
 \references{
-HM Treasury (2026). The Green Book: UK Government Guidance
-on Appraisal, paragraph 6.44 and Annex A.
-
-HM Treasury (2022). The Green Book, paragraph 5.9.
-}
-\seealso{
-\code{\link[=gb_appraise]{gb_appraise()}}.
+HM Treasury (2026). The Green Book, paragraph 6.44 and Annex A.
 }
 \concept{adjustments}

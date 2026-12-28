@@ -2,50 +2,48 @@
 % Please edit documentation in R/compare.R
 \name{gb_compare}
 \alias{gb_compare}
-\title{Compare multiple appraisal options}
+\title{Compare options}
 \usage{
 gb_compare(..., by = "npv")
 }
 \arguments{
-\item{...}{\code{gb_appraisal} objects to compare. Pass as named
-arguments to control labels (e.g. \code{do_minimum = app1}). They should
-share a price year, discounting vintage and schedule; if they do not, a
-warning says what differs.}
+\item{...}{Two or more appraisals from \code{\link[=gb_appraise]{gb_appraise()}} or \code{\link[=gb_npv]{gb_npv()}}. Name
+them to label the options: \code{gb_compare(small = a, large = b)}. A warning
+says so if their price years, discount rates or weights differ.}
 
-\item{by}{Character. The rank the printed table is sorted by: \code{"npv"}
-(default) or \code{"bcr"}. \code{summary_table} itself keeps the order given.}
+\item{by}{How to sort the printed table: \code{"npv"} (default) or \code{"bcr"}.}
 }
 \value{
-A \code{gb_comparison} object: a list with class
-\code{c("gb_comparison", "list")} and elements \code{options},
-\code{summary_table} (NPV, BCR, equivalent annual cost, PV costs, PV
-benefits and both ranks), \code{preferred_npv} and \code{preferred_bcr} (the
-options with the highest NPV and the highest BCR), and \code{by}.
+A \code{gb_comparison}: a list with \code{options}, \code{summary_table},
+\code{preferred_npv} and \code{preferred_bcr} (the options with the highest NPV and
+BCR) and \code{by}. \code{summary_table} is a data frame with one row for each
+option, in the order given, and the columns \code{option}, \code{npv}, \code{bcr}, \code{eanc}
+(see \code{\link[=gb_eanc]{gb_eanc()}}), \code{pv_costs}, \code{pv_benefits}, \code{rank_npv} and \code{rank_bcr}.
+\code{bcr}, \code{pv_costs} and \code{pv_benefits} are \code{NA} for an appraisal from
+\code{\link[=gb_npv]{gb_npv()}}, which has no separate costs. \code{eanc} is \code{NA} for one with only
+year 0.
 }
 \description{
-Builds a side-by-side comparison of two or more \code{gb_appraisal}
-objects. Returns a \code{gb_comparison} with a summary table, the rank of
-each option by NPV and by BCR, and the option with the highest of each.
+Puts two or more appraisals side by side, with their net present value (NPV),
+benefit-cost ratio (BCR) and equivalent annual value, and ranks them.
 }
 \details{
-HM Treasury's business case guidance asks for around five shortlisted
-options. Business as usual, the benchmark for the others, and the do
-minimum must both be among them (paragraph 8.45).
+The ranks are a starting point, not a choice. The Green Book calls them an
+"initial ranking" that is "not sufficient on its own", and says not to judge
+value for money by BCR thresholds (paragraphs 6.95 to 6.97). In HM Treasury's
+own worked example the preferred option has neither the highest NPV nor the
+highest BCR.
 
-The ranks are a starting point, not a choice of preferred option. The
-Green Book calls them an "initial ranking" that is "not sufficient on its
-own", and says not to judge value for money with BCR thresholds
-(paragraphs 6.95 to 6.97). HM Treasury's own worked example prefers an
-option with neither the highest NPV nor the highest BCR.
+Business as usual and the do minimum should both be among the options. HM
+Treasury's guidance on business cases asks for around five (paragraph 8.45).
 }
 \examples{
-do_minimum <- gb_appraise(c(50, 0, 0, 0, 0), c(0, 20, 20, 20, 20))
-do_max <- gb_appraise(c(150, 0, 0, 0, 0), c(0, 50, 50, 50, 50))
-gb_compare(do_minimum = do_minimum, do_max = do_max)
+small <- gb_appraise(costs = c(50, 0, 0, 0, 0), benefits = c(0, 20, 20, 20, 20))
+large <- gb_appraise(costs = c(150, 0, 0, 0, 0), benefits = c(0, 50, 50, 50, 50))
+gb_compare(small = small, large = large)
 }
 \references{
-HM Treasury (2026). The Green Book: UK Government Guidance on Appraisal
-(October 2026), paragraphs 6.92 to 6.99.
+HM Treasury (2026). The Green Book, paragraphs 6.92 to 6.99.
 
 HM Treasury (2026). Guidance on developing business cases for projects
 and programmes, paragraphs 8.45 and 8.65.
@@ -55,15 +53,10 @@ HM Treasury (2026). Green Book supplementary guidance: examples of
 appraisal calculations, chapter 9.
 }
 \seealso{
-\code{\link[=gb_appraise]{gb_appraise()}}, \code{\link[=gb_economic_case]{gb_economic_case()}}.
-
 Other appraisal:
 \code{\link[=gb_appraise]{gb_appraise()}},
+\code{\link[=gb_cost_per_unit]{gb_cost_per_unit()}},
 \code{\link[=gb_economic_case]{gb_economic_case()}},
-\code{\link[=gb_place_based]{gb_place_based()}},
-\code{\link[=gb_progression]{gb_progression()}},
-\code{\link[=gb_risk_register]{gb_risk_register()}},
-\code{\link[=gb_sensitivity_ob]{gb_sensitivity_ob()}},
 \code{\link[=gb_validate]{gb_validate()}}
 }
 \concept{appraisal}

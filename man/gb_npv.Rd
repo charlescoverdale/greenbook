@@ -13,36 +13,24 @@ gb_npv(
 )
 }
 \arguments{
-\item{cashflow}{Numeric vector of net cashflows in real terms (one
-value per year).}
+\item{cashflow}{Numbers: benefits less costs in each year, in real terms.}
 
-\item{years}{Integer vector of years matching \code{cashflow}, counted from
-the start of the appraisal (\code{0}, \code{1}, \code{2}, ...), not calendar years.
-Defaults to \verb{0, 1, ..., length(cashflow) - 1}. A year may appear more
-than once.}
+\item{years}{Whole numbers counted from the start of the appraisal (\code{0}, \code{1},
+\code{2}, ...), one for each value. By default the first value is in year 0.}
 
-\item{schedule}{One of \code{"standard"} (default), \code{"health"} or
-\code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
+\item{schedule, vintage}{Which discount rates to use. See \code{\link[=gb_stpr]{gb_stpr()}}.}
 
-\item{base_year}{Optional integer recording the price base year for
-the cashflow (e.g. \code{2024}). It is a label, stored on the returned object:
-nothing is rebased.}
-
-\item{vintage}{Discounting vintage, \code{"2026-10"} (default) or \code{"2003"}.
-Selects the STPR schedule (see \code{\link[=gb_stpr]{gb_stpr()}}) and is stored on the
-returned object. Before version 0.2.0 this was a label only and
-defaulted to \code{"2022"}.}
+\item{base_year}{The price year of the cash flow, such as \code{2026}. It is a
+label, kept with the result: no value is changed.}
 }
 \value{
-A \code{gb_appraisal} object: a list with class
-\code{c("gb_appraisal", "list")} and elements
-\code{npv}, \code{cashflow}, \code{years}, \code{pv}, \code{schedule}, \code{base_year}, \code{vintage}.
+A \code{gb_appraisal}: a list with \code{npv}, \code{cashflow}, \code{years}, \code{pv} (the
+present value of each year), \code{schedule}, \code{base_year} and \code{vintage}. Use
+\code{summary()} for a report.
 }
 \description{
-Computes the net present value of a cashflow stream under the
-Green Book STPR. Returns a \code{gb_appraisal} object carrying the NPV,
-the input cashflow, the discount factors, the schedule used, and
-methodology vintage.
+Discounts a net cash flow and adds it up. If you have costs and benefits
+separately, use \code{\link[=gb_appraise]{gb_appraise()}}, which also gives the benefit-cost ratio.
 }
 \examples{
 costs    <- c(100, 50, 50, 0, 0, 0, 0, 0, 0, 0)
@@ -50,13 +38,10 @@ benefits <- c(0, 0, 0, 30, 30, 30, 30, 30, 30, 30)
 gb_npv(benefits - costs)
 }
 \references{
-HM Treasury (2026). The Green Book, chapter 6 (Shortlist
-appraisal), section on discounting.
+HM Treasury (2026). The Green Book, paragraphs 6.52 to 6.58 and
+Table 10. The Green Book calls the result net present social value.
 }
 \seealso{
-\code{\link[=gb_appraise]{gb_appraise()}}, \code{\link[=gb_eanc]{gb_eanc()}}, \code{\link[=gb_dist_weighted_npv]{gb_dist_weighted_npv()}},
-\code{\link[=gb_carbon_npv]{gb_carbon_npv()}}.
-
 Other discounting:
 \code{\link[=gb_discount]{gb_discount()}},
 \code{\link[=gb_discount_factor]{gb_discount_factor()}},

@@ -2,7 +2,7 @@
 % Please edit documentation in R/discounting.R
 \name{gb_discount_factor}
 \alias{gb_discount_factor}
-\title{Discount factor under the kinked STPR}
+\title{Discount factors}
 \usage{
 gb_discount_factor(
   years,
@@ -12,32 +12,24 @@ gb_discount_factor(
 )
 }
 \arguments{
-\item{years}{Integer vector of years from the base year. Must be
-\verb{>= base_year}.}
+\item{years}{Whole numbers, counted from \code{base_year}.}
 
-\item{schedule}{One of \code{"standard"} (default), \code{"health"} or
-\code{"reduced"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
+\item{schedule, vintage}{Which discount rates to use. See \code{\link[=gb_stpr]{gb_stpr()}}.}
 
-\item{base_year}{Integer base year offset. Default \code{0}.}
-
-\item{vintage}{Discounting vintage, \code{"2026-10"} (default) or
-\code{"2003"}. See \code{\link[=gb_stpr]{gb_stpr()}}.}
+\item{base_year}{The year that counts as year 0. Default \code{0}. Set it to use
+calendar years: \code{gb_discount_factor(2026:2030, base_year = 2026)}.}
 }
 \value{
-A numeric vector of discount factors. \code{1} for \code{years == base_year}.
+A numeric vector as long as \code{years}. The base year has a factor of 1.
 }
 \description{
-Returns the present-value discount factor for each year, applying
-the kinked Social Time Preference Rate schedule annually.
+Returns the number that turns a future value into its value today, for each
+year. The factors match the tables HM Treasury publishes.
 }
 \details{
-The discount factor at year \code{t} is computed as the reciprocal of
-the cumulative product of \code{(1 + r_k)} for periods \verb{k = 1, ..., t},
-where \code{r_k} is the STPR for year \code{k}. This handles the kinked
-schedule correctly across band transitions (e.g. year 30 to year
-31). Within a single band, the closed-form annuity factor
-\code{(1 - (1 + r)^(-n)) / r} agrees with \code{sum(gb_discount_factor(1:n))}
-to machine precision.
+The factor for year \code{t} is 1 divided by the product of \code{1 + rate} over years
+1 to \code{t}. When the rate falls at year 31, only years from 31 on use the lower
+rate (supplementary guidance on discounting, paragraph 3.9).
 }
 \examples{
 gb_discount_factor(0:5)
@@ -45,15 +37,11 @@ gb_discount_factor(c(0, 30, 31, 75, 76))
 gb_discount_factor(c(0, 30, 31, 75, 76), vintage = "2003")
 }
 \references{
-HM Treasury (2026). The Green Book, chapter 6 (Shortlist
-appraisal), section on discounting.
-
-HM Treasury. Supplementary Green Book Guidance: Discounting.
+HM Treasury (2026). Green Book supplementary guidance: discounting, Annex A.
+Updated 28 October 2026.
 \url{https://www.gov.uk/government/publications/green-book-supplementary-guidance-discounting}
 }
 \seealso{
-\code{\link[=gb_stpr]{gb_stpr()}}, \code{\link[=gb_npv]{gb_npv()}}, \code{\link[=gb_eanc]{gb_eanc()}}.
-
 Other discounting:
 \code{\link[=gb_discount]{gb_discount()}},
 \code{\link[=gb_eanc]{gb_eanc()}},

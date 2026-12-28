@@ -1,92 +1,76 @@
-#' Full Green Book appraisal in one call
+#' Appraise a proposal
 #'
-#' Runs an end-to-end appraisal: optionally applies optimism bias to
-#' costs, optionally applies a marginal excess tax burden (METB),
-#' computes NPV under the kinked
-#' STPR, and returns BCR alongside provenance.
+#' Takes the costs and benefits of each year and works out the net present
+#' value (NPV) and the benefit-cost ratio (BCR). It can raise the costs for
+#' optimism bias first.
 #'
-#' @section Which costs the uplift applies to:
-#' `ob` raises every value in `costs`. HM Treasury's percentages for buildings,
-#' civil engineering and equipment were measured on capital costs, and are
-#' meant for those alone: "The present value of the capital costs should be
-#' multiplied by the optimism bias factor" (2003 guidance, paragraph 3.16).
-#' For running costs, Mott MacDonald could not recommend a percentage except for
-#' outsourcing, and the guidance asks for sensitivity tests instead
-#' (paragraph 4.1). So put capital costs in `costs` and running costs in
-#' `other_costs`. Over a long appraisal this can change the sign of the NPV:
+#' @section Which costs the optimism bias applies to:
+#' `ob` raises every value in `costs`, and nothing in `other_costs`. HM
+#' Treasury's percentages for buildings, civil engineering and equipment were
+#' measured on capital costs and are meant for those alone (2003 guidance,
+#' paragraph 3.16). There is no percentage for running costs, except for
+#' outsourcing: the guidance asks for sensitivity tests instead (paragraph
+#' 4.1). So **put capital costs in `costs` and running costs in
+#' `other_costs`**. Over a long appraisal this can change the sign of the NPV:
 #' see the second example.
 #'
-#' @param costs Numeric vector of cost values per period (real
-#'   terms, base year fixed). Sign convention: enter as positive
-#'   numbers; `gb_appraise()` handles the netting. If you use `ob`, give
-#'   only the costs the uplift is meant for, and the rest in `other_costs`.
-#' @param benefits Numeric vector of benefit values per period.
-#'   Same length as `costs`.
-#' @param years Optional integer vector of years counted from the start
-#'   of the appraisal (`0`, `1`, `2`, ...), not calendar years. Defaults
-#'   to `0:(length(costs) - 1)`.
-#' @param schedule One of `"standard"` (default), `"health"` or
-#'   `"reduced"`. See [gb_stpr()].
-#' @param ob Optional. Either a category name (character) or a
-#'   number written as a decimal (`0.51` for 51 percent). The uplift is
-#'   applied to every value in `costs`, and not to `other_costs`.
-#' @param ob_dimension One of `"capex"` (default) or `"opex"`, which only
-#'   `"outsourcing"` has. Only used when `ob` is a category name. See
-#'   [gb_optimism_bias()]. Works duration percentages lengthen the
-#'   programme and do not raise costs, so `"duration"` is an error here.
-#' @param ob_mitigation Numeric in `[0, 1]`. Mitigation fraction. See
-#'   [gb_apply_ob()].
-#' @param metb Logical. If `TRUE`, applies a marginal excess tax burden
-#'   uplift to costs. The Green Book sets no METB and says the costs of
-#'   raising public funds should not generally be included, so leave this
-#'   `FALSE` for Green Book appraisal. See [gb_metb()].
-#' @param metb_rate Numeric. The METB rate, required when `metb = TRUE`.
-#'   No default: take it from the framework that sets one.
-#' @param base_year Optional integer. The price year of `costs` and
-#'   `benefits`. It is a label: nothing is rebased. The valuation functions
-#'   return different price years unless told otherwise (carbon 2025, VPF
-#'   2023, QALY 2020-21, WELLBY 2019), so pass the same `base_year` to each
-#'   of them.
-#' @param vintage Discounting vintage, `"2026-10"` (default) or `"2003"`.
-#'   Selects the STPR schedule (see [gb_stpr()]) and is stored on the
-#'   returned object.
-#' @param other_costs Optional numeric vector of costs that the optimism
-#'   bias uplift does not cover, such as running costs. Same length as
-#'   `costs`. Added to `costs` after the uplift and before any METB. Use
-#'   `0` to say there are none.
+#' @param costs Numbers: costs in each year, as positive numbers and in real
+#'   terms. If you use `ob`, give only the costs it is meant for.
+#' @param benefits Numbers: benefits in each year, as long as `costs`.
+#' @param years Whole numbers counted from the start of the appraisal (`0`, `1`,
+#'   `2`, ...), one for each value. By default the first value is in year 0.
+#' @param schedule,vintage Which discount rates to use. See [gb_stpr()].
+#' @param ob Optimism bias: a type of project from [gb_optimism_bias()], such as
+#'   `"standard_buildings"`, for HM Treasury's upper figure, or your own number
+#'   as a decimal (`0.51` for 51 percent). By default there is none.
+#' @param ob_dimension `"capex"` (default), or `"opex"` with
+#'   `ob = "outsourcing"`. Used only when `ob` is a type of project.
+#' @param ob_mitigation The share of the optimism bias that has been dealt with,
+#'   from `0` (default) to `1`. See [gb_apply_ob()] for when it may be used.
+#' @param metb `TRUE` to raise costs by a marginal excess tax burden. The Green
+#'   Book does not ask for one, so the default is `FALSE`. See [gb_metb()].
+#' @param metb_rate The rate for `metb = TRUE`, as a decimal. There is no
+#'   default.
+#' @param base_year The price year of the costs and benefits, such as `2026`. It
+#'   is a label, kept with the result: no value is changed. The official values
+#'   in this package come in different price years, so give the same `base_year`
+#'   to [gb_carbon_value()], [gb_qaly()] and [gb_wellby()], and the same `year`
+#'   to [gb_vpf()].
+#' @param other_costs Numbers: costs that the optimism bias does not cover, such
+#'   as running costs, as long as `costs`. `0` says there are none.
 #'
-#' @return A `gb_appraisal` object with extra fields `bcr`,
-#'   `pv_costs`, `pv_benefits`, `costs`, `benefits`,
-#'   `optimism_bias`, `metb_applied`. `costs` is the total after the uplift,
-#'   with `other_costs` added. `optimism_bias` is the uplift applied, after
-#'   mitigation. When `ob` is supplied, `optimism_bias_unmitigated` and
-#'   `ob_mitigation` record the two figures behind it. `other_costs` and
-#'   `metb_rate` are kept when supplied.
+#' @return A `gb_appraisal`. Use `summary()` for a report. It is a list with:
+#'
+#' * `npv`, `bcr`, `pv_costs` and `pv_benefits`. `bcr` is `NA` when the present
+#'   value of costs is zero or less.
+#' * `years`, `costs` (after optimism bias, with `other_costs` added),
+#'   `benefits`, `cashflow` (benefits less costs) and `pv` (its present value in
+#'   each year).
+#' * `optimism_bias`, the share the costs were raised by, after mitigation. With
+#'   `ob`, also `optimism_bias_unmitigated` and `ob_mitigation`.
+#' * `schedule`, `vintage`, `base_year`, `metb_applied`, and `other_costs`,
+#'   `metb_rate` and `ob_category` when given.
 #'
 #' @references
-#' HM Treasury (2026). The Green Book: UK Government Guidance on Appraisal.
+#' HM Treasury (2026). The Green Book: UK Government Guidance on Appraisal,
+#' Table 10.
 #'
 #' HM Treasury (2003). Supplementary Green Book Guidance: Optimism Bias,
-#' paragraphs 3.16, 3.24 and 4.1.
+#' paragraphs 3.16 and 4.1.
 #'
 #' @family appraisal
-#' @seealso [gb_npv()], [gb_optimism_bias()], [gb_metb()],
-#'   [gb_dist_weighted_npv()].
 #'
 #' @export
 #' @examples
 #' costs <- c(100, 50, 50, 0, 0, 0, 0, 0, 0, 0)
 #' benefits <- c(0, 0, 0, 30, 30, 30, 30, 30, 30, 30)
-#' app <- gb_appraise(costs, benefits, ob = "non_standard_buildings",
-#'                    ob_mitigation = 0.5, base_year = 2024, other_costs = 0)
-#' app
+#' app <- gb_appraise(costs, benefits, base_year = 2026)
+#' summary(app)
 #'
-#' # A building that costs 100, then 10 a year to run for 60 years. The uplift
-#' # is for the building only.
-#' capital <- c(100, rep(0, 60))
-#' running <- c(0, rep(10, 60))
-#' gb_appraise(capital, c(0, rep(17, 60)), ob = "non_standard_buildings",
-#'             other_costs = running)
+#' # A building that costs 100, and then 10 a year to run for 60 years.
+#' # Optimism bias is for the building only.
+#' gb_appraise(costs = c(100, rep(0, 60)), other_costs = c(0, rep(10, 60)),
+#'             benefits = c(0, rep(17, 60)), ob = "non_standard_buildings")
 gb_appraise <- function(costs, benefits,
                         years = NULL,
                         schedule = "standard",
@@ -98,95 +82,114 @@ gb_appraise <- function(costs, benefits,
                         base_year = NULL,
                         vintage = "2026-10",
                         other_costs = NULL) {
-  validate_numeric(costs, "costs")
-  validate_numeric(benefits, "benefits")
-  if (length(costs) != length(benefits)) {
-    cli::cli_abort("{.arg costs} and {.arg benefits} must have equal length.")
-  }
-  if (length(costs) == 0L) cli::cli_abort("{.arg costs} and {.arg benefits} are empty.")
-  validate_base_year(base_year)
+  .check_numbers(costs, "costs")
+  .check_numbers(benefits, "benefits")
+  .check_same_length(costs, benefits, "costs", "benefits")
+  .check_price_year(base_year)
+  .check_flag(metb, "metb")
+  .check_between(ob_mitigation, "ob_mitigation", 0, 1, hint = "It is a share: use 0.5 for half.")
   if (!is.null(other_costs)) {
-    validate_numeric(other_costs, "other_costs")
-    if (identical(as.numeric(other_costs), 0)) other_costs <- rep(0, length(costs))
-    if (length(other_costs) != length(costs)) {
-      cli::cli_abort("{.arg other_costs} must have the same length as {.arg costs}.")
-    }
+    .check_numbers(other_costs, "other_costs")
+    if (length(other_costs) == 1L && other_costs == 0) other_costs <- rep(0, length(costs))
+    .check_same_length(other_costs, costs, "other_costs", "costs")
   }
+  .warn_cost_sign(costs, other_costs)
   schedule <- .match_schedule(schedule)
-  .check_schedule_vintage(schedule, .stpr_vintage(vintage))
+  if (is.null(years)) years <- seq_along(costs) - 1L
+  .check_same_length(costs, years, "costs", "years")
 
-  costs_adj <- costs
-  ob_pct_used <- NULL
-  if (is.null(ob) && !identical(as.numeric(ob_mitigation), 0)) {
-    cli::cli_warn("{.arg ob_mitigation} is ignored because {.arg ob} was not given.")
-  }
-  if (!is.null(ob)) {
-    if (identical(ob_dimension, "duration")) {
-      cli::cli_abort(c(
-        "Works duration optimism bias lengthens the programme; it does not raise costs.",
-        "i" = "Move the costs and benefits to later years instead. {.code gb_optimism_bias(category, \"duration\")} gives the percentage."
-      ))
+  # Costs: optimism bias on `costs`, then the rest, then any tax burden
+  total <- costs
+  ob_used <- NULL
+  if (is.null(ob)) {
+    if (ob_mitigation != 0) {
+      cli::cli_warn("{.arg ob_mitigation} is ignored because {.arg ob} was not given.")
     }
-    if (is.character(ob)) {
-      ob_pct_used <- gb_optimism_bias(ob, dimension = ob_dimension)
-      if (is.null(other_costs)) .note_ob_scope(ob_dimension)
-    } else if (is.numeric(ob) && length(ob) == 1L) {
-      if (!is.na(ob) && ob < 0) {
-        cli::cli_abort(c(
-          "{.arg ob} cannot be negative: optimism bias raises costs.",
-          "i" = "To lower benefits, use for example {.code gb_apply_ob(benefits, -0.1)}."
-        ))
-      }
-      ob_pct_used <- ob
-    } else {
-      cli::cli_abort("{.arg ob} must be a category name or a numeric scalar.")
-    }
-    costs_adj <- gb_apply_ob(costs_adj, ob_pct_used, mitigation = ob_mitigation)
+  } else {
+    ob_used <- .ob_share(ob, ob_dimension)
+    if (is.character(ob) && is.null(other_costs)) .note_ob_scope(ob_dimension)
+    total <- gb_apply_ob(costs, ob_used, mitigation = ob_mitigation)
   }
-  if (!is.null(other_costs)) costs_adj <- costs_adj + other_costs
-
-  if (isTRUE(metb)) {
+  if (!is.null(other_costs)) total <- total + other_costs
+  if (metb) {
     if (is.null(metb_rate)) {
       cli::cli_abort(c(
-        "{.arg metb_rate} is required when {.code metb = TRUE}.",
-        "i" = "The Green Book sets no marginal excess tax burden; supply the rate from the framework that sets one."
+        "{.arg metb_rate} is needed when {.code metb = TRUE}.",
+        "i" = "The Green Book sets no marginal excess tax burden. Take the rate from the framework you are following."
       ))
     }
-    costs_adj <- gb_metb(costs_adj, rate = metb_rate)
+    .check_between(metb_rate, "metb_rate", 0, 1, hint = "It is a decimal: use 0.2 for 20 percent.")
+    total <- gb_metb(total, rate = metb_rate)
   } else if (!is.null(metb_rate)) {
     cli::cli_warn("{.arg metb_rate} is ignored because {.arg metb} is {.code FALSE}.")
   }
 
-  net <- benefits - costs_adj
-  if (is.null(years)) years <- seq_along(net) - 1L
-
-  pv_net <- gb_discount(net, years = years, schedule = schedule, vintage = vintage)
-  pv_costs <- sum(gb_discount(costs_adj, years = years, schedule = schedule, vintage = vintage))
-  pv_benefits <- sum(gb_discount(benefits, years = years, schedule = schedule, vintage = vintage))
+  present <- function(x) gb_discount(x, years, schedule = schedule, vintage = vintage)
+  net <- benefits - total
+  pv <- present(net)
+  pv_costs <- sum(present(total))
+  pv_benefits <- sum(present(benefits))
 
   out <- list(
-    npv = sum(pv_net),
+    npv = sum(pv),
     bcr = if (pv_costs > 0) pv_benefits / pv_costs else NA_real_,
     pv_costs = pv_costs,
     pv_benefits = pv_benefits,
     cashflow = net,
-    costs = costs_adj,
+    costs = total,
     benefits = benefits,
     years = years,
-    pv = pv_net,
+    pv = pv,
     schedule = schedule,
     base_year = base_year,
     vintage = vintage,
-    optimism_bias = if (!is.null(ob_pct_used)) ob_pct_used * (1 - ob_mitigation),
-    optimism_bias_unmitigated = ob_pct_used,
-    ob_mitigation = if (!is.null(ob_pct_used)) ob_mitigation,
+    optimism_bias = if (!is.null(ob_used)) ob_used * (1 - ob_mitigation),
+    optimism_bias_unmitigated = ob_used,
+    ob_mitigation = if (!is.null(ob_used)) ob_mitigation,
     ob_category = if (is.character(ob)) ob,
-    metb_applied = isTRUE(metb),
-    metb_rate = if (isTRUE(metb)) metb_rate,
+    metb_applied = metb,
+    metb_rate = if (metb) metb_rate,
     other_costs = other_costs
   )
   class(out) <- c("gb_appraisal", "list")
   out
+}
+
+# `ob` as a share: HM Treasury's figure for a type of project, or the user's own
+.ob_share <- function(ob, dimension, call = parent.frame()) {
+  if (is.character(ob)) {
+    if (identical(dimension, "duration")) {
+      cli::cli_abort(c(
+        "Optimism bias on duration lengthens the works. It does not raise costs.",
+        "i" = "Move the costs and benefits to later years instead. {.code gb_optimism_bias(category, \"duration\")} gives the percentage."
+      ), call = call)
+    }
+    .choose(dimension, c("capex", "opex"), "ob_dimension", call = call)
+    .choose(ob, .read_table("optimism_bias")$category, "ob", call = call)
+    return(gb_optimism_bias(ob, dimension = dimension))
+  }
+  if (!is.numeric(ob)) {
+    cli::cli_abort("{.arg ob} must be a type of project or a number, not {.obj_type_friendly {ob}}.", call = call)
+  }
+  .check_ob_share(ob, "ob", call = call)
+  if (ob < 0) {
+    cli::cli_abort(c(
+      "{.arg ob} cannot be negative: optimism bias raises costs.",
+      "i" = "To lower benefits, use for example {.code gb_apply_ob(benefits, -0.1)}."
+    ), call = call)
+  }
+  ob
+}
+
+# Costs typed as negative numbers would count as benefits
+.warn_cost_sign <- function(costs, other_costs, call = parent.frame()) {
+  all_negative <- function(x) any(x < 0) && all(x <= 0)
+  if (all_negative(costs) || (!is.null(other_costs) && all_negative(other_costs))) {
+    cli::cli_warn(c(
+      "The costs are negative, so they count as benefits.",
+      "i" = "Give costs as positive numbers."
+    ), call = call)
+  }
 }
 
 # Said once a session: the published percentages do not cover every kind of cost

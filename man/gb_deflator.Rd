@@ -2,44 +2,38 @@
 % Please edit documentation in R/deflator.R
 \name{gb_deflator}
 \alias{gb_deflator}
-\title{GDP deflator factor between two years}
+\title{GDP deflator between two years}
 \usage{
-gb_deflator(from, to, source = "bundled")
+gb_deflator(from, to)
 }
 \arguments{
-\item{from}{Integer year of the input value.}
+\item{from}{The year the value is in now.}
 
-\item{to}{Integer year to express the value in.}
-
-\item{source}{Character. Only \code{"bundled"}, the series shipped with the
-package.}
+\item{to}{The year to express it in.}
 }
 \value{
-A numeric scalar: the deflator factor.
+A single number. Multiply a value in \code{from} prices by it.
 }
 \description{
-Returns the multiplicative factor to convert a value expressed in
-year \code{from} prices to year \code{to} prices, using the bundled UK GDP
-deflator at market prices (calendar years). Multiply a nominal value
-from year \code{from} by this factor to express it in year \code{to}.
+Returns the number that turns the prices of one year into the prices of
+another, from HM Treasury's GDP deflator at market prices.
 }
 \details{
-The bundled series is HM Treasury's October 2026 (Budget) release:
-ONS outturn to 2025 and OBR forecasts for 2026 to 2031. Factors that
-touch a forecast year are themselves forecasts and will be revised.
+The series is for calendar years, from the release of October 2026 (Budget).
+Years to 2025 are official figures from the Office for National Statistics.
+Years 2026 to 2031 are forecasts by the Office for Budget Responsibility, and
+will be revised.
 }
 \examples{
-gb_deflator(from = 2020, to = 2024)
-gb_deflator(from = 2020, to = 2026) # 2026 is an OBR forecast year
+gb_deflator(from = 2020, to = 2025)
+gb_deflator(from = 2020, to = 2026) # 2026 is a forecast
 }
 \references{
-HM Treasury (2026). GDP deflators at market prices, and
-money GDP: October 2026 (Budget).
+HM Treasury (2026). GDP deflators at market prices, and money
+GDP: October 2026 (Budget).
 \url{https://www.gov.uk/government/collections/gdp-deflators-at-market-prices-and-money-gdp}
 }
 \seealso{
-\code{\link[=gb_real]{gb_real()}}, \code{\link[=gb_rebase]{gb_rebase()}}.
-
 Other deflator:
 \code{\link[=gb_real]{gb_real()}},
 \code{\link[=gb_rebase]{gb_rebase()}}

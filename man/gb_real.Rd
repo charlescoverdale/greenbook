@@ -2,38 +2,33 @@
 % Please edit documentation in R/deflator.R
 \name{gb_real}
 \alias{gb_real}
-\title{Convert nominal values to real}
+\title{Take inflation out of cash values}
 \usage{
-gb_real(nominal_values, year, base_year, source = "bundled")
+gb_real(nominal_values, year, base_year)
 }
 \arguments{
-\item{nominal_values}{Numeric vector of nominal values.}
+\item{nominal_values}{Numbers, in cash terms.}
 
-\item{year}{Integer scalar or vector matching \code{nominal_values},
-giving the year at which each value is expressed in nominal terms.}
+\item{year}{The year of each value, or one year for all of them.}
 
-\item{base_year}{Integer scalar: the base year to convert to.}
-
-\item{source}{Character. Only \code{"bundled"}. See \code{\link[=gb_deflator]{gb_deflator()}}.}
+\item{base_year}{The year whose prices you want.}
 }
 \value{
-A numeric vector of real values, in \code{base_year} prices.
+A numeric vector as long as \code{nominal_values}, in \code{base_year} prices.
 }
 \description{
-Converts nominal values at year-of-occurrence prices to real values
-at a chosen base year, using the bundled GDP deflator.
+Converts values in the prices of the year they fall in (nominal, or cash) into
+the prices of one year (real). Discount rates in the Green Book are for real
+values, so do this first.
 }
 \examples{
-gb_real(nominal_values = c(100, 110, 120),
-        year = 2020:2022,
-        base_year = 2024)
+gb_real(c(100, 110, 120), year = 2020:2022, base_year = 2026)
 }
 \references{
-HM Treasury (2026). The Green Book, chapter 6
-(Shortlist appraisal), section on inflation.
+HM Treasury (2026). The Green Book, paragraphs 6.45 to 6.51.
 }
 \seealso{
-\code{\link[=gb_deflator]{gb_deflator()}}, \code{\link[=gb_rebase]{gb_rebase()}}.
+\code{\link[=gb_deflator]{gb_deflator()}} for the years covered.
 
 Other deflator:
 \code{\link[=gb_deflator]{gb_deflator()}},

@@ -1,112 +1,80 @@
-#' GDP deflator factor between two years
+#' GDP deflator between two years
 #'
-#' Returns the multiplicative factor to convert a value expressed in
-#' year `from` prices to year `to` prices, using the bundled UK GDP
-#' deflator at market prices (calendar years). Multiply a nominal value
-#' from year `from` by this factor to express it in year `to`.
+#' Returns the number that turns the prices of one year into the prices of
+#' another, from HM Treasury's GDP deflator at market prices.
 #'
-#' The bundled series is HM Treasury's October 2026 (Budget) release:
-#' ONS outturn to 2025 and OBR forecasts for 2026 to 2031. Factors that
-#' touch a forecast year are themselves forecasts and will be revised.
+#' The series is for calendar years, from the release of October 2026 (Budget).
+#' Years to 2025 are official figures from the Office for National Statistics.
+#' Years 2026 to 2031 are forecasts by the Office for Budget Responsibility, and
+#' will be revised.
 #'
-#' @param from Integer year of the input value.
-#' @param to Integer year to express the value in.
-#' @param source Character. Only `"bundled"`, the series shipped with the
-#'   package.
+#' @param from The year the value is in now.
+#' @param to The year to express it in.
 #'
-#' @return A numeric scalar: the deflator factor.
+#' @return A single number. Multiply a value in `from` prices by it.
 #'
-#' @references HM Treasury (2026). GDP deflators at market prices, and
-#'   money GDP: October 2026 (Budget).
+#' @references HM Treasury (2026). GDP deflators at market prices, and money
+#'   GDP: October 2026 (Budget).
 #'   \url{https://www.gov.uk/government/collections/gdp-deflators-at-market-prices-and-money-gdp}
 #'
 #' @family deflator
-#' @seealso [gb_real()], [gb_rebase()].
 #'
 #' @export
 #' @examples
-#' gb_deflator(from = 2020, to = 2024)
-#' gb_deflator(from = 2020, to = 2026) # 2026 is an OBR forecast year
-gb_deflator <- function(from, to, source = "bundled") {
-  source <- match.arg(source, c("bundled"))
-  if (length(from) != 1L || length(to) != 1L) {
-    cli::cli_abort("{.arg from} and {.arg to} must be scalar.")
-  }
-  validate_year(from, "from", min_year = 1900L)
-  validate_year(to, "to", min_year = 1900L)
-
-  defl <- .read_deflator()
-  rng <- range(defl$year)
-  if (!(from %in% defl$year) || !(to %in% defl$year)) {
-    cli::cli_abort(
-      "{.arg from}/{.arg to} ({from}, {to}) outside bundled deflator range ({rng[1]} to {rng[2]})."
-    )
-  }
-  defl$value[defl$year == to] / defl$value[defl$year == from]
+#' gb_deflator(from = 2020, to = 2025)
+#' gb_deflator(from = 2020, to = 2026) # 2026 is a forecast
+gb_deflator <- function(from, to) {
+  .check_years(from, "from", one = TRUE)
+  .check_years(to, "to", one = TRUE)
+  .deflator_index(to, "to") / .deflator_index(from, "from")
 }
 
-#' Convert nominal values to real
+#' Take inflation out of cash values
 #'
-#' Converts nominal values at year-of-occurrence prices to real values
-#' at a chosen base year, using the bundled GDP deflator.
+#' Converts values in the prices of the year they fall in (nominal, or cash) into
+#' the prices of one year (real). Discount rates in the Green Book are for real
+#' values, so do this first.
 #'
-#' @param nominal_values Numeric vector of nominal values.
-#' @param year Integer scalar or vector matching `nominal_values`,
-#'   giving the year at which each value is expressed in nominal terms.
-#' @param base_year Integer scalar: the base year to convert to.
-#' @param source Character. Only `"bundled"`. See [gb_deflator()].
+#' @param nominal_values Numbers, in cash terms.
+#' @param year The year of each value, or one year for all of them.
+#' @param base_year The year whose prices you want.
 #'
-#' @return A numeric vector of real values, in `base_year` prices.
+#' @return A numeric vector as long as `nominal_values`, in `base_year` prices.
 #'
-#' @references HM Treasury (2026). The Green Book, chapter 6
-#'   (Shortlist appraisal), section on inflation.
+#' @references HM Treasury (2026). The Green Book, paragraphs 6.45 to 6.51.
 #'
 #' @family deflator
-#' @seealso [gb_deflator()], [gb_rebase()].
+#' @seealso [gb_deflator()] for the years covered.
 #'
 #' @export
 #' @examples
-#' gb_real(nominal_values = c(100, 110, 120),
-#'         year = 2020:2022,
-#'         base_year = 2024)
-gb_real <- function(nominal_values, year, base_year, source = "bundled") {
-  validate_numeric(nominal_values, "nominal_values")
-  if (length(year) == 1L) year <- rep_len(year, length(nominal_values))
-  if (length(year) != length(nominal_values)) {
-    cli::cli_abort("{.arg year} must be scalar or same length as {.arg nominal_values}.")
-  }
-  validate_year(base_year, "base_year", min_year = 1900L)
-  if (length(base_year) != 1L) cli::cli_abort("{.arg base_year} must be scalar.")
-
-  factors <- vapply(
-    year,
-    function(y) gb_deflator(from = y, to = base_year, source = source),
-    numeric(1)
-  )
-  nominal_values * factors
+#' gb_real(c(100, 110, 120), year = 2020:2022, base_year = 2026)
+gb_real <- function(nominal_values, year, base_year) {
+  .check_numbers(nominal_values, "nominal_values")
+  .check_years(year, "year")
+  .check_years(base_year, "base_year", one = TRUE)
+  if (length(year) != 1L) .check_same_length(nominal_values, year, "nominal_values", "year")
+  nominal_values * (.deflator_index(base_year, "base_year") / .deflator_index(year, "year"))
 }
 
-#' Rebase a real-terms series to a different base year
+#' Move real values to another price year
 #'
-#' Multiplies values currently in `from`-year real prices by the
-#' deflator factor to express them in `to`-year real prices.
+#' Converts values that are all in the prices of one year into the prices of
+#' another.
 #'
-#' @param values Numeric vector of real-terms values.
-#' @param from Integer base year of the input series.
-#' @param to Integer target base year.
+#' @param values Numbers, all in `from` prices.
+#' @param from The price year they are in now.
+#' @param to The price year you want.
 #'
-#' @return A numeric vector of values in `to`-year real prices.
-#'
-#' @references HM Treasury (2026). The Green Book, chapter 6
-#'   (Shortlist appraisal), section on inflation.
+#' @return A numeric vector as long as `values`, in `to` prices.
 #'
 #' @family deflator
-#' @seealso [gb_deflator()], [gb_real()].
+#' @seealso [gb_deflator()] for the years covered.
 #'
 #' @export
 #' @examples
-#' gb_rebase(c(100, 200, 300), from = 2020, to = 2024)
+#' gb_rebase(c(100, 200, 300), from = 2020, to = 2026)
 gb_rebase <- function(values, from, to) {
-  validate_numeric(values, "values")
+  .check_numbers(values, "values")
   values * gb_deflator(from = from, to = to)
 }
