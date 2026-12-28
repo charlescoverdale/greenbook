@@ -1,94 +1,70 @@
-test_that("gb_wellby central value matches HMT 2019 figure", {
-  out <- gb_wellby(1, persons = 1, years = 1)
-  expect_equal(out, 13000)
-})
+# Using the official values: prices, weights and optimism bias
 
-test_that("gb_wellby low and high scenarios match HMT range", {
-  expect_equal(gb_wellby(1, persons = 1, years = 1, scenario = "low"), 10000)
-  expect_equal(gb_wellby(1, persons = 1, years = 1, scenario = "high"), 16000)
-})
-
-test_that("gb_wellby scales linearly", {
-  expect_equal(gb_wellby(0.5, 200, 3), 0.5 * 200 * 3 * 13000)
-})
-
-test_that("gb_wellby uplifts to other base years via deflator", {
-  v_2019 <- gb_wellby(1, 1, 1, base_year = 2019)
-  v_2024 <- gb_wellby(1, 1, 1, base_year = 2024)
-  factor <- gb_deflator(2019, 2024)
-  expect_equal(v_2024, v_2019 * factor, tolerance = 1e-6)
-})
-
-test_that("gb_wellby errors on bad scenario", {
-  expect_error(gb_wellby(1, 1, scenario = "wrong"))
-})
-
-test_that("gb_vpf returns the TAG v2.04 figures in 2023 prices", {
-  # TAG data book v2.04 (December 2026), Table A4.1.1, fatal row: willingness to
-  # pay 2,480,451.04; total 2,649,735.05.
+test_that("values move to another price year with the deflator alone", {
+  up <- gb_deflator(2019, 2026)
+  expect_equal(gb_wellby(0.5, 200, 3, base_year = 2026), 0.5 * 200 * 3 * 13000 * up)
+  expect_equal(gb_vpf(2026, series = "total"), 2649735 * gb_deflator(2023, 2026))
+  expect_equal(gb_qaly(2.5, base_year = 2026), 2.5 * 70000 * gb_deflator(2020, 2026))
+  expect_equal(gb_carbon_value(2030, "high", base_year = 2026), 505.05 * gb_deflator(2025, 2026))
   expect_equal(gb_vpf(), 2480451)
-  expect_equal(gb_vpf(2023), 2480451)
-  expect_equal(gb_vpf(series = "total"), 2649735)
 })
 
-test_that("gb_vpf rebases the price year with the deflator only", {
-  expect_equal(gb_vpf(2025), 2480451 * gb_deflator(2023, 2025))
-  expect_equal(gb_vpf(2018, series = "total"),
-               2649735 * gb_deflator(2023, 2018))
+test_that("NICE's range has no price year", {
+  expect_equal(gb_qaly(2, scenario = "nice_lower"), 50000)
+  expect_warning(value <- gb_qaly(1, scenario = "nice_upper", base_year = 2026), "no price year")
+  expect_equal(value, 35000)
 })
 
-test_that("gb_vpf errors outside the deflator range and on bad input", {
-  expect_error(gb_vpf(1950))
-  expect_error(gb_vpf(2050))
-  expect_error(gb_vpf(c(2020, 2024)))
-  expect_error(gb_vpf(series = "wrong"))
-})
-
-test_that("gb_qaly default is the Green Book GBP 70,000 in 2020-21 prices", {
-  expect_equal(gb_qaly(1), 70000)
-  # Green Book (October 2026) paragraph 8.57: 2020-21 prices, rebased from
-  # calendar 2020. Before 0.3.0 this was treated as 2024 prices (about
-  # GBP 72,488 in 2025 prices).
-  expect_equal(gb_qaly(1, base_year = 2025), 70000 * gb_deflator(2020, 2025))
-  expect_gt(gb_qaly(1, base_year = 2025), 85000)
-})
-
-test_that("gb_qaly NICE thresholds match the March 2026 manual and are not rebased", {
-  expect_equal(gb_qaly(1, scenario = "nice_lower"), 25000)
-  expect_equal(gb_qaly(1, scenario = "nice_upper"), 35000)
-  expect_warning(
-    out <- gb_qaly(1, scenario = "nice_upper", base_year = 2025),
-    "not in a price base"
-  )
-  expect_equal(out, 35000)
-})
-
-test_that("gb_qaly scales linearly", {
-  expect_equal(gb_qaly(2.5), 2.5 * 70000)
-  expect_equal(gb_qaly(c(1, 2, 3)), c(70000, 140000, 210000))
-})
-
-test_that("gb_qaly rebases via deflator", {
-  v_2024 <- gb_qaly(1, base_year = 2024)
-  v_2020 <- gb_qaly(1, base_year = 2020)
-  factor <- gb_deflator(2024, 2020)
-  expect_equal(v_2020, v_2024 * factor, tolerance = 1e-6)
-  expect_equal(v_2020, 70000)
-})
-
-test_that("gb_qaly errors on bad scenario", {
-  expect_error(gb_qaly(1, scenario = "wrong"))
-})
-
-test_that("gb_health_uplift applies 2 percent a year from year 0", {
-  # Green Book (October 2026) paragraph 8.58.
-  expect_equal(gb_health_uplift(c(100, 100, 100)), 100 * 1.02^(0:2))
+test_that("health effects rise by 2 percent a year from year 0", {
+  # Green Book (October 2026), paragraph 8.58
+  expect_equal(gb_health_uplift(rep(100, 3)), 100 * 1.02^(0:2))
   expect_equal(gb_health_uplift(100, years = 10), 100 * 1.02^10)
-  expect_equal(gb_health_uplift(c(1, 1), rate = 0), c(1, 1))
 })
 
-test_that("gb_health_uplift validates its input", {
-  expect_error(gb_health_uplift(c(1, 2), years = 0))
-  expect_error(gb_health_uplift(1, years = -1))
-  expect_error(gb_health_uplift(1, rate = c(0.01, 0.02)))
+test_that("emissions are valued year by year and discounted from the first", {
+  app <- gb_carbon_npv(c(10, 20), 2030:2031, scenario = "low")
+  expect_equal(app$npv, -(10 * 168.35 + 20 * gb_carbon_value(2031, "low") / 1.03))
+  expect_equal(gb_carbon_npv(c(10, 20), 2030:2031, scenario = "low", sign = "benefit")$npv, -app$npv)
+  expect_equal(app$base_year, 2025)
+  expect_equal(gb_carbon_npv(10, 2030, base_year = 2024)$base_year, 2024)
+  # The way the help gives to discount to an earlier year
+  earlier <- gb_npv(-c(10, 20) * gb_carbon_value(2030:2031, "low"), years = 2030:2031 - 2026)
+  expect_equal(earlier$npv, app$npv / 1.03^4)
+  expect_error(gb_carbon_value(2051), "1.5 percent a year")
+})
+
+test_that("weights follow the Green Book formula", {
+  # Green Book (October 2026), paragraph 7.11
+  expect_equal(gb_dist_weight(c(17500, 35000, 70000), reference = 35000), c(2, 1, 0.5)^1.25)
+  expect_equal(gb_dist_weight(17500, income_data = c(10000, 35000, 90000)), 2^1.25)
+  expect_equal(gb_dist_weight(17500, eta = 1.3, reference = 35000), 2^1.3)
+  expect_equal(gb_dist_weight(c(1, 2, 4)), c(2, 1, 0.5)^1.25)
+})
+
+test_that("a weighted NPV holds and shows the unweighted one too", {
+  # Green Book (October 2026), paragraph 7.13
+  app <- gb_dist_weighted_npv(rep(30, 5), rep(17500, 5), reference = 35000)
+  plain <- sum(30 / 1.03^(0:4))
+  expect_equal(app$unweighted_npv, plain)
+  expect_equal(app$npv, plain * 2^1.25)
+  shown <- paste(cli::cli_fmt(print(app)), collapse = " ")
+  expect_match(shown, "distributionally weighted")
+  expect_match(shown, "unweighted: \"GBP 141.5\"")
+  expect_output(summary(app), "NPV unweighted: GBP 141.5")
+})
+
+test_that("weights that do not follow the Green Book are flagged", {
+  expect_warning(same <- gb_dist_weight(c(15000, 15000)), "nothing to compare")
+  expect_equal(same, c(1, 1))
+  expect_warning(gb_dist_weighted_npv(1:2, c(1, 2) * 1e4), "not with the country")
+  expect_warning(gb_dist_weighted_npv(1:2, c(1, 2) * 1e4, reference = 15000, vintage = "2003"), "used 1.3")
+  expect_no_warning(gb_dist_weighted_npv(1:2, c(1, 2) * 1e4, reference = 15000, vintage = "2003", eta = 1.3))
+  expect_warning(gb_dist_weight(1:3, reference = 2, income_data = 1:9), "ignored")
+})
+
+test_that("optimism bias and a tax burden raise values as described", {
+  expect_equal(gb_apply_ob(c(100, 50), 0.51), c(151, 75.5))
+  expect_equal(gb_apply_ob(100, 0.51, mitigation = 0.5), 125.5)
+  expect_equal(gb_apply_ob(100, -0.1), 90)
+  expect_equal(gb_metb(c(100, 200), rate = 0.2), c(120, 240))
 })

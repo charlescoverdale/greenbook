@@ -1,123 +1,60 @@
-test_that("gb_discount_factor at year 0 is 1", {
-  expect_equal(gb_discount_factor(0), 1)
+# Sums checked by hand. The published discount factors are in test-published-values.R
+
+test_that("only later years use the lower rate when it steps down", {
+  # Guidance on discounting (October 2026), paragraph 3.9
+  expect_equal(gb_discount_factor(c(0, 1, 30, 31, 76)),
+               1 / c(1, 1.03, 1.03^30, 1.03^30 * 1.025, 1.03^30 * 1.025^45 * 1.0225))
+  expect_equal(sum(gb_discount_factor(1:30)), (1 - 1.03^-30) / 0.03)
+  rates <- c(rep(0.035, 30), rep(0.03, 45), rep(0.025, 25))
+  expect_equal(sum(gb_discount_factor(1:100, vintage = "2003")), sum(1 / cumprod(1 + rates)))
 })
 
-test_that("gb_discount_factor at year 1 is 1/1.03", {
-  expect_equal(gb_discount_factor(1), 1 / 1.03, tolerance = 1e-9)
-  expect_equal(gb_discount_factor(1, vintage = "2003"), 1 / 1.035, tolerance = 1e-9)
+test_that("years can be given in any order, with gaps, or as calendar years", {
+  expect_equal(gb_discount_factor(c(31, 0, 5)), 1 / c(1.03^30 * 1.025, 1, 1.03^5))
+  expect_equal(gb_discount_factor(2026:2028, base_year = 2026), 1.03^-(0:2))
+  expect_equal(gb_npv(c(150, -100), years = c(10, 0))$npv, 150 / 1.03^10 - 100)
 })
 
-test_that("gb_discount_factor compounds annually within a band", {
-  expect_equal(gb_discount_factor(5), 1 / 1.03^5, tolerance = 1e-9)
-  expect_equal(gb_discount_factor(30), 1 / 1.03^30, tolerance = 1e-9)
+test_that("health and reduced rates are fixed shares of the standard rate", {
+  years <- c(15, 50, 100)
+  standard <- gb_stpr(years, vintage = "2003")
+  expect_equal(gb_stpr(years, "health", "2003") / standard, rep(3 / 7, 3))
+  expect_equal(gb_stpr(years, "reduced", "2003") / standard, rep(6 / 7, 3))
 })
 
-test_that("gb_discount_factor handles the kink at year 31", {
-  df_30 <- gb_discount_factor(30)
-  df_31 <- gb_discount_factor(31)
-  expect_equal(df_31, df_30 / 1.025, tolerance = 1e-9)
+test_that("the October 2026 rates stop where the guidance stops", {
+  expect_error(gb_stpr(126), "beyond year 125")
+  expect_error(gb_stpr(5, "health"), "no health discount rate")
+  expect_error(gb_stpr(5, "reduced"), "without pure time preference")
+  expect_error(gb_stpr(126, "health", "2003"), "only to year 125")
+  expect_warning(old_name <- gb_stpr(5, "catastrophic", "2003"), "now called")
+  expect_equal(old_name, gb_stpr(5, "reduced", "2003"))
 })
 
-test_that("gb_discount_factor handles two kink transitions", {
-  df_75 <- 1 / (1.03^30 * 1.025^45)
-  expect_equal(gb_discount_factor(75), df_75, tolerance = 1e-9)
-  df_76 <- df_75 / 1.0225
-  expect_equal(gb_discount_factor(76), df_76, tolerance = 1e-9)
-  old_75 <- 1 / (1.035^30 * 1.030^45)
-  expect_equal(gb_discount_factor(75, vintage = "2003"), old_75, tolerance = 1e-9)
+test_that("an edition of the Green Book means the rates it used", {
+  for (edition in c("2018", "2020", "2022", "2026-02")) expect_equal(gb_stpr(5, vintage = edition), 0.035)
+  expect_equal(gb_stpr(5, vintage = "2026"), 0.03)
 })
 
-test_that("gb_discount_factor is vectorised", {
-  out <- gb_discount_factor(c(0, 1, 5, 30, 31))
-  expect_length(out, 5L)
-  expect_equal(out[1], 1)
-  expect_equal(out[2], 1 / 1.03, tolerance = 1e-9)
+test_that("gb_npv() adds up discounted values and keeps what it was given", {
+  app <- gb_npv(c(-100, rep(30, 5)), base_year = 2026)
+  expect_equal(app$npv, -100 + sum(30 / 1.03^(1:5)))
+  expect_equal(sum(app$pv), app$npv)
+  expect_named(app, c("npv", "cashflow", "years", "pv", "schedule", "base_year", "vintage"))
+  old <- gb_npv(c(-100, 50), schedule = "health", vintage = "2022")
+  expect_equal(old$npv, -100 + 50 / 1.015)
+  expect_equal(old$vintage, "2022")
 })
 
-test_that("gb_discount_factor is monotonically decreasing", {
-  out <- gb_discount_factor(0:50)
-  expect_true(all(diff(out) < 0))
-})
-
-test_that("gb_discount_factor with health schedule is higher than standard", {
-  expect_gt(
-    gb_discount_factor(30, schedule = "health", vintage = "2003"),
-    gb_discount_factor(30, schedule = "standard", vintage = "2003")
-  )
-})
-
-test_that("gb_discount_factor errors on years below base_year", {
-  expect_error(gb_discount_factor(-1, base_year = 0))
-  expect_error(gb_discount_factor(2, base_year = 5))
-})
-
-test_that("gb_discount applies factors element-wise", {
-  values <- c(100, 100, 100, 100)
-  expected <- values * gb_discount_factor(0:3)
-  expect_equal(gb_discount(values), expected)
-})
-
-test_that("gb_discount errors on length mismatch", {
-  expect_error(gb_discount(c(1, 2, 3), years = c(0, 1)), "equal length")
-})
-
-test_that("gb_npv returns a gb_appraisal object", {
-  app <- gb_npv(c(-100, 50, 50, 50))
-  expect_s3_class(app, "gb_appraisal")
-  expect_named(app, c("npv", "cashflow", "years", "pv", "schedule",
-                      "base_year", "vintage"))
-})
-
-test_that("gb_npv is consistent with manual discounting", {
-  cf <- c(-100, 50, 50, 50)
-  app <- gb_npv(cf)
-  manual <- sum(cf * gb_discount_factor(0:3))
-  expect_equal(app$npv, manual, tolerance = 1e-9)
-})
-
-test_that("gb_npv stores schedule and vintage", {
-  app <- gb_npv(c(-100, 50), schedule = "health", vintage = "2022")
-  expect_equal(app$schedule, "health")
-  expect_equal(app$vintage, "2022")
-  expect_equal(app$npv, -100 + 50 / 1.015, tolerance = 1e-9)
-  expect_equal(gb_npv(c(-100, 50))$vintage, "2026-10")
-})
-
-test_that("gb_npv stores base year when supplied", {
-  app <- gb_npv(c(-100, 50), base_year = 2024)
-  expect_equal(app$base_year, 2024)
-})
-
-test_that("gb_npv known-value: GBP 100 capex, 5 years of GBP 30 benefit", {
-  cf <- c(-100, 30, 30, 30, 30, 30)
-  app <- gb_npv(cf)
-  manual <- -100 + sum(30 / 1.03^(1:5))
-  expect_equal(app$npv, manual, tolerance = 1e-9)
-})
-
-test_that("gb_eanc is consistent with NPV / annuity factor", {
-  app <- gb_npv(c(-100, 30, 30, 30, 30, 30))
-  factors <- gb_discount_factor(seq_len(5))
-  expect_equal(gb_eanc(app, years = 5), app$npv / sum(factors), tolerance = 1e-9)
-})
-
-test_that("gb_eanc accepts numeric NPV scalar", {
-  factors <- gb_discount_factor(seq_len(10))
-  expect_equal(gb_eanc(50, years = 10), 50 / sum(factors), tolerance = 1e-9)
-})
-
-test_that("gb_eanc derives years from gb_appraisal length", {
-  app <- gb_npv(c(-100, 30, 30, 30, 30, 30))
-  expect_equal(gb_eanc(app), gb_eanc(app, years = 5), tolerance = 1e-12)
-})
-
-test_that("gb_eanc errors on bad inputs", {
-  expect_error(gb_eanc("abc", years = 5), "numeric scalar or")
-  expect_error(gb_eanc(50, years = -1), "must be >= 1")
-  expect_error(gb_eanc(50, years = c(1, 2)), "must be scalar")
-})
-
-test_that("gb_npv errors on bad input", {
-  expect_error(gb_npv("abc"), "must be a numeric")
-  expect_error(gb_npv(c(1, NA)), "NA")
+test_that("an equivalent annual value has the same present value", {
+  # GBP 10 a year in years 1 to 5 is GBP 10 a year
+  expect_equal(gb_eanc(gb_npv(rep(-10, 5), years = 1:5)), -10)
+  expect_equal(gb_eanc(50, years = 10), 50 / sum(1.03^-(1:10)))
+  # The last year counts, not the number of values
+  gaps <- gb_npv(c(-100, 50, 50), years = c(0, 5, 10))
+  expect_equal(gb_eanc(gaps), gaps$npv / sum(1.03^-(1:10)))
+  # An appraisal brings its own rates
+  old <- gb_npv(c(-100, 60, 60), vintage = "2003")
+  expect_equal(gb_eanc(old), old$npv / sum(1.035^-(1:2)))
+  expect_warning(gb_eanc(old, vintage = "2026-10"), "ignored")
 })

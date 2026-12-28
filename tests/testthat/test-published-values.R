@@ -43,7 +43,7 @@ test_that("QALY and NICE values match their sources", {
   # Green Book (October 2026), paragraph 8.57: GBP 70,000 in 2020-21 prices.
   expect_equal(q$value_gbp[q$scenario == "dhsc"], 70000)
   expect_equal(q$price_base[q$scenario == "dhsc"], "2020-21")
-  # NICE PMG36 (updated March 2026), sections 6.3.4 to 6.3.8.
+  # NICE PMG36 (updated 2 December 2026), sections 6.3.4 to 6.3.8.
   expect_equal(q$value_gbp[q$scenario == "nice_lower"], 25000)
   expect_equal(q$value_gbp[q$scenario == "nice_upper"], 35000)
   expect_true(all(is.na(q$base_year[q$scenario != "dhsc"])))
@@ -59,7 +59,7 @@ test_that("VPF matches TAG data book v2.04, Table A4.1.1", {
 })
 
 test_that("optimism bias table matches Table 1 of the 2003 guidance", {
-  ob <- gb_categories()
+  ob <- utils::read.csv(system.file("extdata", "optimism_bias.csv", package = "greenbook"))
   rownames(ob) <- ob$category
   expected <- rbind(
     standard_buildings             = c(0.24, 0.02, 0.04, 0.01, NA, NA),
@@ -90,7 +90,18 @@ test_that("carbon values match DESNZ data tables (October 2026), Table 3", {
                c(434.21, 468.29, 505.05, 681.76))
 })
 
-test_that("no unsourced METB rates are bundled", {
-  expect_equal(system.file("extdata", "metb.csv", package = "greenbook"), "")
-  expect_false("metb" %in% gb_data_versions()$dataset)
+test_that("deflators match HM Treasury's October 2026 workbook", {
+  # Calendar years, 2025 = 100: 2020 82.2004, 2022 87.4661, 2024 96.5672
+  expect_equal(gb_deflator(2020, 2024), 96.5672 / 82.2004, tolerance = 1e-6)
+  expect_equal(gb_rebase(c(1, 2), 2022, 2025), c(1, 2) * 100 / 87.4661, tolerance = 1e-6)
+  expect_equal(gb_real(c(100, 110), c(2020, 2022), 2024),
+               c(100 / 82.2004, 110 / 87.4661) * 96.5672, tolerance = 1e-6)
+})
+
+test_that("every bundled table has a line saying where it comes from", {
+  files <- sub("[.]csv$", "", list.files(system.file("extdata", package = "greenbook")))
+  versions <- gb_data_versions()
+  expect_named(versions, c("dataset", "source", "last_updated", "notes"))
+  expect_setequal(versions$dataset, setdiff(files, "data_versions"))
+  expect_false(anyNA(as.Date(versions$last_updated)))
 })
