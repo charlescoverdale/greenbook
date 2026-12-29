@@ -29,7 +29,9 @@
 #' "is not an analytically meaningful technique" after that (paragraph 3.10),
 #' so later years are an error. Effects after that still count. The same
 #' paragraph says to consider other methods for them, and to discuss the approach
-#' with HM Treasury.
+#' with HM Treasury. Transport appraisals differ. The Department for Transport's TAG
+#' data book (version 2.04, table A1.1.1) keeps 2.25 percent from year 126 on, "in
+#' agreement with HM Treasury", so those years have to be added by hand.
 #'
 #' That guidance has no separate rate for health. The value of future health
 #' effects is raised by 2 percent a year instead: see [gb_health_uplift()]. It

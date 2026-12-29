@@ -136,7 +136,7 @@ summary(centre)
 #> Schedule     : standard
 #> Horizon      : 60 years (year 0 to 60)
 #> Base year    : 2026
-#> Vintage      : Green Book 2026-10
+#> Rates        : Green Book, from 28 October 2026
 #> PV costs     : GBP 77.82m
 #> PV benefits  : GBP 84.67m
 #> Optimism bias: 24.0 percent uplift on costs, except other_costs
@@ -176,22 +176,24 @@ price years, so ask for the same one each time:
 ``` r
 round(c(
   tonne_of_carbon     = gb_carbon_value(2026, base_year = 2026),
-  prevented_death     = gb_vpf(2026),
+  prevented_death     = gb_vpf(2026, income_ratio = 1.0216),
   year_of_good_health = gb_qaly(1, base_year = 2026),
-  happier_by_a_point  = gb_wellby(1, persons = 1, base_year = 2026)
+  happier_by_a_point  = gb_wellby(1, persons = 1, base_year = 2026, income_ratio = 1.0216)
 ))
 #>     tonne_of_carbon     prevented_death year_of_good_health  happier_by_a_point 
-#>                 326             2746334               87679               17085
+#>                 326             2820684               87679               17567
 ```
 
 “Happier by a point” is one point on a scale of 0 to 10, for one person
 for one year. Multiply by the number of tonnes or people in each year,
 and add the result to `benefits`.
 
-The price year only takes care of inflation. Government guidance also
-raises the values of a prevented death and of wellbeing as incomes grow,
-which adds about 3 percent to each by 2026. The help pages give the
-rule.
+The price year takes care of inflation. Government guidance also raises
+the values of a prevented death and of wellbeing as incomes grow, and
+`income_ratio` does that. Real GDP per head in 2026 is forecast to be
+1.0216 times what it was in 2019 and, after a poor few years, in 2023
+too. The figures are in the Department for Transport’s [TAG data
+book](https://www.gov.uk/government/publications/tag-data-book).
 
 ### 5. Would it be better to refurbish the old hall?
 
@@ -202,15 +204,18 @@ hall <- gb_appraise(costs = c(15e6, rep(0, 30)), other_costs = c(0, rep(1.1e6, 3
                     benefits = c(0, rep(2.5e6, 30)),
                     ob = "non_standard_buildings", base_year = 2026)
 both <- gb_compare(new_centre = centre, old_hall = hall)
-both$summary_table[c("option", "npv", "bcr", "pv_costs")]
-#>       option     npv      bcr pv_costs
-#> 1 new_centre 6846890 1.087980 77823445
-#> 2   old_hall 4790618 1.108359 44210485
+both$summary_table[c("option", "npv", "bcr", "eanc")]
+#>       option     npv      bcr     eanc
+#> 1 new_centre 6846890 1.087980 242595.8
+#> 2   old_hall 4790618 1.108359 244413.8
 ```
 
-The new centre does more good in total. The hall does a little more for
-each pound. The Green Book treats a ranking like this as a start.
-Effects that could not be given a price count as well.
+The new centre does more good in total, but only because it lasts twice
+as long. `eanc` is the value spread evenly over each building’s own
+years, and there the two are level, with the hall just ahead. The hall
+also does a little more for each pound. So the choice turns on what
+happens after year 30. The Green Book treats a ranking like this as a
+start. Effects that could not be given a price count as well.
 
 ## Functions
 
@@ -287,9 +292,10 @@ Effects that could not be given a price count as well.
   medical costs, as the Department for Transport does for road
   casualties. Say which one you used.
 - **Wellbeing is not discounted for you.** `gb_wellby()` gives a plain
-  total. The 2021 guidance used the health rate, which HM Treasury has
-  since withdrawn without saying what replaces it. The help page shows
-  the choices.
+  total. Use the standard rate, as HM Treasury says to do for everything
+  except overseas aid. It has not yet said whether the value of
+  wellbeing should also rise over the years, as that of health does. The
+  help page shows what difference that makes.
 - **Give running costs in `other_costs`.** HM Treasury’s allowance is
   for building costs. Applied to 60 years of running costs, it can turn
   a good project into a bad one.

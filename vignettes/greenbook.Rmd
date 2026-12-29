@@ -107,11 +107,13 @@ npv <- sapply(managed, function(share) {
 data.frame(managed, npv = round(npv, -4))
 ```
 
-A switching value is how far one figure can move before the net present value is
-zero. For the benefits:
+A switching value is the value of one figure at which the net present value would be
+zero. For the benefits it is their present value when it only just covers the costs.
+What tells you more is how far that is below the plan:
 
 ```{r}
 fall <- 1 - refurbish$pv_costs / refurbish$pv_benefits
+round(c(planned = refurbish$pv_benefits, switching_value = refurbish$pv_costs))
 fall
 ```
 

@@ -62,6 +62,13 @@ gb_dist_weight <- function(income, eta = 1.25, reference = "median",
       cli::cli_warn("{.arg income_data} is ignored because {.arg reference} is a number.")
     }
   }
+  ratio <- stats::median(income) / reference
+  if (ratio > 100 || ratio < 1 / 100) {
+    cli::cli_warn(c(
+      "The incomes and the {.arg reference} are more than a hundred times apart.",
+      "i" = "Check that both are in the same units, such as pounds a year and not thousands of pounds."
+    ))
+  }
   (reference / income)^eta
 }
 

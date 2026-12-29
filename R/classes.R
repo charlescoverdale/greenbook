@@ -17,7 +17,8 @@ print.gb_appraisal <- function(x, ...) {
   if (!is.null(x$base_year)) {
     cli::cli_text("Base year: {.val {x$base_year}}")
   }
-  cli::cli_text("Vintage: Green Book {.val {x$vintage}}")
+  rates <- .vintage_text(x$vintage)
+  cli::cli_text("Discount rates: {.val {rates}}")
   invisible(x)
 }
 
@@ -38,7 +39,7 @@ summary.gb_appraisal <- function(object, ...) {
   row("Schedule", object$schedule)
   row("Horizon", sprintf("%s (year %s to %s)", .years_text(.horizon(object)), min(object$years), max(object$years)))
   if (!is.null(object$base_year)) row("Base year", object$base_year)
-  row("Vintage", paste("Green Book", object$vintage))
+  row("Rates", .vintage_text(object$vintage))
   if (!is.null(object$pv_costs)) {
     gbp("PV costs", object$pv_costs)
     gbp("PV benefits", object$pv_benefits)
@@ -60,4 +61,13 @@ summary.gb_appraisal <- function(object, ...) {
 #' @export
 format.gb_appraisal <- function(x, ...) {
   sprintf("<gb_appraisal: NPV = %s, %s, %s>", .format_gbp(x$npv), .years_text(.horizon(x)), x$schedule)
+}
+
+# The earlier rates ran from the 2003 edition until October 2026. The rate for health
+# came in during that time, so "Green Book 2003" would be wrong for it.
+.vintage_text <- function(vintage) {
+  switch(vintage,
+         "2003" = "Green Book, before 28 October 2026",
+         "2026-10" = "Green Book, from 28 October 2026",
+         paste("Green Book", vintage))
 }

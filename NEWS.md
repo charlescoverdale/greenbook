@@ -56,6 +56,15 @@ These faults are in version 0.3.0:
 * An appraisal now reports the optimism bias left after mitigation. It reported
   the figure before.
 
+## Values that rise with incomes
+
+* `gb_wellby()` and `gb_vpf()` gain `income_ratio`. A price year allows for inflation
+  only. HM Treasury's guidance on wellbeing says that its value "should always be
+  uprated" with real GDP per head as well, and the Department for Transport does the
+  same for a prevented fatality. For 2026 that adds 2.8 and 2.7 percent: a point of
+  life satisfaction for a year is GBP 17,567, not GBP 17,085. Without `income_ratio` a
+  message says, once in a session, that only the prices have moved.
+
 ## Other results that change
 
 * `gb_vpf()` gives the figures in version 2.04 of the Department for Transport's
@@ -98,6 +107,9 @@ These faults are in version 0.3.0:
 
 ## Things that now warn
 
+* `gb_dist_weight()` with incomes and a reference more than a hundred times apart,
+  such as pounds against thousands of pounds.
+
 * Costs typed as negative numbers, because they count as benefits.
 
 * `gb_compare()` with options in different price years, discount rates or
@@ -118,9 +130,10 @@ These faults are in version 0.3.0:
 
 ## Help
 
-* `gb_vpf()` and `gb_wellby()` say what the default is and what the alternatives
-  are. They also say that a price year allows for inflation, and not for the
-  rise in incomes that government guidance adds.
+* `gb_wellby()` says to discount at the standard rate, as HM Treasury's guidance of
+  October 2026 does for every proposal except overseas aid.
+
+* `gb_stpr()` says that transport appraisals keep 2.25 percent after year 125.
 
 * The help for carbon values gives the government's rule for years after 2050,
   and says that one series has covered every sector since September 2021.

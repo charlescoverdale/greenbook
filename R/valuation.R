@@ -11,37 +11,50 @@
 #' @param base_year The price year you want. By default the values are in 2019
 #'   prices, as published. Another year moves them with [gb_deflator()].
 #' @param scenario `"central"` (default), `"low"` or `"high"`.
+#' @param income_ratio Real GDP per head in `base_year`, divided by the same in
+#'   2019, such as `1.02`. It raises the value with incomes, as HM Treasury's
+#'   guidance says always to do. The default, `NULL`, leaves that step out. See
+#'   Rising incomes.
 #'
 #' @return Numbers, in GBP: one for each set of inputs.
 #'
 #' @section Discounting:
-#' This function never discounts. That is the default, and there is no option to
-#' change it, because the official guidance has a gap. HM Treasury's 2021
-#' guidance discounts wellbeing at the health rate, which starts at 1.5 percent.
-#' In October 2026 HM Treasury withdrew that rate, and it has not said what
-#' replaces it for wellbeing. So value one year at a time, discount the stream
-#' yourself, and say which rate you used. For one point for one person over 30
-#' years:
+#' This function never discounts. Value one year at a time and discount the stream
+#' at the standard rate. HM Treasury's guidance of October 2026 says to use that rate
+#' for every proposal except overseas aid (paragraphs 3.1 and 3.2). One point for one
+#' person over 30 years is then worth GBP 262,450:
+#' `sum(gb_discount(gb_wellby(rep(1, 30), 1)))`. Without discounting it is
+#' GBP 390,000.
 #'
-#' * undiscounted, `gb_wellby(1, 1, years = 30)`: GBP 390,000
-#' * the 2021 guidance,
+#' One question is open: whether the value should also rise over the years. The 2021
+#' guidance on wellbeing discounts at the health rate, which has since been
+#' withdrawn. For health, the Green Book makes up for that by raising the value of
+#' future effects by 2 percent a year (paragraph 8.58). It does not say whether to do
+#' that for wellbeing, and HM Treasury has said that it will work on the question for
+#' social benefits other than health. Two totals to test your result with:
+#'
+#' * raised by 2 percent a year, like health,
+#'   `sum(gb_discount(gb_health_uplift(gb_wellby(rep(1, 30), 1))))`: GBP 339,762
+#' * the guidance of 2021,
 #'   `sum(gb_discount(gb_wellby(rep(1, 30), 1), schedule = "health", vintage = "2003"))`:
 #'   GBP 316,889
-#' * today's standard rate, `sum(gb_discount(gb_wellby(rep(1, 30), 1)))`:
-#'   GBP 262,450
-#' * today's rate after raising values by 2 percent a year, as the Green Book
-#'   does for health,
-#'   `sum(gb_discount(gb_health_uplift(gb_wellby(rep(1, 30), 1))))`: GBP 339,762
 #'
-#' @section Prices:
-#' `base_year` changes the prices only. HM Treasury's guidance also raises the
-#' value with real GDP per head. For that, multiply the result by
-#' `(GDP per head in base_year / GDP per head in 2019)^1.3`, with GDP per head
-#' in real terms. For 2026 that adds about 3 percent.
+#' @section Rising incomes:
+#' `base_year` changes the prices only. The guidance also multiplies the value by
+#' `income_ratio^1.3` (page 57), and says that it "should always be uprated to the
+#' appraisal base year" that way. Real GDP per head is in the `Annual Parameters`
+#' sheet of the Department for Transport's
+#' [TAG data book](https://www.gov.uk/government/publications/tag-data-book): 151.58
+#' in 2019 and a forecast of 154.85 in 2026 (version 2.04). So for 2026 the ratio is
+#' 1.0216, which adds 2.8 percent.
 #'
 #' @references HM Treasury (2021). Wellbeing Guidance for Appraisal:
 #'   Supplementary Green Book Guidance.
 #'   \url{https://www.gov.uk/government/publications/green-book-supplementary-guidance-wellbeing}
+#'
+#'   HM Treasury (2026). Green Book supplementary guidance: discounting. Updated
+#'   28 October 2026.
+#'   \url{https://www.gov.uk/government/publications/green-book-supplementary-guidance-discounting}
 #'
 #' @family valuation
 #'
@@ -49,10 +62,10 @@
 #' @examples
 #' # Life satisfaction half a point higher for 100 people for a year
 #' gb_wellby(0.5, persons = 100)
-#' gb_wellby(0.5, persons = 100, base_year = 2026)
+#' gb_wellby(0.5, persons = 100, base_year = 2026, income_ratio = 1.0216)
 #' gb_wellby(0.5, persons = 100, scenario = "low")
 gb_wellby <- function(life_satisfaction_change, persons, years = 1,
-                      base_year = NULL, scenario = "central") {
+                      base_year = NULL, scenario = "central", income_ratio = NULL) {
   .check_numbers(life_satisfaction_change, "life_satisfaction_change")
   .check_numbers(persons, "persons")
   .check_numbers(years, "years")
@@ -72,8 +85,30 @@ gb_wellby <- function(life_satisfaction_change, persons, years = 1,
 
   tbl <- .read_table("wellby")
   row <- tbl[tbl$scenario == scenario, ]
-  life_satisfaction_change * persons * years *
-    .in_prices_of(row$value_gbp, published = row$base_year, to = base_year)
+  value <- .in_prices_of(row$value_gbp, published = row$base_year, to = base_year)
+  income <- .income_step(income_ratio, moved = !is.null(base_year) && base_year != row$base_year)
+  life_satisfaction_change * persons * years * value * income^1.3
+}
+
+# Real GDP per head as a multiple of what it was in the year of the published value.
+# Without it the price year has moved and incomes have not, so say that once.
+.income_step <- function(income_ratio, moved, call = parent.frame()) {
+  if (is.null(income_ratio)) {
+    if (moved) {
+      cli::cli_inform(c(
+        "i" = "This changes the prices only. Government guidance also raises the value with real GDP per head: see {.arg income_ratio}."
+      ), .frequency = "once", .frequency_id = "greenbook_income_ratio")
+    }
+    return(1)
+  }
+  .check_numbers(income_ratio, "income_ratio", one = TRUE, call = call)
+  if (income_ratio < 0.7 || income_ratio > 1.5) {
+    cli::cli_abort(c(
+      "{.arg income_ratio} is {income_ratio}. It must be a ratio near 1.",
+      "i" = "It is real GDP per head in the new year divided by that in the year of the published value, such as 1.02."
+    ), call = call)
+  }
+  income_ratio
 }
 
 #' Value of preventing a fatality
@@ -85,6 +120,9 @@ gb_wellby <- function(life_satisfaction_change, persons, years = 1,
 #' @param year The price year you want. Default `2023`, the prices TAG uses.
 #'   Another year moves the figure with [gb_deflator()].
 #' @param series Which figure. See the next section.
+#' @param income_ratio Real GDP per head in `year`, divided by the same in 2023, such
+#'   as `1.02`. It raises the value with incomes, as TAG does. The default, `NULL`,
+#'   leaves that step out. See Rising incomes.
 #'
 #' @return A single number, in GBP.
 #'
@@ -105,19 +143,17 @@ gb_wellby <- function(life_satisfaction_change, persons, years = 1,
 #'
 #' @section Rising incomes:
 #' **`year` changes the prices only.** `gb_vpf(2026)` is the 2023 value in 2026
-#' prices. It is not the value that TAG gives for 2026, which also rises with incomes,
-#' in two steps (unit A4.1, paragraphs 2.2.13 and 2.2.14):
+#' prices. The value that TAG gives for 2026 also rises with incomes, in two steps
+#' (unit A4.1, paragraphs 2.2.13 and 2.2.14):
 #'
-#' * From 2023 to the year the appraisal starts, the willingness-to-pay figure
-#'   rises with real GDP per head. Multiply it by
-#'   `(GDP per head in that year / GDP per head in 2023)^1.25`, with GDP per head
-#'   in real terms. For 2026 that adds about 3 percent.
-#' * After that it rises by 2 percent a year before discounting, as in the Green
-#'   Book (paragraph 8.58). Use [gb_health_uplift()]. Over 60 years this adds
-#'   about 60 percent.
-#'
-#' TAG raises the other parts of `"total"` more slowly: in line with real GDP
-#' per head, and then by 1.5 percent a year.
+#' * From 2023 to the year the appraisal starts, what people are willing to pay rises
+#'   with real GDP per head, by `income_ratio^1.25`. The other parts of `"total"` rise
+#'   by `income_ratio`. Real GDP per head is in the `Annual Parameters` sheet of the TAG
+#'   data book: 151.58 in 2023 and a forecast of 154.85 in 2026 (version 2.04). So for
+#'   2026 the ratio is 1.0216, which adds 2.7 percent.
+#' * After that, the willingness to pay rises by 2 percent a year before discounting,
+#'   as in the Green Book (paragraph 8.58). Use [gb_health_uplift()]. Over 60 years this
+#'   adds about 60 percent. TAG raises the other parts by 1.5 percent a year.
 #'
 #' @references
 #' Department for Transport (2026). TAG data book v2.04 (December 2026), Table
@@ -135,13 +171,16 @@ gb_wellby <- function(life_satisfaction_change, persons, years = 1,
 #' @examples
 #' gb_vpf()
 #' gb_vpf(series = "total")
-#' gb_vpf(2026) # the 2023 value in 2026 prices
-gb_vpf <- function(year = 2023, series = "central") {
+#' gb_vpf(2026, income_ratio = 1.0216)
+gb_vpf <- function(year = 2023, series = "central", income_ratio = NULL) {
   .check_years(year, "year", one = TRUE)
   .choose(series, c("central", "total"), "series")
   tbl <- .read_table("vpf")
-  row <- tbl[tbl$series == series, ]
-  .in_prices_of(row$value_gbp, published = row$price_base, to = year, arg = "year")
+  central <- tbl$value_gbp[tbl$series == "central"]
+  other <- tbl$value_gbp[tbl$series == series] - central
+  published <- tbl$price_base[tbl$series == series]
+  income <- .income_step(income_ratio, moved = year != published)
+  .in_prices_of(central * income^1.25 + other * income, published = published, to = year, arg = "year")
 }
 
 #' Value of a year in good health

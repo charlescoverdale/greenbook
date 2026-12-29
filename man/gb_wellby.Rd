@@ -9,7 +9,8 @@ gb_wellby(
   persons,
   years = 1,
   base_year = NULL,
-  scenario = "central"
+  scenario = "central",
+  income_ratio = NULL
 )
 }
 \arguments{
@@ -24,6 +25,11 @@ total over that time, \strong{not discounted}: see Discounting.}
 prices, as published. Another year moves them with \code{\link[=gb_deflator]{gb_deflator()}}.}
 
 \item{scenario}{\code{"central"} (default), \code{"low"} or \code{"high"}.}
+
+\item{income_ratio}{Real GDP per head in \code{base_year}, divided by the same in
+2019, such as \code{1.02}. It raises the value with incomes, as HM Treasury's
+guidance says always to do. The default, \code{NULL}, leaves that step out. See
+Rising incomes.}
 }
 \value{
 Numbers, in GBP: one for each set of inputs.
@@ -35,44 +41,53 @@ it at GBP 13,000 in 2019 prices, with a range of GBP 10,000 to GBP 16,000.
 }
 \section{Discounting}{
 
-This function never discounts. That is the default, and there is no option to
-change it, because the official guidance has a gap. HM Treasury's 2021
-guidance discounts wellbeing at the health rate, which starts at 1.5 percent.
-In October 2026 HM Treasury withdrew that rate, and it has not said what
-replaces it for wellbeing. So value one year at a time, discount the stream
-yourself, and say which rate you used. For one point for one person over 30
-years:
+This function never discounts. Value one year at a time and discount the stream
+at the standard rate. HM Treasury's guidance of October 2026 says to use that rate
+for every proposal except overseas aid (paragraphs 3.1 and 3.2). One point for one
+person over 30 years is then worth GBP 262,450:
+\code{sum(gb_discount(gb_wellby(rep(1, 30), 1)))}. Without discounting it is
+GBP 390,000.
+
+One question is open: whether the value should also rise over the years. The 2021
+guidance on wellbeing discounts at the health rate, which has since been
+withdrawn. For health, the Green Book makes up for that by raising the value of
+future effects by 2 percent a year (paragraph 8.58). It does not say whether to do
+that for wellbeing, and HM Treasury has said that it will work on the question for
+social benefits other than health. Two totals to test your result with:
 \itemize{
-\item undiscounted, \code{gb_wellby(1, 1, years = 30)}: GBP 390,000
-\item the 2021 guidance,
+\item raised by 2 percent a year, like health,
+\code{sum(gb_discount(gb_health_uplift(gb_wellby(rep(1, 30), 1))))}: GBP 339,762
+\item the guidance of 2021,
 \code{sum(gb_discount(gb_wellby(rep(1, 30), 1), schedule = "health", vintage = "2003"))}:
 GBP 316,889
-\item today's standard rate, \code{sum(gb_discount(gb_wellby(rep(1, 30), 1)))}:
-GBP 262,450
-\item today's rate after raising values by 2 percent a year, as the Green Book
-does for health,
-\code{sum(gb_discount(gb_health_uplift(gb_wellby(rep(1, 30), 1))))}: GBP 339,762
 }
 }
 
-\section{Prices}{
+\section{Rising incomes}{
 
-\code{base_year} changes the prices only. HM Treasury's guidance also raises the
-value with real GDP per head. For that, multiply the result by
-\verb{(GDP per head in base_year / GDP per head in 2019)^1.3}, with GDP per head
-in real terms. For 2026 that adds about 3 percent.
+\code{base_year} changes the prices only. The guidance also multiplies the value by
+\code{income_ratio^1.3} (page 57), and says that it "should always be uprated to the
+appraisal base year" that way. Real GDP per head is in the \verb{Annual Parameters}
+sheet of the Department for Transport's
+\href{https://www.gov.uk/government/publications/tag-data-book}{TAG data book}: 151.58
+in 2019 and a forecast of 154.85 in 2026 (version 2.04). So for 2026 the ratio is
+1.0216, which adds 2.8 percent.
 }
 
 \examples{
 # Life satisfaction half a point higher for 100 people for a year
 gb_wellby(0.5, persons = 100)
-gb_wellby(0.5, persons = 100, base_year = 2026)
+gb_wellby(0.5, persons = 100, base_year = 2026, income_ratio = 1.0216)
 gb_wellby(0.5, persons = 100, scenario = "low")
 }
 \references{
 HM Treasury (2021). Wellbeing Guidance for Appraisal:
 Supplementary Green Book Guidance.
 \url{https://www.gov.uk/government/publications/green-book-supplementary-guidance-wellbeing}
+
+HM Treasury (2026). Green Book supplementary guidance: discounting. Updated
+28 October 2026.
+\url{https://www.gov.uk/government/publications/green-book-supplementary-guidance-discounting}
 }
 \seealso{
 Other valuation:

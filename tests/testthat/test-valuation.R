@@ -9,6 +9,33 @@ test_that("values move to another price year with the deflator alone", {
   expect_equal(gb_vpf(), 2480451)
 })
 
+test_that("income_ratio applies the guidance's rule for real GDP per head", {
+  # HM Treasury (2021), page 57: value x deflators x (GDP per head / GDP per head in 2019)^1.3
+  # TAG data book v2.04, Annual Parameters: 151.576 in 2019, 151.578 in 2023, 154.852 in 2026
+  ratio <- 154.852 / 151.576
+  expect_equal(gb_wellby(1, 1, base_year = 2026, income_ratio = ratio), 13000 * gb_deflator(2019, 2026) * ratio^1.3)
+  expect_equal(round(gb_wellby(1, 1, base_year = 2026, income_ratio = ratio)), 17567)
+  # TAG unit A4.1, 2.2.13 and 2.2.14: 1.25 on willingness to pay, 1 on the rest
+  ratio <- 154.852 / 151.578
+  up <- gb_deflator(2023, 2026)
+  expect_equal(gb_vpf(2026, income_ratio = ratio), 2480451 * ratio^1.25 * up)
+  expect_equal(gb_vpf(2026, "total", income_ratio = ratio), (2480451 * ratio^1.25 + (2649735 - 2480451) * ratio) * up)
+  expect_equal(gb_vpf(income_ratio = 1), gb_vpf())
+  expect_error(gb_wellby(1, 1, base_year = 2026, income_ratio = 2.16), "near 1")
+  expect_error(gb_vpf(2026, income_ratio = 0.0216), "near 1")
+  expect_error(gb_vpf(2026, income_ratio = c(1, 1.02)), "single number")
+})
+
+test_that("incomes in thousands against a median in pounds are noticed", {
+  expect_warning(gb_dist_weight(20000, reference = 35), "same units")
+  expect_no_warning(gb_dist_weight(c(9000, 150000), reference = 35000))
+})
+
+test_that("the printed discount rates carry the dates they were in force", {
+  expect_output(summary(gb_npv(c(-1, 2), schedule = "health", vintage = "2003")), "before 28 October 2026")
+  expect_output(summary(gb_npv(c(-1, 2))), "from 28 October 2026")
+})
+
 test_that("NICE's range has no price year", {
   expect_equal(gb_qaly(2, scenario = "nice_lower"), 50000)
   expect_warning(value <- gb_qaly(1, scenario = "nice_upper", base_year = 2026), "no price year")

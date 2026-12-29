@@ -4,13 +4,17 @@
 \alias{gb_vpf}
 \title{Value of preventing a fatality}
 \usage{
-gb_vpf(year = 2023, series = "central")
+gb_vpf(year = 2023, series = "central", income_ratio = NULL)
 }
 \arguments{
 \item{year}{The price year you want. Default \code{2023}, the prices TAG uses.
 Another year moves the figure with \code{\link[=gb_deflator]{gb_deflator()}}.}
 
 \item{series}{Which figure. See the next section.}
+
+\item{income_ratio}{Real GDP per head in \code{year}, divided by the same in 2023, such
+as \code{1.02}. It raises the value with incomes, as TAG does. The default, \code{NULL},
+leaves that step out. See Rising incomes.}
 }
 \value{
 A single number, in GBP.
@@ -41,26 +45,24 @@ Say which one you used.
 \section{Rising incomes}{
 
 \strong{\code{year} changes the prices only.} \code{gb_vpf(2026)} is the 2023 value in 2026
-prices. It is not the value that TAG gives for 2026, which also rises with incomes,
-in two steps (unit A4.1, paragraphs 2.2.13 and 2.2.14):
+prices. The value that TAG gives for 2026 also rises with incomes, in two steps
+(unit A4.1, paragraphs 2.2.13 and 2.2.14):
 \itemize{
-\item From 2023 to the year the appraisal starts, the willingness-to-pay figure
-rises with real GDP per head. Multiply it by
-\verb{(GDP per head in that year / GDP per head in 2023)^1.25}, with GDP per head
-in real terms. For 2026 that adds about 3 percent.
-\item After that it rises by 2 percent a year before discounting, as in the Green
-Book (paragraph 8.58). Use \code{\link[=gb_health_uplift]{gb_health_uplift()}}. Over 60 years this adds
-about 60 percent.
+\item From 2023 to the year the appraisal starts, what people are willing to pay rises
+with real GDP per head, by \code{income_ratio^1.25}. The other parts of \code{"total"} rise
+by \code{income_ratio}. Real GDP per head is in the \verb{Annual Parameters} sheet of the TAG
+data book: 151.58 in 2023 and a forecast of 154.85 in 2026 (version 2.04). So for
+2026 the ratio is 1.0216, which adds 2.7 percent.
+\item After that, the willingness to pay rises by 2 percent a year before discounting,
+as in the Green Book (paragraph 8.58). Use \code{\link[=gb_health_uplift]{gb_health_uplift()}}. Over 60 years this
+adds about 60 percent. TAG raises the other parts by 1.5 percent a year.
 }
-
-TAG raises the other parts of \code{"total"} more slowly: in line with real GDP
-per head, and then by 1.5 percent a year.
 }
 
 \examples{
 gb_vpf()
 gb_vpf(series = "total")
-gb_vpf(2026) # the 2023 value in 2026 prices
+gb_vpf(2026, income_ratio = 1.0216)
 }
 \references{
 Department for Transport (2026). TAG data book v2.04 (December 2026), Table

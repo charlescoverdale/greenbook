@@ -29,18 +29,22 @@ to the year you want. This guide uses 2026 throughout:
 
 ```{r}
 gb_carbon_value(2026, base_year = 2026) # a tonne of carbon
-gb_vpf(2026)                            # a prevented fatality
 gb_qaly(1, base_year = 2026)            # a year of good health
-gb_wellby(1, 1, base_year = 2026)       # a point of life satisfaction for a year
+# a prevented fatality
+gb_vpf(2026, income_ratio = 1.0216)
+# a point of life satisfaction for a year
+gb_wellby(1, 1, base_year = 2026, income_ratio = 1.0216)
 ```
 
 Prices for 2026 rest on a forecast of inflation. Mixing price years is easy to
 do and hard to spot, so set the year every time.
 
 Setting the year moves the prices and nothing else. The guidance also raises the
-values of a prevented fatality and of wellbeing as incomes grow, which adds about
-3 percent to each by 2026. The help for `gb_vpf()` and `gb_wellby()` gives the
-rule.
+values of a prevented fatality and of wellbeing as incomes grow. That is what
+`income_ratio` is for: real GDP per head in the new year, divided by the same in the
+year of the published value. The Department for Transport's
+[TAG data book](https://www.gov.uk/government/publications/tag-data-book) gives
+1.0216 for 2026, from 2019 and from 2023 alike. That adds about 3 percent.
 
 ## Carbon
 
@@ -119,9 +123,10 @@ A WELLBY is one point of life satisfaction, on a scale of 0 to 10, for one perso
 for one year. For 100 people who gain half a point for a year:
 
 ```{r}
-gb_wellby(0.5, persons = 100, base_year = 2026)
-gb_wellby(0.5, persons = 100, base_year = 2026, scenario = "low")
-gb_wellby(0.5, persons = 100, base_year = 2026, scenario = "high")
+ratio <- 1.0216 # real GDP per head, 2026 over 2019
+gb_wellby(0.5, persons = 100, base_year = 2026, income_ratio = ratio)
+gb_wellby(0.5, persons = 100, base_year = 2026, income_ratio = ratio, scenario = "low")
+gb_wellby(0.5, persons = 100, base_year = 2026, income_ratio = ratio, scenario = "high")
 ```
 
 `gb_wellby()` never discounts. With `years` it gives a plain total:
@@ -130,17 +135,25 @@ gb_wellby(0.5, persons = 100, base_year = 2026, scenario = "high")
 gb_wellby(1, persons = 1, years = 30)
 ```
 
-That is deliberate, because the guidance has a gap. HM Treasury's wellbeing
-guidance of 2021 discounts at the health rate, which started at 1.5 percent. HM
-Treasury withdrew that rate in October 2026 and has not said what replaces it for
-wellbeing. So value one year at a time, and choose:
+To discount, value one year at a time and use the standard rate. HM Treasury says to
+use it for everything except overseas aid (guidance on discounting, October 2026,
+paragraphs 3.1 and 3.2):
+
+```{r}
+sum(gb_discount(gb_wellby(rep(1, 30), persons = 1)))
+```
+
+One question is open. HM Treasury's wellbeing guidance of 2021 discounts at the health
+rate, which has been withdrawn. For health, the Green Book makes up for that by raising
+the value by 2 percent a year. It has not said whether to do that for wellbeing. So show
+what difference it would make:
 
 ```{r}
 yearly <- gb_wellby(rep(1, 30), persons = 1)
 c(
-  guidance_of_2021  = sum(gb_discount(yearly, schedule = "health", vintage = "2003")),
   standard_rate     = sum(gb_discount(yearly)),
-  treated_as_health = sum(gb_discount(gb_health_uplift(yearly)))
+  treated_as_health = sum(gb_discount(gb_health_uplift(yearly))),
+  guidance_of_2021  = sum(gb_discount(yearly, schedule = "health", vintage = "2003"))
 )
 ```
 
@@ -150,14 +163,14 @@ x <- c(sum(gb_discount(yearly, schedule = "health", vintage = "2003")), sum(gb_d
 stopifnot(max(x) / min(x) > 1.25, max(x) / min(x) < 1.35)
 ```
 
-The highest of the three is about 30 percent above the lowest. Say which one you
-used.
+The highest of the three is about 30 percent above the first.
 
 ## Put them together
 
 Add the values up year by year, and pass them to `gb_appraise()` as benefits. A
 cycle path costs GBP 2m. Each year it saves 50 tonnes of carbon and brings 4
-QALYs:
+QALYs. The example stops after 10 years to stay short. For a real path, the Green Book
+counts 60 years, as for any infrastructure (paragraph 6.11):
 
 ```{r}
 years <- 2026:2036

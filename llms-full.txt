@@ -821,13 +821,14 @@ Returns the Department for Transport's value of preventing one death. This is wh
 **Usage**
 
 ```r
-gb_vpf(year = 2023, series = "central")
+gb_vpf(year = 2023, series = "central", income_ratio = NULL)
 ```
 
 **Arguments**
 
 - `year`: The price year you want. Default `2023`, the prices TAG uses. Another year moves the figure with `gb_deflator()`.
 - `series`: Which figure. See the next section.
+- `income_ratio`: Real GDP per head in `year`, divided by the same in 2023, such as `1.02`. It raises the value with incomes, as TAG does. The default, `NULL`, leaves that step out. See Rising incomes.
 
 **Returns**
 
@@ -838,7 +839,7 @@ A single number, in GBP.
 ```r
 gb_vpf()
 gb_vpf(series = "total")
-gb_vpf(2026) # the 2023 value in 2026 prices
+gb_vpf(2026, income_ratio = 1.0216)
 ```
 
 ---
@@ -857,7 +858,8 @@ gb_wellby(
   persons,
   years = 1,
   base_year = NULL,
-  scenario = "central"
+  scenario = "central",
+  income_ratio = NULL
 )
 ```
 
@@ -868,6 +870,7 @@ gb_wellby(
 - `years`: How long it lasts, in years. Default `1`. The result is the total over that time, not discounted: see Discounting.
 - `base_year`: The price year you want. By default the values are in 2019 prices, as published. Another year moves them with `gb_deflator()`.
 - `scenario`: `"central"` (default), `"low"` or `"high"`.
+- `income_ratio`: Real GDP per head in `base_year`, divided by the same in 2019, such as `1.02`. It raises the value with incomes, as HM Treasury's guidance says always to do. The default, `NULL`, leaves that step out. See Rising incomes.
 
 **Returns**
 
@@ -878,7 +881,7 @@ Numbers, in GBP: one for each set of inputs.
 ```r
 # Life satisfaction half a point higher for 100 people for a year
 gb_wellby(0.5, persons = 100)
-gb_wellby(0.5, persons = 100, base_year = 2026)
+gb_wellby(0.5, persons = 100, base_year = 2026, income_ratio = 1.0216)
 gb_wellby(0.5, persons = 100, scenario = "low")
 ```
 
