@@ -55,11 +55,13 @@ present values and benefit-cost ratios,
 [decisionSupport](https://CRAN.R-project.org/package=decisionSupport)
 handles uncertain costs and benefits, and
 [BCEA](https://CRAN.R-project.org/package=BCEA) covers health economics
-in depth. You bring the discount rate and the values. `greenbook` comes
-with the UK government’s, including the rates that applied before
-October 2026, so you can also redo an older appraisal. In December 2026
-we found no other package on CRAN with the Green Book’s rates and
-values.
+in depth. With all three, you bring the discount rate and the values
+yourself.
+
+We built `greenbook` with the UK government’s own rates and values
+already in it. It also has the rates that applied before October 2026,
+so you can redo an older appraisal. We found no other package on CRAN
+that has these (December 2026).
 
 ## Installation
 
