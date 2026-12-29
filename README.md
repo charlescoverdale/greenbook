@@ -10,38 +10,36 @@ downloads](https://cranlogs.r-pkg.org/badges/greenbook)](https://CRAN.R-project.
 [![Total
 Downloads](https://cranlogs.r-pkg.org/badges/grand-total/greenbook)](https://CRAN.R-project.org/package=greenbook)
 [![R-CMD-check](https://github.com/charlescoverdale/greenbook/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/greenbook/actions/workflows/R-CMD-check.yaml)
+[![Lifecycle:
+stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 [![License:
 MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-**greenbook** does the sums behind a UK government business case: what a
-project’s costs and benefits are worth today, using the official rates
-and values.
+Calculate the costs and benefits of a public project in R, with the
+discount rates and values that the UK government uses.
 
 ## What is the Green Book?
 
-Should the government build a new bypass, a clinic, or nothing at all?
 The [Green
 Book](https://www.gov.uk/government/publications/the-green-book--2) is
-HM Treasury’s guidance on how to answer. Departments must follow it when
-they propose significant public spending, and Scotland, Wales and
-Northern Ireland have adopted it too.
+HM Treasury’s guidance on how to compare options for public spending. UK
+government departments must follow it when they propose significant
+spending, and Scotland, Wales and Northern Ireland use it too.
 
-The idea is simple. List the costs and benefits of each option, year by
-year. Put a money value on as many as you can. Then add them up,
-counting a benefit in thirty years’ time for less than one today.
+An appraisal lists the costs and benefits of each option for every year,
+puts a money value on as many as possible, and adds them up. Benefits
+and costs in the future count for less than those today. The Green Book
+and related guidance set the numbers to use:
 
-The hard part is the detail. Money in the future is discounted at a rate
-that steps down over time. Building costs are raised, because projects
-tend to run over. A tonne of carbon, a year of good health and a
-prevented death each have an official value, in a different year’s
-prices, from a different department. And they change. In 2026 alone, HM
-Treasury lowered the discount rate and changed how future health is
-counted, and the government’s carbon values moved to new prices.
+- The discount rate, which falls over time
+- Optimism bias, which is added to costs because projects tend to run
+  over
+- Values for carbon, health and preventing a death
 
-`greenbook` keeps those numbers in one place, each with its source, and
-does the arithmetic. Every figure is checked against the document it
-came from, and the sums against the worked examples that HM Treasury
-publishes. Nothing is downloaded.
+`greenbook` has these numbers built in, each with its source, and
+functions for the calculations. The figures are checked against the
+documents they come from, and the calculations against HM Treasury’s
+worked examples. The package works offline.
 
 It is not an official HM Treasury product.
 
@@ -101,18 +99,12 @@ future counted for less:
 year <- 0:125
 now    <- 100 * gb_discount_factor(year)
 before <- 100 * gb_discount_factor(year, vintage = "2003")
-
-par(mar = c(4.5, 4.5, 2.5, 1), las = 1, bty = "l")
-plot(year, now, type = "l", lwd = 2, col = "#1f4e79", xlim = c(0, 125), ylim = c(0, 100),
-     xaxs = "i", yaxs = "i", xaxt = "n", xlab = "Years from now", ylab = "GBP")
-axis(1, at = c(0, 25, 50, 75, 100, 125))
-lines(year, before, lwd = 2, col = "#c55a11")
-text(40, 42, "Rates since October 2026", col = "#1f4e79", adj = 0)
-text(27, 13, "Earlier rates", col = "#c55a11", adj = 0)
-title("What GBP 100 in the future is worth today", adj = 0, font.main = 1)
 ```
 
 <img src="man/figures/README-discounting-1.png" alt="Line chart of what GBP 100 is worth today if it arrives in 0 to 125 years. Both lines start at GBP 100 and fall. The line for the rates since October 2026 stays above the line for the earlier rates: GBP 20 against GBP 15 at 60 years."  />
+
+<sub>The code for the charts on this page is in
+[README.Rmd](https://github.com/charlescoverdale/greenbook/blob/main/README.Rmd).</sub>
 
 ### 2. Is the community centre worth building?
 
@@ -153,14 +145,6 @@ overspend <- seq(0, 0.6, by = 0.01)
 value <- sapply(overspend, function(share) {
   gb_appraise(build, benefits, other_costs = running, ob = share)$npv
 })
-
-par(mar = c(4.5, 4.5, 2.5, 1), las = 1, bty = "l")
-plot(100 * overspend, value / 1e6, type = "l", lwd = 2, col = "#1f4e79", xlim = c(0, 60), ylim = c(-10, 20),
-     xaxs = "i", yaxs = "i", xlab = "Building cost above plan (percent)", ylab = "Net present value (GBP million)")
-abline(h = 0, col = "grey50")
-points(24, centre$npv / 1e6, pch = 19, col = "#c55a11")
-text(25, centre$npv / 1e6 + 1.5, "HM Treasury's allowance", col = "#c55a11", adj = 0)
-title("How far can the building run over?", adj = 0, font.main = 1)
 ```
 
 <img src="man/figures/README-overrun-1.png" alt="Line chart. The net present value of the community centre falls in a straight line from about GBP 16m with no overspend to about minus GBP 8m with a 60 percent overspend. It crosses zero at 41 percent, beyond HM Treasury's allowance of 24 percent."  />
