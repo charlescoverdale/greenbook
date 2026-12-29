@@ -63,7 +63,9 @@ These faults are in version 0.3.0:
   uprated" with real GDP per head as well, and the Department for Transport does the
   same for a prevented fatality. For 2026 that adds 2.8 and 2.7 percent: a point of
   life satisfaction for a year is GBP 17,567, not GBP 17,085. Without `income_ratio` a
-  message says, once in a session, that only the prices have moved.
+  message says, once in a session, that only the prices have moved. For a prevented
+  fatality, the Department's guidance raises the ratio to the power of 1.25 and its data
+  book to 1.3. The package follows the guidance, and the help says what 1.3 would give.
 
 ## Other results that change
 

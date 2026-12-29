@@ -102,7 +102,8 @@ gb_wellby <- function(life_satisfaction_change, persons, years = 1,
     return(1)
   }
   .check_numbers(income_ratio, "income_ratio", one = TRUE, call = call)
-  if (income_ratio < 0.7 || income_ratio > 1.5) {
+  # The deflator starts in 1990, when real GDP per head was 0.66 of its level in 2019 and 2023
+  if (income_ratio < 0.5 || income_ratio > 1.5) {
     cli::cli_abort(c(
       "{.arg income_ratio} is {income_ratio}. It must be a ratio near 1.",
       "i" = "It is real GDP per head in the new year divided by that in the year of the published value, such as 1.02."
@@ -150,7 +151,9 @@ gb_wellby <- function(life_satisfaction_change, persons, years = 1,
 #'   with real GDP per head, by `income_ratio^1.25`. The other parts of `"total"` rise
 #'   by `income_ratio`. Real GDP per head is in the `Annual Parameters` sheet of the TAG
 #'   data book: 151.58 in 2023 and a forecast of 154.85 in 2026 (version 2.04). So for
-#'   2026 the ratio is 1.0216, which adds 2.7 percent.
+#'   2026 the ratio is 1.0216, which adds 2.7 percent. The power of 1.25 is the one in
+#'   unit A4.1, and the data book's own Table A4.1.1 uses 1.3, which would give
+#'   0.1 percent more for 2026.
 #' * After that, the willingness to pay rises by 2 percent a year before discounting,
 #'   as in the Green Book (paragraph 8.58). Use [gb_health_uplift()]. Over 60 years this
 #'   adds about 60 percent. TAG raises the other parts by 1.5 percent a year.

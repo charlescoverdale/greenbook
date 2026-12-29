@@ -21,6 +21,12 @@ test_that("income_ratio applies the guidance's rule for real GDP per head", {
   expect_equal(gb_vpf(2026, income_ratio = ratio), 2480451 * ratio^1.25 * up)
   expect_equal(gb_vpf(2026, "total", income_ratio = ratio), (2480451 * ratio^1.25 + (2649735 - 2480451) * ratio) * up)
   expect_equal(gb_vpf(income_ratio = 1), gb_vpf())
+  # The data book itself uses 1.3 (Table A4.1.1). The help says what difference that makes.
+  expect_equal(round(100 * (ratio^1.3 / ratio^1.25 - 1), 1), 0.1)
+  # The first year of the deflator: 100 in 1990 against 151.576 in 2019 (TAG data book v2.04)
+  ratio <- 100 / 151.576
+  expect_equal(gb_wellby(1, 1, base_year = 1990, income_ratio = ratio), 13000 * gb_deflator(2019, 1990) * ratio^1.3)
+  expect_equal(gb_vpf(1990, income_ratio = ratio), 2480451 * gb_deflator(2023, 1990) * ratio^1.25)
   expect_error(gb_wellby(1, 1, base_year = 2026, income_ratio = 2.16), "near 1")
   expect_error(gb_vpf(2026, income_ratio = 0.0216), "near 1")
   expect_error(gb_vpf(2026, income_ratio = c(1, 1.02)), "single number")

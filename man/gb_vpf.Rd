@@ -52,7 +52,9 @@ prices. The value that TAG gives for 2026 also rises with incomes, in two steps
 with real GDP per head, by \code{income_ratio^1.25}. The other parts of \code{"total"} rise
 by \code{income_ratio}. Real GDP per head is in the \verb{Annual Parameters} sheet of the TAG
 data book: 151.58 in 2023 and a forecast of 154.85 in 2026 (version 2.04). So for
-2026 the ratio is 1.0216, which adds 2.7 percent.
+2026 the ratio is 1.0216, which adds 2.7 percent. The power of 1.25 is the one in
+unit A4.1, and the data book's own Table A4.1.1 uses 1.3, which would give
+0.1 percent more for 2026.
 \item After that, the willingness to pay rises by 2 percent a year before discounting,
 as in the Green Book (paragraph 8.58). Use \code{\link[=gb_health_uplift]{gb_health_uplift()}}. Over 60 years this
 adds about 60 percent. TAG raises the other parts by 1.5 percent a year.
