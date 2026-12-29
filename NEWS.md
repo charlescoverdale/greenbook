@@ -45,9 +45,9 @@ These faults are in version 0.3.0:
 * `gb_appraise()` gains `other_costs`, for costs that optimism bias should not
   touch. HM Treasury's percentages are for capital costs, but they were applied
   to every cost, and the help did not say so. **Check any appraisal with running
-  costs in `costs`.** For a building that costs 100, then 10 a year for 60 years,
-  with benefits of 17 a year, the net present value was -97.4 and is 46.6 when
-  the running costs are given apart. The first time in a session that you name a
+  costs in `costs`.** For a non-standard building that costs 100, then 10 a year
+  for 60 years, with benefits of 17 a year, the net present value was -97.4 and
+  is 46.6 when the running costs are given apart. The first time in a session that you name a
   type of project without `other_costs`, a message says what was raised.
 
 * `ob_dimension = "duration"` is now an error. Those percentages lengthen a
@@ -76,7 +76,7 @@ These faults are in version 0.3.0:
 
 * `gb_validate()` no longer reports a rounding error as a mistake in appraisals
   of about GBP 1bn a year. `n_checks` is now the number of checks that applied.
-  It was always 10.
+  It was always 9.
 
 ## Mistakes that now stop
 
@@ -111,14 +111,16 @@ These faults are in version 0.3.0:
 * `gb_cost_per_unit()` with an appraisal from `gb_npv()`, which has no separate
   costs.
 
-* An earlier `vintage` with the 2026 value of `eta`. Earlier editions used 1.3.
+* An earlier `vintage` with the 2026 value of `eta`. Editions from 2018
+  used 1.3, and the 2003 edition used 1.
 
 * `ob_mitigation` or `metb_rate` without the option it belongs to.
 
 ## Help
 
 * `gb_vpf()` and `gb_wellby()` say what the default is and what the alternatives
-  are.
+  are. They also say that a price year allows for inflation, and not for the
+  rise in incomes that government guidance adds.
 
 * The help for carbon values gives the government's rule for years after 2050,
   and says that one series has covered every sector since September 2021.

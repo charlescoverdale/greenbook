@@ -60,7 +60,7 @@ does for health,
 \code{base_year} changes the prices only. HM Treasury's guidance also raises the
 value with real GDP per head. For that, multiply the result by
 \verb{(GDP per head in base_year / GDP per head in 2019)^1.3}, with GDP per head
-in real terms.
+in real terms. For 2026 that adds about 3 percent.
 }
 
 \examples{

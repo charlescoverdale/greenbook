@@ -7,7 +7,7 @@
 #
 # One series replaced separate traded and non-traded values in September
 # 2021 ("Valuation of greenhouse gas emissions: for policy appraisal and
-# evaluation"). The October 2026 tables put the November 2023 path in 2025
+# evaluation"). The October 2026 tables put that paper's path in 2025
 # prices, converted with the ONS September 2026 GDP deflator series.
 
 library(readxl)

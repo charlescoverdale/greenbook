@@ -38,21 +38,29 @@ of the value of preventing a fatality (unit A4.1, paragraphs 2.2.1 and
 Say which one you used.
 }
 
-\section{Later years}{
+\section{Rising incomes}{
 
-\code{year} changes the prices only. For the later years of an appraisal, TAG and
-the Green Book raise the willingness-to-pay figure by 2 percent a year before
-discounting (unit A4.1, paragraph 2.2.13; Green Book, paragraph 8.58). Use
-\code{\link[=gb_health_uplift]{gb_health_uplift()}} for that. Over 60 years it adds about 60 percent.
+\strong{\code{year} changes the prices only.} \code{gb_vpf(2026)} is the 2023 value in 2026
+prices. It is not the value that TAG gives for 2026, which also rises with incomes,
+in two steps (unit A4.1, paragraphs 2.2.13 and 2.2.14):
+\itemize{
+\item From 2023 to the year the appraisal starts, the willingness-to-pay figure
+rises with real GDP per head. Multiply it by
+\verb{(GDP per head in that year / GDP per head in 2023)^1.25}, with GDP per head
+in real terms. For 2026 that adds about 3 percent.
+\item After that it rises by 2 percent a year before discounting, as in the Green
+Book (paragraph 8.58). Use \code{\link[=gb_health_uplift]{gb_health_uplift()}}. Over 60 years this adds
+about 60 percent.
+}
 
-To move from 2023 to the year the appraisal starts, TAG also raises the
-figure with real GDP per head. This function does not.
+TAG raises the other parts of \code{"total"} more slowly: in line with real GDP
+per head, and then by 1.5 percent a year.
 }
 
 \examples{
 gb_vpf()
 gb_vpf(series = "total")
-gb_vpf(2026) # the same value in 2026 prices
+gb_vpf(2026) # the 2023 value in 2026 prices
 }
 \references{
 Department for Transport (2026). TAG data book v2.04 (December 2026), Table

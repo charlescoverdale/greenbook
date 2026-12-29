@@ -35,8 +35,8 @@ that steps down over time. Building costs are raised, because projects
 tend to run over. A tonne of carbon, a year of good health and a
 prevented death each have an official value, in a different year’s
 prices, from a different department. And they change. In 2026 alone, HM
-Treasury lowered the discount rate and changed how health is valued, and
-the government’s carbon values moved to new prices.
+Treasury lowered the discount rate and changed how future health is
+counted, and the government’s carbon values moved to new prices.
 
 `greenbook` keeps those numbers in one place, each with its source, and
 does the arithmetic. Every figure is checked against the document it
@@ -59,8 +59,9 @@ handles uncertain costs and benefits, and
 [BCEA](https://CRAN.R-project.org/package=BCEA) covers health economics
 in depth. You bring the discount rate and the values. `greenbook` comes
 with the UK government’s, including the rates that applied before
-October 2026, so you can also redo an older appraisal. We found no other
-package for the Green Book on CRAN or PyPI in December 2026.
+October 2026, so you can also redo an older appraisal. In December 2026
+we found no other package on CRAN with the Green Book’s rates and
+values.
 
 ## Installation
 
@@ -187,6 +188,11 @@ round(c(
 for one year. Multiply by the number of tonnes or people in each year,
 and add the result to `benefits`.
 
+The price year only takes care of inflation. Government guidance also
+raises the values of a prevented death and of wellbeing as incomes grow,
+which adds about 3 percent to each by 2026. The help pages give the
+rule.
+
 ### 5. Would it be better to refurbish the old hall?
 
 That costs GBP 15m and lasts 30 years:
@@ -263,7 +269,7 @@ Effects that could not be given a price count as well.
 | Values | Document |
 |----|----|
 | Discount rates: 3.00, 2.50 and 2.25 percent for years 1 to 30, 31 to 75 and 76 to 125 | HM Treasury, [guidance on discounting](https://www.gov.uk/government/publications/green-book-supplementary-guidance-discounting), October 2026 |
-| Earlier rates: 3.5 percent, falling to 1.0 | HM Treasury, Green Book, 2003 to 2022 editions |
+| Earlier rates: 3.5 percent, falling to 1.0 | HM Treasury, Green Book, 2003 and 2022 editions |
 | Optimism bias, six types of project | HM Treasury, [guidance on optimism bias](https://www.gov.uk/government/publications/green-book-supplementary-guidance-optimism-bias), 2003 |
 | GDP deflator, 1990 to 2031 | HM Treasury, [GDP deflators](https://www.gov.uk/government/collections/gdp-deflators-at-market-prices-and-money-gdp), October 2026 |
 | Carbon: GBP 337 a tonne in 2030, 2025 prices | Department for Energy Security and Net Zero, [valuation of greenhouse gas emissions](https://www.gov.uk/government/publications/valuation-of-energy-use-and-greenhouse-gas-emissions-for-appraisal), November 2026 |
@@ -289,7 +295,9 @@ Effects that could not be given a price count as well.
   a good project into a bad one.
 - **Carbon values stop at 2050.** The help page gives the government’s
   rule for later years.
-- **Discounting stops at year 125**, as HM Treasury advises.
+- **Discounting stops at year 125**, as HM Treasury advises. Later
+  effects still count, and the guidance asks you to assess them in
+  another way.
 - **Prices for 2026 to 2031 are forecasts**, and will change.
 - **Weights need a national median income.** Look it up for the year you
   need, and give it in `reference`.
@@ -303,7 +311,8 @@ Effects that could not be given a price count as well.
   utility of income for distributional weighting and social discounting:
   a meta-analysis. *Journal of Benefit-Cost Analysis*, 14(2), 386-405.
   [doi:10.1017/bca.2023.29](https://doi.org/10.1017/bca.2023.29). The
-  evidence on how much more a pound is worth to someone poor.
+  evidence on how much more a pound is worth to someone poor. It arrives
+  at 1.6, with a range of 1.2 to 2.0. The Green Book uses 1.25.
 - Mott MacDonald (2002). Review of Large Public Procurement in the UK.
   HM Treasury. The study of past projects behind the optimism bias
   percentages.

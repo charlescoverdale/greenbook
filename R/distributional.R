@@ -8,8 +8,8 @@
 #'   household income, equivalised: adjusted for the size of the household.
 #' @param eta How fast a pound loses value as income rises: the elasticity of
 #'   the marginal utility of consumption. Default `1.25`, the Green Book's value
-#'   since 28 October 2026. Earlier editions used `1.3`. `0` gives everyone a
-#'   weight of 1.
+#'   since 28 October 2026. Editions from 2018 used `1.3`, and the 2003 edition
+#'   used `1`. `0` gives everyone a weight of 1.
 #' @param reference The income to compare with: a number, or `"median"`
 #'   (default) for the median of `income_data`. Without `income_data` it is the
 #'   median of `income`, which is not what the Green Book asks for.
@@ -28,7 +28,8 @@
 #' Acland, D. and Greenberg, D.H. (2023). The Elasticity of Marginal Utility of
 #' Income for Distributional Weighting and Social Discounting: A Meta-Analysis.
 #' Journal of Benefit-Cost Analysis, 14(2), 386-405.
-#' \doi{10.1017/bca.2023.29}
+#' \doi{10.1017/bca.2023.29}. A review of the evidence that arrives at a higher
+#' figure: 1.6, with a range of 1.2 to 2.0.
 #'
 #' @family distributional
 #'
@@ -84,7 +85,7 @@ gb_dist_weight <- function(income, eta = 1.25, reference = "median",
 #' @param eta,reference,income_data See [gb_dist_weight()]. Give a national
 #'   median in `reference`, or `income_data`. Without either, incomes are
 #'   compared with each other, with a warning. `eta` is `1.25` whatever the
-#'   `vintage`: use `1.3` with `vintage = "2003"`.
+#'   `vintage`: with `vintage = "2003"`, give the `eta` of the edition you want.
 #' @param schedule,vintage Which discount rates to use. See [gb_stpr()].
 #' @param base_year The price year of the cash flow, such as `2026`. It is a
 #'   label, kept with the result: no value is changed.
@@ -115,7 +116,7 @@ gb_dist_weighted_npv <- function(cashflow, recipient_income, eta = 1.25,
   if (missing(eta) && .stpr_vintage(vintage) == "2003") {
     cli::cli_warn(c(
       "{.arg eta} is 1.25, the October 2026 value, but the discount rates are from an earlier edition.",
-      "i" = "Earlier editions used 1.3: pass {.code eta = 1.3}."
+      "i" = "Editions from 2018 used 1.3: pass {.code eta = 1.3}. The 2003 edition used 1."
     ))
   }
   if (identical(reference, "median") && is.null(income_data) &&

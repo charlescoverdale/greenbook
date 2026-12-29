@@ -23,9 +23,9 @@ use in appraisal, by the year of the emission.
 }
 \details{
 The values are those of the Department for Energy Security and Net Zero
-(DESNZ), data tables of October 2026. Compared with the tables of November
-2023 they are the same path in newer prices. One series covers every sector
-since September 2021.
+(DESNZ), data tables of October 2026. They follow the path set in the
+government's 2021 paper, in newer prices. One series covers every sector since
+September 2021.
 
 The tables stop at 2050. The government's 2021 paper says how to go further:
 raise the 2050 value by 1.5 percent a year in real terms, which is

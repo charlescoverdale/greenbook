@@ -37,7 +37,7 @@
 #' `base_year` changes the prices only. HM Treasury's guidance also raises the
 #' value with real GDP per head. For that, multiply the result by
 #' `(GDP per head in base_year / GDP per head in 2019)^1.3`, with GDP per head
-#' in real terms.
+#' in real terms. For 2026 that adds about 3 percent.
 #'
 #' @references HM Treasury (2021). Wellbeing Guidance for Appraisal:
 #'   Supplementary Green Book Guidance.
@@ -103,14 +103,21 @@ gb_wellby <- function(life_satisfaction_change, persons, years = 1,
 #' 2.2.2), which fits the second. For road casualties under TAG, use `"total"`.
 #' Say which one you used.
 #'
-#' @section Later years:
-#' `year` changes the prices only. For the later years of an appraisal, TAG and
-#' the Green Book raise the willingness-to-pay figure by 2 percent a year before
-#' discounting (unit A4.1, paragraph 2.2.13; Green Book, paragraph 8.58). Use
-#' [gb_health_uplift()] for that. Over 60 years it adds about 60 percent.
+#' @section Rising incomes:
+#' **`year` changes the prices only.** `gb_vpf(2026)` is the 2023 value in 2026
+#' prices. It is not the value that TAG gives for 2026, which also rises with incomes,
+#' in two steps (unit A4.1, paragraphs 2.2.13 and 2.2.14):
 #'
-#' To move from 2023 to the year the appraisal starts, TAG also raises the
-#' figure with real GDP per head. This function does not.
+#' * From 2023 to the year the appraisal starts, the willingness-to-pay figure
+#'   rises with real GDP per head. Multiply it by
+#'   `(GDP per head in that year / GDP per head in 2023)^1.25`, with GDP per head
+#'   in real terms. For 2026 that adds about 3 percent.
+#' * After that it rises by 2 percent a year before discounting, as in the Green
+#'   Book (paragraph 8.58). Use [gb_health_uplift()]. Over 60 years this adds
+#'   about 60 percent.
+#'
+#' TAG raises the other parts of `"total"` more slowly: in line with real GDP
+#' per head, and then by 1.5 percent a year.
 #'
 #' @references
 #' Department for Transport (2026). TAG data book v2.04 (December 2026), Table
@@ -128,7 +135,7 @@ gb_wellby <- function(life_satisfaction_change, persons, years = 1,
 #' @examples
 #' gb_vpf()
 #' gb_vpf(series = "total")
-#' gb_vpf(2026) # the same value in 2026 prices
+#' gb_vpf(2026) # the 2023 value in 2026 prices
 gb_vpf <- function(year = 2023, series = "central") {
   .check_years(year, "year", one = TRUE)
   .choose(series, c("central", "total"), "series")

@@ -23,7 +23,7 @@ Should the government build a new bypass, a clinic, or nothing at all? The [Gree
 
 The idea is simple. List the costs and benefits of each option, year by year. Put a money value on as many as you can. Then add them up, counting a benefit in thirty years' time for less than one today.
 
-The hard part is the detail. Money in the future is discounted at a rate that steps down over time. Building costs are raised, because projects tend to run over. A tonne of carbon, a year of good health and a prevented death each have an official value, in a different year's prices, from a different department. And they change. In 2026 alone, HM Treasury lowered the discount rate and changed how health is valued, and the government's carbon values moved to new prices.
+The hard part is the detail. Money in the future is discounted at a rate that steps down over time. Building costs are raised, because projects tend to run over. A tonne of carbon, a year of good health and a prevented death each have an official value, in a different year's prices, from a different department. And they change. In 2026 alone, HM Treasury lowered the discount rate and changed how future health is counted, and the government's carbon values moved to new prices.
 
 `greenbook` keeps those numbers in one place, each with its source, and does the arithmetic. Every figure is checked against the document it came from, and the sums against the worked examples that HM Treasury publishes. Nothing is downloaded.
 
@@ -33,7 +33,7 @@ It is not an official HM Treasury product.
 
 Most appraisals are done in spreadsheets, with rates copied in by hand. A spreadsheet is fine for one project. It is harder to check, and harder to update when the rates change.
 
-R has general tools. [EconEvalR](https://CRAN.R-project.org/package=EconEvalR) works out net present values and benefit-cost ratios, [decisionSupport](https://CRAN.R-project.org/package=decisionSupport) handles uncertain costs and benefits, and [BCEA](https://CRAN.R-project.org/package=BCEA) covers health economics in depth. You bring the discount rate and the values. `greenbook` comes with the UK government's, including the rates that applied before October 2026, so you can also redo an older appraisal. We found no other package for the Green Book on CRAN or PyPI in December 2026.
+R has general tools. [EconEvalR](https://CRAN.R-project.org/package=EconEvalR) works out net present values and benefit-cost ratios, [decisionSupport](https://CRAN.R-project.org/package=decisionSupport) handles uncertain costs and benefits, and [BCEA](https://CRAN.R-project.org/package=BCEA) covers health economics in depth. You bring the discount rate and the values. `greenbook` comes with the UK government's, including the rates that applied before October 2026, so you can also redo an older appraisal. In December 2026 we found no other package on CRAN with the Green Book's rates and values.
 
 ## Installation
 
@@ -140,6 +140,8 @@ round(c(
 
 "Happier by a point" is one point on a scale of 0 to 10, for one person for one year. Multiply by the number of tonnes or people in each year, and add the result to `benefits`.
 
+The price year only takes care of inflation. Government guidance also raises the values of a prevented death and of wellbeing as incomes grow, which adds about 3 percent to each by 2026. The help pages give the rule.
+
 ### 5. Would it be better to refurbish the old hall?
 
 That costs GBP 15m and lasts 30 years:
@@ -216,7 +218,7 @@ The new centre does more good in total. The hall does a little more for each pou
 | Values | Document |
 |---|---|
 | Discount rates: 3.00, 2.50 and 2.25 percent for years 1 to 30, 31 to 75 and 76 to 125 | HM Treasury, [guidance on discounting](https://www.gov.uk/government/publications/green-book-supplementary-guidance-discounting), October 2026 |
-| Earlier rates: 3.5 percent, falling to 1.0 | HM Treasury, Green Book, 2003 to 2022 editions |
+| Earlier rates: 3.5 percent, falling to 1.0 | HM Treasury, Green Book, 2003 and 2022 editions |
 | Optimism bias, six types of project | HM Treasury, [guidance on optimism bias](https://www.gov.uk/government/publications/green-book-supplementary-guidance-optimism-bias), 2003 |
 | GDP deflator, 1990 to 2031 | HM Treasury, [GDP deflators](https://www.gov.uk/government/collections/gdp-deflators-at-market-prices-and-money-gdp), October 2026 |
 | Carbon: GBP `r sprintf("%.0f", gb_carbon_value(2030))` a tonne in 2030, 2025 prices | Department for Energy Security and Net Zero, [valuation of greenhouse gas emissions](https://www.gov.uk/government/publications/valuation-of-energy-use-and-greenhouse-gas-emissions-for-appraisal), November 2026 |
@@ -239,14 +241,14 @@ stopifnot(gb_stpr(c(1, 30, 31, 75, 76, 125)) == c(0.03, 0.03, 0.025, 0.025, 0.02
 - **Wellbeing is not discounted for you.** `gb_wellby()` gives a plain total. The 2021 guidance used the health rate, which HM Treasury has since withdrawn without saying what replaces it. The help page shows the choices.
 - **Give running costs in `other_costs`.** HM Treasury's allowance is for building costs. Applied to 60 years of running costs, it can turn a good project into a bad one.
 - **Carbon values stop at 2050.** The help page gives the government's rule for later years.
-- **Discounting stops at year 125**, as HM Treasury advises.
+- **Discounting stops at year 125**, as HM Treasury advises. Later effects still count, and the guidance asks you to assess them in another way.
 - **Prices for 2026 to 2031 are forecasts**, and will change.
 - **Weights need a national median income.** Look it up for the year you need, and give it in `reference`.
 
 ## Academic references
 
 - Freeman, M. C. and Groom, B. (2026). [Green Book Discount Rate Review](https://www.gov.uk/government/publications/green-book-discount-rate-review-2026). HM Treasury. The independent review behind the new rates.
-- Acland, D. and Greenberg, D. H. (2023). The elasticity of marginal utility of income for distributional weighting and social discounting: a meta-analysis. *Journal of Benefit-Cost Analysis*, 14(2), 386-405. [doi:10.1017/bca.2023.29](https://doi.org/10.1017/bca.2023.29). The evidence on how much more a pound is worth to someone poor.
+- Acland, D. and Greenberg, D. H. (2023). The elasticity of marginal utility of income for distributional weighting and social discounting: a meta-analysis. *Journal of Benefit-Cost Analysis*, 14(2), 386-405. [doi:10.1017/bca.2023.29](https://doi.org/10.1017/bca.2023.29). The evidence on how much more a pound is worth to someone poor. It arrives at 1.6, with a range of 1.2 to 2.0. The Green Book uses 1.25.
 - Mott MacDonald (2002). Review of Large Public Procurement in the UK. HM Treasury. The study of past projects behind the optimism bias percentages.
 
 ## Related packages

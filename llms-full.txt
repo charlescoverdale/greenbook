@@ -387,7 +387,7 @@ gb_dist_weight(income, eta = 1.25, reference = "median", income_data = NULL)
 **Arguments**
 
 - `income`: One or more incomes, above zero. The Green Book asks for median household income, equivalised: adjusted for the size of the household.
-- `eta`: How fast a pound loses value as income rises: the elasticity of the marginal utility of consumption. Default `1.25`, the Green Book's value since 28 October 2026. Earlier editions used `1.3`. `0` gives everyone a weight of 1.
+- `eta`: How fast a pound loses value as income rises: the elasticity of the marginal utility of consumption. Default `1.25`, the Green Book's value since 28 October 2026. Editions from 2018 used `1.3`, and the 2003 edition used `1`. `0` gives everyone a weight of 1.
 - `reference`: The income to compare with: a number, or `"median"` (default) for the median of `income_data`. Without `income_data` it is the median of `income`, which is not what the Green Book asks for.
 - `income_data`: Incomes across the whole population, to take the median of.
 
@@ -429,7 +429,7 @@ gb_dist_weighted_npv(
 
 - `cashflow`: Numbers: benefits less costs in each year from year 0, in real terms.
 - `recipient_income`: The income of the people affected in each year, as long as `cashflow`.
-- `eta, reference, income_data`: See `gb_dist_weight()`. Give a national median in `reference`, or `income_data`. Without either, incomes are compared with each other, with a warning. `eta` is `1.25` whatever the `vintage`: use `1.3` with `vintage = "2003"`.
+- `eta, reference, income_data`: See `gb_dist_weight()`. Give a national median in `reference`, or `income_data`. Without either, incomes are compared with each other, with a warning. `eta` is `1.25` whatever the `vintage`: with `vintage = "2003"`, give the `eta` of the edition you want.
 - `schedule, vintage`: Which discount rates to use. See `gb_stpr()`.
 - `base_year`: The price year of the cash flow, such as `2026`. It is a label, kept with the result: no value is changed.
 
@@ -838,7 +838,7 @@ A single number, in GBP.
 ```r
 gb_vpf()
 gb_vpf(series = "total")
-gb_vpf(2026) # the same value in 2026 prices
+gb_vpf(2026) # the 2023 value in 2026 prices
 ```
 
 ---

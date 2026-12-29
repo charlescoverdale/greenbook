@@ -25,7 +25,7 @@ long as \code{cashflow}.}
 \item{eta, reference, income_data}{See \code{\link[=gb_dist_weight]{gb_dist_weight()}}. Give a national
 median in \code{reference}, or \code{income_data}. Without either, incomes are
 compared with each other, with a warning. \code{eta} is \code{1.25} whatever the
-\code{vintage}: use \code{1.3} with \code{vintage = "2003"}.}
+\code{vintage}: with \code{vintage = "2003"}, give the \code{eta} of the edition you want.}
 
 \item{schedule, vintage}{Which discount rates to use. See \code{\link[=gb_stpr]{gb_stpr()}}.}
 

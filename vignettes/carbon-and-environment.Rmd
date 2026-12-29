@@ -37,6 +37,11 @@ gb_wellby(1, 1, base_year = 2026)       # a point of life satisfaction for a yea
 Prices for 2026 rest on a forecast of inflation. Mixing price years is easy to
 do and hard to spot, so set the year every time.
 
+Setting the year moves the prices and nothing else. The guidance also raises the
+values of a prevented fatality and of wellbeing as incomes grow, which adds about
+3 percent to each by 2026. The help for `gb_vpf()` and `gb_wellby()` gives the
+rule.
+
 ## Carbon
 
 The later a tonne is given off, the higher its value:

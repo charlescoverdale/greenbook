@@ -38,7 +38,9 @@ are here too.
 \details{
 The October 2026 rates stop at year 125. HM Treasury says that discounting
 "is not an analytically meaningful technique" after that (paragraph 3.10),
-so later years are an error.
+so later years are an error. Effects after that still count. The same
+paragraph says to consider other methods for them, and to discuss the approach
+with HM Treasury.
 
 That guidance has no separate rate for health. The value of future health
 effects is raised by 2 percent a year instead: see \code{\link[=gb_health_uplift]{gb_health_uplift()}}. It
@@ -47,8 +49,8 @@ also drops the test without pure time preference.
 The rate for years 1 to 30 adds up like this: 0.50 for pure time preference,
 1.875 for growth in consumption and -0.50 for the risk of a rare disaster
 make 1.875 percent. HM Treasury raises that to 2.00 after comparing it with
-surveys of experts, other countries' rates and real gilt yields (paragraph
-2.11), and adds a risk premium of 1.00.
+surveys of experts, other countries' rates and real gilt yields (paragraphs
+2.11 and 2.12), and adds a risk premium of 1.00.
 
 Overseas aid is the one exception. Other rates may be right for Official
 Development Assistance, and the guidance says to ask the Foreign,

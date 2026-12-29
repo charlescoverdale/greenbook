@@ -12,8 +12,8 @@ household income, equivalised: adjusted for the size of the household.}
 
 \item{eta}{How fast a pound loses value as income rises: the elasticity of
 the marginal utility of consumption. Default \code{1.25}, the Green Book's value
-since 28 October 2026. Earlier editions used \code{1.3}. \code{0} gives everyone a
-weight of 1.}
+since 28 October 2026. Editions from 2018 used \code{1.3}, and the 2003 edition
+used \code{1}. \code{0} gives everyone a weight of 1.}
 
 \item{reference}{The income to compare with: a number, or \code{"median"}
 (default) for the median of \code{income_data}. Without \code{income_data} it is the
@@ -44,7 +44,8 @@ Technical Annexes. HM Treasury. The source of 1.25.
 Acland, D. and Greenberg, D.H. (2023). The Elasticity of Marginal Utility of
 Income for Distributional Weighting and Social Discounting: A Meta-Analysis.
 Journal of Benefit-Cost Analysis, 14(2), 386-405.
-\doi{10.1017/bca.2023.29}
+\doi{10.1017/bca.2023.29}. A review of the evidence that arrives at a higher
+figure: 1.6, with a range of 1.2 to 2.0.
 }
 \seealso{
 Other distributional:
