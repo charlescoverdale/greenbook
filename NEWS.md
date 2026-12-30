@@ -15,8 +15,8 @@ line of arithmetic, or wrote files that other packages write better.
 | `gb_progression()` | `gb_compare()` |
 | `gb_place_based()` | Add up the net present values of projects in the same price year and at the same discount rates |
 | `gb_risk_register()` | `sum(probability * impact)` |
-| `gb_dist_weighted_npv()` | `gb_npv(gain * gb_dist_weight(income, reference = median))`, where `gain` is each group's own gain or loss. Take off costs that others pay unweighted, and show the plain figure beside it |
-| `gb_metb()`, and `metb` and `metb_rate` in `gb_appraise()` | The Green Book says not to include a marginal excess tax burden in general (2026, paragraph 6.44). If another framework sets a rate, multiply the costs by `1 + rate` |
+| `gb_dist_weighted_npv()` | `gb_npv(gain * gb_dist_weight(income, reference = national_median))`, where `gain` is each group's own gain or loss. Take off costs that others pay unweighted, and show the plain figure beside it |
+| `gb_metb()`, and `metb` and `metb_rate` in `gb_appraise()` | The Green Book says not to include a marginal excess tax burden in general (2026, paragraph 6.44). If another framework sets a rate, multiply `costs` and `other_costs` by `1 + rate` |
 | `gb_economic_case()` | It printed the text you gave it. `summary()` prints the figures |
 | `gb_to_excel()`, `gb_to_latex()`, `gb_to_word()` | `data.frame(year = app$years, costs = app$costs, benefits = app$benefits, pv = app$pv)`, and a package that writes the file you need |
 
