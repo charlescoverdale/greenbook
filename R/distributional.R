@@ -45,7 +45,7 @@ gb_dist_weight <- function(income, eta = 1.25, reference = "median",
   if (eta < 0) cli::cli_abort("{.arg eta} cannot be negative: it would give poorer people a lower weight.")
 
   if (identical(reference, "median")) {
-    if (is.null(income_data)) {
+    if (is.null(income_data) && eta > 0) { # with eta = 0 every weight is 1
       cli::cli_warn(c(
         if (length(unique(income)) == 1L) {
           "All incomes are the same and there is nothing to compare them with, so every weight is 1."

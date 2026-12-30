@@ -72,6 +72,7 @@ test_that("weights follow the Green Book formula", {
   expect_equal(gb_dist_weight(17500, income_data = c(10000, 35000, 90000)), 2^1.25)
   expect_equal(gb_dist_weight(17500, eta = 1.3, reference = 35000), 2^1.3)
   expect_warning(alone <- gb_dist_weight(c(1, 2, 4)), "not with the country")
+  expect_no_warning(expect_equal(gb_dist_weight(c(1, 2, 4), eta = 0), c(1, 1, 1)))
   expect_equal(alone, c(2, 1, 0.5)^1.25)
 })
 
