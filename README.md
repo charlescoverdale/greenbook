@@ -66,15 +66,16 @@ that has these (December 2026).
 ## Installation
 
 ``` r
-install.packages("greenbook")
-
-# Or install the development version from GitHub
+# The version this page describes
 # install.packages("devtools")
 devtools::install_github("charlescoverdale/greenbook")
+
+# The version on CRAN
+install.packages("greenbook")
 ```
 
-This page describes the development version. The version on CRAN, 0.3.0,
-has 13 more functions and some errors: the [change
+The examples on this page need the version on GitHub. The one on CRAN,
+0.3.0, has 13 more functions and some errors: the [change
 log](https://github.com/charlescoverdale/greenbook/blob/main/NEWS.md)
 lists them.
 
