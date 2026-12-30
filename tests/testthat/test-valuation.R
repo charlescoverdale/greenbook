@@ -76,45 +76,26 @@ test_that("weights follow the Green Book formula", {
   expect_equal(alone, c(2, 1, 0.5)^1.25)
 })
 
-test_that("a weighted NPV holds and shows the unweighted one too", {
-  # Green Book (October 2026), paragraph 7.13
-  app <- gb_dist_weighted_npv(rep(30, 5), rep(17500, 5), reference = 35000)
-  plain <- sum(30 / 1.03^(0:4))
-  expect_equal(app$unweighted_npv, plain)
-  expect_equal(app$npv, plain * 2^1.25)
-  shown <- paste(cli::cli_fmt(print(app)), collapse = " ")
-  expect_match(shown, "distributionally weighted")
-  expect_match(shown, "unweighted: \"GBP 141.5\"")
-  expect_output(summary(app), "NPV unweighted: GBP 141.5")
-})
-
 test_that("only the group's own gains and losses are weighted", {
   # Green Book (October 2026), paragraph 7.12: change in income for group x weight.
   # The taxpayer pays 100, and people on 15,000 gain 22 a year for four years.
   gains <- c(0, 22, 22, 22, 22)
-  gain <- gb_dist_weighted_npv(gains, rep(15000, 5), reference = 35000)
+  weight <- gb_dist_weight(15000, reference = 35000)
   by_hand <- (35 / 15)^1.25 * sum(gains / 1.03^(0:4)) - 100
-  expect_equal(gain$npv - gb_npv(100)$npv, by_hand)
-  expect_gt(by_hand, 0)
+  expect_equal(gb_npv(gains * weight)$npv - gb_npv(100)$npv, by_hand)
+  expect_equal(round(by_hand, 1), 135.8)
   # Net figures weight the taxpayer's 100 as well, and turn the sign round
-  expect_warning(net <- gb_dist_weighted_npv(c(-100, 22, 22, 22, 22), rep(15000, 5), reference = 35000),
-                 "1 figure in `cashflow` is below zero")
-  expect_lt(net$npv, 0)
-  expect_no_warning(gb_dist_weighted_npv(gains, rep(15000, 5), reference = 35000))
+  expect_equal(round(gb_npv(c(-100, 22, 22, 22, 22) * weight)$npv, 1), -52.6)
 })
 
 test_that("weights that do not follow the Green Book are flagged", {
   expect_warning(same <- gb_dist_weight(c(15000, 15000)), "nothing to compare")
   expect_equal(same, c(1, 1))
-  expect_warning(gb_dist_weighted_npv(1:2, c(1, 2) * 1e4), "not with the country")
-  expect_warning(gb_dist_weighted_npv(1:2, c(1, 2) * 1e4, reference = 15000, vintage = "2003"), "used 1.3")
-  expect_no_warning(gb_dist_weighted_npv(1:2, c(1, 2) * 1e4, reference = 15000, vintage = "2003", eta = 1.3))
   expect_warning(gb_dist_weight(1:3, reference = 2, income_data = 1:9), "ignored")
 })
 
-test_that("optimism bias and a tax burden raise values as described", {
+test_that("optimism bias raises values as described", {
   expect_equal(gb_apply_ob(c(100, 50), 0.51), c(151, 75.5))
   expect_equal(gb_apply_ob(100, 0.51, mitigation = 0.5), 125.5)
   expect_equal(gb_apply_ob(100, -0.1), 90)
-  expect_equal(gb_metb(c(100, 200), rate = 0.2), c(120, 240))
 })

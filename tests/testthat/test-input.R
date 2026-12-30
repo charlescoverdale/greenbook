@@ -7,12 +7,11 @@ test_that("numbers must be numbers, complete, finite and not empty", {
   first <- list(
     years = gb_stpr, years = gb_discount_factor, values = gb_discount, cashflow = gb_npv,
     year = gb_carbon_value, income = gb_dist_weight, qalys = gb_qaly, values = gb_health_uplift,
-    values = function(x) gb_metb(x, 0.2), values = function(x) gb_apply_ob(x, 0.2),
+    values = function(x) gb_apply_ob(x, 0.2),
     values = function(x) gb_rebase(x, 2020, 2026), nominal_values = function(x) gb_real(x, 2020, 2026),
     persons = function(x) gb_wellby(1, x), npv = function(x) gb_eanc(x, 5),
     emissions = function(x) gb_carbon_npv(x, 2030), costs = function(x) gb_appraise(x, 1),
-    benefits = function(x) gb_appraise(1, x), units_delivered = function(x) gb_cost_per_unit(app, x),
-    recipient_income = function(x) gb_dist_weighted_npv(1, x)
+    benefits = function(x) gb_appraise(1, x), units_delivered = function(x) gb_cost_per_unit(app, x)
   )
   for (i in seq_along(first)) {
     arg <- names(first)[i]
@@ -28,7 +27,6 @@ test_that("a single number must be a single number", {
     expect_stop(gb_deflator(2020, bad), "`to`")
     expect_stop(gb_vpf(bad), "`year`")
     expect_stop(gb_dist_weight(1:3, eta = bad), "`eta`")
-    expect_stop(gb_metb(1, bad), "`rate`")
     expect_stop(gb_apply_ob(1, bad), "`ob_pct`")
   }
 })
@@ -88,15 +86,12 @@ test_that("percentages typed as whole numbers stop", {
   expect_stop(gb_appraise(1, 1, ob = 51), "0.51 for 51 percent")
   expect_stop(gb_appraise(1, 1, ob = 0.5, ob_mitigation = 50), "0.5 for half")
   expect_stop(gb_health_uplift(1:3, rate = 2), "0.02 for 2 percent")
-  expect_stop(gb_metb(1, 20), "0.2 for 20 percent")
 })
 
 test_that("figures the official tables do not have stop", {
   expect_stop(gb_optimism_bias("outsourcing"), "running costs only")
   expect_stop(gb_optimism_bias("standard_buildings", "opex"), "Only outsourcing")
   expect_stop(gb_appraise(1, 1, ob = "standard_buildings", ob_dimension = "duration"), "lengthens")
-  expect_stop(gb_metb(100), "sets no marginal excess tax burden")
-  expect_stop(gb_appraise(1, 1, metb = TRUE), "`metb_rate`")
 })
 
 test_that("impossible values stop, and doubtful ones warn", {
@@ -106,18 +101,13 @@ test_that("impossible values stop, and doubtful ones warn", {
   expect_stop(gb_dist_weight(1:3, eta = -1), "negative")
   expect_stop(gb_cost_per_unit(app, 0), "more than zero")
   expect_stop(gb_appraise(1, 1, ob = -0.1), "cannot be negative")
-  expect_stop(gb_appraise(1, 1, metb = "yes"), "`metb`")
   expect_warning(gb_appraise(c(-100, 0), c(0, 150)), "count as benefits")
   expect_warning(gb_appraise(1, 1, ob_mitigation = 0.5), "ignored")
-  expect_warning(gb_appraise(1, 1, metb_rate = 0.2), "ignored")
 })
 
 test_that("functions that take an appraisal say so", {
   expect_stop(gb_cost_per_unit(5, 1), "gb_appraise")
   expect_stop(gb_validate(NULL), "gb_appraise")
-  expect_stop(gb_economic_case(5), "gb_appraise")
-  expect_stop(gb_economic_case(app, recommendation = 1), "`recommendation`")
-  expect_stop(gb_economic_case(app, non_monetised_impacts = "Noise"), "data frame")
   expect_stop(gb_compare(app), "at least two")
   expect_stop(gb_compare(list(app, app)), "do.call")
   expect_stop(gb_compare(a = app, a = app), "its own name")

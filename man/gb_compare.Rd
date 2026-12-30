@@ -9,7 +9,7 @@ gb_compare(..., by = "npv")
 \arguments{
 \item{...}{Two or more appraisals from \code{\link[=gb_appraise]{gb_appraise()}} or \code{\link[=gb_npv]{gb_npv()}}. Name
 them to label the options: \code{gb_compare(small = a, large = b)}. A warning
-says so if their price years, discount rates or weights differ, and a
+says so if their price years or discount rates differ, and a
 message if they run for different lengths of time.}
 
 \item{by}{How to sort the printed table: \code{"npv"} (default) or \code{"bcr"}.}
@@ -57,7 +57,6 @@ appraisal calculations, chapter 9.
 Other appraisal:
 \code{\link[=gb_appraise]{gb_appraise()}},
 \code{\link[=gb_cost_per_unit]{gb_cost_per_unit()}},
-\code{\link[=gb_economic_case]{gb_economic_case()}},
 \code{\link[=gb_validate]{gb_validate()}}
 }
 \concept{appraisal}

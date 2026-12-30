@@ -18,8 +18,7 @@
 #' NPV is not finite or is not benefits less costs.
 #'
 #' **Warnings:** there is no price year, the vintage is not known, a cost or
-#' benefit is negative, optimism bias is outside 0 to 300 percent, or a marginal
-#' excess tax burden was applied.
+#' benefit is negative, or optimism bias is outside 0 to 300 percent.
 #'
 #' **Points to note:** the discount rates are those from before October 2026,
 #' the horizon is 100 years or more, or one of HM Treasury's optimism bias
@@ -105,8 +104,6 @@ gb_validate <- function(appraisal) {
           sprintf("the published percentage for '%s' was applied to every cost, but it is for %s costs only: put any others in other_costs",
                   a$ob_category, if (a$ob_category == "outsourcing") "operating" else "capital"))
   }
-  check("metb", "warning", isTRUE(a$metb_applied),
-        "a marginal excess tax burden was applied, and the Green Book says not to include one in general (2026, paragraph 6.44)")
 
   horizon <- .horizon(a)
   check("horizon", "info", horizon >= 100,

@@ -1,6 +1,6 @@
 # greenbook (development version)
 
-## Cut to twenty-five functions
+## Cut to 22 functions
 
 The package had 35 functions. What is left is the arithmetic of the Green Book
 and the official values it needs. The rest repeated another function, did one
@@ -15,12 +15,14 @@ line of arithmetic, or wrote files that other packages write better.
 | `gb_progression()` | `gb_compare()` |
 | `gb_place_based()` | Add up the net present values of projects in the same price year and at the same discount rates |
 | `gb_risk_register()` | `sum(probability * impact)` |
+| `gb_dist_weighted_npv()` | `gb_npv(gain * gb_dist_weight(income, reference = median))`, where `gain` is each group's own gain or loss. Take off costs that others pay unweighted, and show the plain figure beside it |
+| `gb_metb()`, and `metb` and `metb_rate` in `gb_appraise()` | The Green Book says not to include a marginal excess tax burden in general (2026, paragraph 6.44). If another framework sets a rate, multiply the costs by `1 + rate` |
+| `gb_economic_case()` | It printed the text you gave it. `summary()` prints the figures |
 | `gb_to_excel()`, `gb_to_latex()`, `gb_to_word()` | `data.frame(year = app$years, costs = app$costs, benefits = app$benefits, pv = app$pv)`, and a package that writes the file you need |
 
 It no longer uses the openxlsx, officer and flextable packages.
 
-Two arguments that did nothing are gone: `source` in `gb_deflator()` and
-`gb_real()`, and `vintage` in `gb_metb()`.
+The argument `source` in `gb_deflator()` and `gb_real()`, which did nothing, is gone.
 
 ## If you used a removed function
 
@@ -37,6 +39,15 @@ These faults are in version 0.3.0:
   or did not start at 0, and could give a payback year although the gain was
   later lost.
 * `gb_risk_register()` left risks with no category out of its totals by category.
+* `gb_dist_weighted_npv()` asked in its help for benefits less costs, with the income
+  of the people who gain. That weights the taxpayer's costs as if the people helped had
+  paid them, and the poorer they are the worse a project looks. The Green Book weights
+  each group's own gains and losses (paragraphs 7.9 and 7.12). **Check any result with
+  costs in `cashflow`.** For GBP 100 of public money that gives people on GBP 15,000,
+  against a median of GBP 35,000, GBP 22 a year for four years, it gave -52.6 where the
+  Green Book's method gives 135.8.
+* `gb_appraise()` read a `metb` that was not `TRUE` or `FALSE` as `FALSE`.
+* `gb_economic_case()` ran braces in your text as code.
 * The exports called a weighted net present value "NPV", and gave a horizon one
   year too long.
 
@@ -55,18 +66,6 @@ These faults are in version 0.3.0:
 
 * An appraisal now reports the optimism bias left after mitigation. It reported
   the figure before.
-
-## Weighted values and who pays
-
-* The help of `gb_dist_weighted_npv()` asked for benefits less costs, with the income
-  of the people who gain. That weights the taxpayer's costs as if the people helped had
-  paid them, and the poorer they are the worse a project looks. The Green Book weights
-  each group's own gains and losses (paragraphs 7.9 and 7.12). **Check any result with
-  costs in `cashflow`.** For GBP 100 of public money that gives people on GBP 15,000,
-  against a median of GBP 35,000, GBP 22 a year for four years, it gave -52.6 where the
-  Green Book's method gives 135.8. The help now asks for the group's own change in
-  income and shows how to take off costs that others pay, and a figure below zero brings
-  a warning.
 
 ## Values that rise with incomes
 
@@ -112,8 +111,8 @@ These faults are in version 0.3.0:
 * Percentages typed as whole numbers, such as an optimism bias of `51`; calendar
   years where years from the start are needed, which discounted everything to
   about zero with `vintage = "2003"`; infinite and empty values; a negative
-  number of people; a negative `eta`; a change in life satisfaction of more than
-  10 points; and `metb` that is not `TRUE` or `FALSE`, which was read as `FALSE`.
+  number of people; a negative `eta`; and a change in life satisfaction of more
+  than 10 points.
 
 * Every message names the argument, and says what it should be. On a computer
   without the rlang package, every one was replaced by "there is no package
@@ -126,13 +125,10 @@ These faults are in version 0.3.0:
 
 * Costs typed as negative numbers, because they count as benefits.
 
-* `gb_compare()` with options in different price years, discount rates or
-  weights.
+* `gb_compare()` with options in different price years or at different discount rates.
 
-* `gb_dist_weight()` and `gb_dist_weighted_npv()` without a national median or
-  `income_data`, because the weights then compare the people affected only with each
-  other. A weighted net present value is now labelled, and shown beside the plain one,
-  as the Green Book asks.
+* `gb_dist_weight()` without a national median or `income_data`, because the weights
+  then compare the people affected only with each other.
 
 * `gb_compare()` with options that run for different lengths of time (a message, not a
   warning).
@@ -140,10 +136,7 @@ These faults are in version 0.3.0:
 * `gb_cost_per_unit()` with an appraisal from `gb_npv()`, which has no separate
   costs.
 
-* An earlier `vintage` with the 2026 value of `eta`. Editions from 2018
-  used 1.3, and the 2003 edition used 1.
-
-* `ob_mitigation` or `metb_rate` without the option it belongs to.
+* `ob_mitigation` without `ob`.
 
 ## Help
 
@@ -158,9 +151,6 @@ These faults are in version 0.3.0:
   and says that one series has covered every sector since September 2021.
 
 * Every reference was looked up, and five were corrected.
-
-* `gb_economic_case()` prints braces in your text as you wrote them. It ran them
-  as code.
 
 * The guides and the README are new. Their figures come from the code.
 

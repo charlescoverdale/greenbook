@@ -12,8 +12,6 @@ gb_appraise(
   ob = NULL,
   ob_dimension = "capex",
   ob_mitigation = 0,
-  metb = FALSE,
-  metb_rate = NULL,
   base_year = NULL,
   vintage = "2026-10",
   other_costs = NULL
@@ -40,12 +38,6 @@ as a decimal (\code{0.51} for 51 percent). By default there is none.}
 \item{ob_mitigation}{The share of the optimism bias that has been dealt with,
 from \code{0} (default) to \code{1}. See \code{\link[=gb_apply_ob]{gb_apply_ob()}} for when it may be used.}
 
-\item{metb}{\code{TRUE} to raise costs by a marginal excess tax burden. The Green
-Book does not ask for one, so the default is \code{FALSE}. See \code{\link[=gb_metb]{gb_metb()}}.}
-
-\item{metb_rate}{The rate for \code{metb = TRUE}, as a decimal. There is no
-default.}
-
 \item{base_year}{The price year of the costs and benefits, such as \code{2026}. It
 is a label, kept with the result: no value is changed. The official values
 in this package come in different price years, so give the same \code{base_year}
@@ -65,8 +57,8 @@ value of costs is zero or less.
 each year).
 \item \code{optimism_bias}, the share the costs were raised by, after mitigation. With
 \code{ob}, also \code{optimism_bias_unmitigated} and \code{ob_mitigation}.
-\item \code{schedule}, \code{vintage}, \code{base_year}, \code{metb_applied}, and \code{other_costs},
-\code{metb_rate} and \code{ob_category} when given.
+\item \code{schedule}, \code{vintage}, \code{base_year}, and \code{other_costs} and \code{ob_category} when
+given.
 }
 }
 \description{
@@ -108,7 +100,6 @@ paragraphs 3.16 and 4.1.
 Other appraisal:
 \code{\link[=gb_compare]{gb_compare()}},
 \code{\link[=gb_cost_per_unit]{gb_cost_per_unit()}},
-\code{\link[=gb_economic_case]{gb_economic_case()}},
 \code{\link[=gb_validate]{gb_validate()}}
 }
 \concept{appraisal}

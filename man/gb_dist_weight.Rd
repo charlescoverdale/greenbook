@@ -32,9 +32,22 @@ A pound is worth more to someone poor than to someone rich. This returns the
 Green Book's weight for that: \code{(reference / income)^eta}, where the reference
 is the national median income.
 }
+\details{
+Multiply each group's own gain or loss by its weight (paragraphs 7.9 and 7.12).
+Leave out costs that other people pay, such as the taxpayer, and take them off
+unweighted, as in the example. Net figures for a whole project would weight the
+taxpayer's costs as if the people it helps had paid them. The Green Book asks for
+weighted results beside unweighted ones (paragraph 7.13).
+}
 \examples{
 # Against a national median of GBP 35,000 (a made-up figure)
 gb_dist_weight(c(15000, 35000, 70000), reference = 35000)
+
+# GBP 30 a year for people on GBP 15,000. The taxpayer pays GBP 160 for it in
+# year 0, and that is not weighted.
+gain <- rep(30, 5)
+weight <- gb_dist_weight(15000, reference = 35000)
+c(weighted = gb_npv(gain * weight)$npv, unweighted = gb_npv(gain)$npv) - 160
 }
 \references{
 HM Treasury (2026). The Green Book, paragraphs 7.9 to 7.15.
@@ -47,9 +60,5 @@ Income for Distributional Weighting and Social Discounting: A Meta-Analysis.
 Journal of Benefit-Cost Analysis, 14(2), 386-405.
 \doi{10.1017/bca.2023.29}. A review of the evidence that arrives at a higher
 figure: 1.6, with a range of 1.2 to 2.0.
-}
-\seealso{
-Other distributional:
-\code{\link[=gb_dist_weighted_npv]{gb_dist_weighted_npv()}}
 }
 \concept{distributional}

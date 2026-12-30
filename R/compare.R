@@ -5,7 +5,7 @@
 #'
 #' @param ... Two or more appraisals from [gb_appraise()] or [gb_npv()]. Name
 #'   them to label the options: `gb_compare(small = a, large = b)`. A warning
-#'   says so if their price years, discount rates or weights differ, and a
+#'   says so if their price years or discount rates differ, and a
 #'   message if they run for different lengths of time.
 #' @param by How to sort the printed table: `"npv"` (default) or `"bcr"`.
 #'
@@ -102,9 +102,7 @@ gb_compare <- function(..., by = "npv") {
   basis <- c(
     "price year" = length(unique(unlist(price))) > 1L,
     "discounting vintage" = differ(function(a) .stpr_vintage(a$vintage)),
-    "discount schedule" = differ(function(a) a$schedule),
-    "distributional weights" = differ(function(a) as.numeric(a$eta %||% 0)),
-    "marginal excess tax burden" = differ(function(a) as.numeric(a$metb_rate %||% 0))
+    "discount schedule" = differ(function(a) a$schedule)
   )
   if (any(basis)) {
     cli::cli_warn(c(

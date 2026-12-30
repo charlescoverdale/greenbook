@@ -17,9 +17,6 @@ test_that("optimism bias is for `costs`, and not for `other_costs`", {
   # With every cost in one stream the uplift applies to all of it
   all_in <- gb_appraise(capital + running, benefits, ob = 0.51)
   expect_equal(round(all_in$npv, 2), -97.38)
-  # A tax burden, where another framework sets one, is on all of the costs
-  taxed <- gb_appraise(capital, benefits, ob = 0.51, other_costs = running, metb = TRUE, metb_rate = 0.2)
-  expect_equal(taxed$costs, 1.2 * costs)
 })
 
 test_that("the optimism bias reported is the one applied, after mitigation", {
@@ -87,8 +84,6 @@ test_that("options measured on different bases are flagged", {
   expect_warning(gb_compare(make(base_year = 2015), make(base_year = 2025)), "price year")
   expect_warning(gb_compare(make(base_year = 2025), make()), "no `base_year`")
   expect_warning(gb_compare(make(), make(vintage = "2003")), "discounting vintage")
-  weighted <- gb_dist_weighted_npv(c(0, 150), c(15000, 15000), reference = 30000)
-  expect_warning(gb_compare(make(), weighted), "distributional weights")
 })
 
 test_that("options of different lengths bring a message", {
@@ -106,7 +101,7 @@ test_that("gb_validate() finds what is wrong", {
   expect_length(c(good$errors, good$warnings, good$info), 0L)
   expect_equal(checks(gb_validate(make())$warnings), "base_year")
 
-  broken <- make(base_year = 2026, ob = 0.51, metb = TRUE, metb_rate = 0.2)
+  broken <- make(base_year = 2026, ob = 0.51)
   broken$npv <- broken$npv + 1
   broken$schedule <- "heath"
   broken$years <- 0:2
@@ -114,7 +109,7 @@ test_that("gb_validate() finds what is wrong", {
   result <- gb_validate(broken)
   expect_false(result$pass)
   expect_setequal(checks(result$errors), c("length", "schedule", "npv_consistency"))
-  expect_setequal(checks(result$warnings), c("ob_range", "metb"))
+  expect_equal(checks(result$warnings), "ob_range")
   expect_match(paste(cli::cli_fmt(print(result)), collapse = " "), "3 errors")
 
   long <- gb_validate(gb_npv(c(-1, rep(0, 110)), base_year = 2020, vintage = "2003"))
@@ -129,19 +124,6 @@ test_that("rounding on a very large appraisal is not an error", {
   expect_true(gb_validate(app)$pass)
   app$npv <- app$npv + 100
   expect_false(gb_validate(app)$pass)
-})
-
-test_that("an economic case prints your text as you wrote it", {
-  case <- gb_economic_case(make(), critical_success_factors = "Fit {1 + 1}",
-                           options_considered = "Option {B}",
-                           non_monetised_impacts = data.frame(impact = "Noise", size = "Low"),
-                           recommendation = "Fund {Option B}", vfm_statement = "High {x}")
-  table <- capture.output(text <- cli::cli_fmt(print(case)))
-  text <- paste(text, collapse = " ")
-  for (words in c("Fit {1 + 1}", "Option {B}", "Fund {Option B}", "High {x}")) {
-    expect_match(text, words, fixed = TRUE)
-  }
-  expect_match(paste(table, collapse = " "), "Noise")
 })
 
 test_that("reports say 60 years for 60 years, and round amounts properly", {

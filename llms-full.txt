@@ -62,8 +62,6 @@ gb_appraise(
   ob = NULL,
   ob_dimension = "capex",
   ob_mitigation = 0,
-  metb = FALSE,
-  metb_rate = NULL,
   base_year = NULL,
   vintage = "2026-10",
   other_costs = NULL
@@ -79,8 +77,6 @@ gb_appraise(
 - `ob`: Optimism bias: a type of project from `gb_optimism_bias()`, such as `"standard_buildings"`, for HM Treasury's upper figure, or your own number as a decimal (`0.51` for 51 percent). By default there is none.
 - `ob_dimension`: `"capex"` (default), or `"opex"` with `ob = "outsourcing"`. Used only when `ob` is a type of project.
 - `ob_mitigation`: The share of the optimism bias that has been dealt with, from `0` (default) to `1`. See `gb_apply_ob()` for when it may be used.
-- `metb`: `TRUE` to raise costs by a marginal excess tax burden. The Green Book does not ask for one, so the default is `FALSE`. See `gb_metb()`.
-- `metb_rate`: The rate for `metb = TRUE`, as a decimal. There is no default.
 - `base_year`: The price year of the costs and benefits, such as `2026`. It is a label, kept with the result: no value is changed. The official values in this package come in different price years, so give the same `base_year` to `gb_carbon_value()`, `gb_qaly()` and `gb_wellby()`, and the same `year` to `gb_vpf()`.
 - `other_costs`: Numbers: costs that the optimism bias does not cover, such as running costs, as long as `costs`. `0` says there are none.
 
@@ -91,7 +87,7 @@ A `gb_appraisal`. Use `summary()` for a report. It is a list with:
 - `npv`, `bcr`, `pv_costs` and `pv_benefits`. `bcr` is `NA` when the present value of costs is zero or less.
 - `years`, `costs` (after optimism bias, with `other_costs` added), `benefits`, `cashflow` (benefits less costs) and `pv` (its present value in each year).
 - `optimism_bias`, the share the costs were raised by, after mitigation. With `ob`, also `optimism_bias_unmitigated` and `ob_mitigation`.
-- `schedule`, `vintage`, `base_year`, `metb_applied`, and `other_costs`, `metb_rate` and `ob_category` when given.
+- `schedule`, `vintage`, `base_year`, and `other_costs` and `ob_category` when given.
 
 **Example**
 
@@ -197,7 +193,7 @@ gb_compare(..., by = "npv")
 
 **Arguments**
 
-- `...`: Two or more appraisals from `gb_appraise()` or `gb_npv()`. Name them to label the options: `gb_compare(small = a, large = b)`. A warning says so if their price years, discount rates or weights differ, and a message if they run for different lengths of time.
+- `...`: Two or more appraisals from `gb_appraise()` or `gb_npv()`. Name them to label the options: `gb_compare(small = a, large = b)`. A warning says so if their price years or discount rates differ, and a message if they run for different lengths of time.
 - `by`: How to sort the printed table: `"npv"` (default) or `"bcr"`.
 
 **Returns**
@@ -400,54 +396,12 @@ A numeric vector as long as `income`. Incomes below the reference have weights a
 ```r
 # Against a national median of GBP 35,000 (a made-up figure)
 gb_dist_weight(c(15000, 35000, 70000), reference = 35000)
-```
 
----
-
-## `gb_dist_weighted_npv()`
-
-**Net present value with distributional weights**
-
-Multiplies the change in one group's income in each year by the weight for that group, then discounts it.
-
-**Usage**
-
-```r
-gb_dist_weighted_npv(
-  cashflow,
-  recipient_income,
-  eta = 1.25,
-  schedule = "standard",
-  reference = "median",
-  income_data = NULL,
-  vintage = "2026-10",
-  base_year = NULL
-)
-```
-
-**Arguments**
-
-- `cashflow`: The change in the income of one group in each year from year 0, in real terms. A figure below zero is a loss to that group, and a warning says how it is weighted.
-- `recipient_income`: The income of that group in each year, as long as `cashflow`.
-- `eta, reference, income_data`: See `gb_dist_weight()`. Give a national median in `reference`, or `income_data`. Without either, incomes are compared with each other, with a warning. `eta` is `1.25` whatever the `vintage`: with `vintage = "2003"`, give the `eta` of the edition you want.
-- `schedule, vintage`: Which discount rates to use. See `gb_stpr()`.
-- `base_year`: The price year of the cash flow, such as `2026`. It is a label, kept with the result: no value is changed.
-
-**Returns**
-
-A `gb_appraisal`, as from `gb_npv()`, that also holds `weights`, `eta` and `unweighted_npv`. `npv` is the weighted figure, and `cashflow` and `pv` are weighted too.
-
-**Example**
-
-```r
-# GBP 30 a year for people on GBP 15,000, against a national median of
-# GBP 35,000 (a made-up figure)
-gain <- gb_dist_weighted_npv(rep(30, 5), recipient_income = rep(15000, 5),
-                             reference = 35000)
-gain
-
-# The taxpayer pays GBP 160 for it in year 0. That cost is not weighted.
-gain$npv - gb_npv(160)$npv
+# GBP 30 a year for people on GBP 15,000. The taxpayer pays GBP 160 for it in
+# year 0, and that is not weighted.
+gain <- rep(30, 5)
+weight <- gb_dist_weight(15000, reference = 35000)
+c(weighted = gb_npv(gain * weight)$npv, unweighted = gb_npv(gain)$npv) - 160
 ```
 
 ---
@@ -485,51 +439,6 @@ gb_eanc(twenty_years)
 
 ---
 
-## `gb_economic_case()`
-
-**Lay out the economic case of a business case**
-
-Prints an appraisal under the headings of the economic case, the second of the five cases HM Treasury asks for in a business case, beside the text you write for the other headings. It does no sums and judges nothing.
-
-**Usage**
-
-```r
-gb_economic_case(
-  appraisal,
-  critical_success_factors = NULL,
-  options_considered = NULL,
-  non_monetised_impacts = NULL,
-  recommendation = NULL,
-  vfm_statement = NULL
-)
-```
-
-**Arguments**
-
-- `appraisal`: An appraisal from `gb_appraise()` or `gb_npv()`, or a comparison from `gb_compare()`.
-- `critical_success_factors, options_considered`: Text, one item for each factor or option.
-- `non_monetised_impacts`: A data frame of effects with no money value, for example with columns for the impact, its direction and its size. It is printed as it is.
-- `recommendation`: The preferred option and why, as one piece of text.
-- `vfm_statement`: Your judgement of value for money, as one piece of text.
-
-**Returns**
-
-A `gb_economic_case`: a list of what you gave. Print it for the layout.
-
-**Example**
-
-```r
-app <- gb_appraise(costs = c(100, 0, 0, 0, 0), benefits = c(0, 30, 30, 30, 30))
-gb_economic_case(
-  app,
-  critical_success_factors = c("Strategic fit", "Affordability"),
-  options_considered = c("Business as usual", "Do minimum", "Do maximum"),
-  recommendation = "Do maximum: the only option that meets both factors."
-)
-```
-
----
-
 ## `gb_health_uplift()`
 
 **Raise the value of future health effects**
@@ -558,36 +467,6 @@ A numeric vector as long as `values`: `values * (1 + rate)^years`.
 # 10 QALYs a year for five years: value them, raise them, discount them
 health <- gb_health_uplift(gb_qaly(rep(10, 5)))
 sum(gb_discount(health))
-```
-
----
-
-## `gb_metb()`
-
-**Marginal excess tax burden**
-
-Raises public spending by a rate you supply, to stand for the harm done by the taxes that pay for it. The Green Book does not ask for this. It is here for appraisals under another framework that does.
-
-**Usage**
-
-```r
-gb_metb(values, rate)
-```
-
-**Arguments**
-
-- `values`: Numbers: public spending.
-- `rate`: The rate as a decimal, from `0` to `1`. Take it from the framework that sets one, and cite that framework.
-
-**Returns**
-
-A numeric vector as long as `values`: `values * (1 + rate)`.
-
-**Example**
-
-```r
-# Under a framework that sets 20 percent
-gb_metb(c(100, 200), rate = 0.20)
 ```
 
 ---

@@ -27,10 +27,6 @@
 #'   `ob = "outsourcing"`. Used only when `ob` is a type of project.
 #' @param ob_mitigation The share of the optimism bias that has been dealt with,
 #'   from `0` (default) to `1`. See [gb_apply_ob()] for when it may be used.
-#' @param metb `TRUE` to raise costs by a marginal excess tax burden. The Green
-#'   Book does not ask for one, so the default is `FALSE`. See [gb_metb()].
-#' @param metb_rate The rate for `metb = TRUE`, as a decimal. There is no
-#'   default.
 #' @param base_year The price year of the costs and benefits, such as `2026`. It
 #'   is a label, kept with the result: no value is changed. The official values
 #'   in this package come in different price years, so give the same `base_year`
@@ -48,8 +44,8 @@
 #'   each year).
 #' * `optimism_bias`, the share the costs were raised by, after mitigation. With
 #'   `ob`, also `optimism_bias_unmitigated` and `ob_mitigation`.
-#' * `schedule`, `vintage`, `base_year`, `metb_applied`, and `other_costs`,
-#'   `metb_rate` and `ob_category` when given.
+#' * `schedule`, `vintage`, `base_year`, and `other_costs` and `ob_category` when
+#'   given.
 #'
 #' @references
 #' HM Treasury (2026). The Green Book: UK Government Guidance on Appraisal,
@@ -77,8 +73,6 @@ gb_appraise <- function(costs, benefits,
                         ob = NULL,
                         ob_dimension = "capex",
                         ob_mitigation = 0,
-                        metb = FALSE,
-                        metb_rate = NULL,
                         base_year = NULL,
                         vintage = "2026-10",
                         other_costs = NULL) {
@@ -86,7 +80,6 @@ gb_appraise <- function(costs, benefits,
   .check_numbers(benefits, "benefits")
   .check_same_length(costs, benefits, "costs", "benefits")
   .check_price_year(base_year)
-  .check_flag(metb, "metb")
   .check_between(ob_mitigation, "ob_mitigation", 0, 1, hint = "It is a share: use 0.5 for half.")
   if (!is.null(other_costs)) {
     .check_numbers(other_costs, "other_costs")
@@ -98,7 +91,7 @@ gb_appraise <- function(costs, benefits,
   if (is.null(years)) years <- seq_along(costs) - 1L
   .check_same_length(costs, years, "costs", "years")
 
-  # Costs: optimism bias on `costs`, then the rest, then any tax burden
+  # Costs: optimism bias on `costs`, then the rest
   total <- costs
   ob_used <- NULL
   if (is.null(ob)) {
@@ -111,18 +104,6 @@ gb_appraise <- function(costs, benefits,
     total <- gb_apply_ob(costs, ob_used, mitigation = ob_mitigation)
   }
   if (!is.null(other_costs)) total <- total + other_costs
-  if (metb) {
-    if (is.null(metb_rate)) {
-      cli::cli_abort(c(
-        "{.arg metb_rate} is needed when {.code metb = TRUE}.",
-        "i" = "The Green Book sets no marginal excess tax burden. Take the rate from the framework you are following."
-      ))
-    }
-    .check_between(metb_rate, "metb_rate", 0, 1, hint = "It is a decimal: use 0.2 for 20 percent.")
-    total <- gb_metb(total, rate = metb_rate)
-  } else if (!is.null(metb_rate)) {
-    cli::cli_warn("{.arg metb_rate} is ignored because {.arg metb} is {.code FALSE}.")
-  }
 
   present <- function(x) gb_discount(x, years, schedule = schedule, vintage = vintage)
   net <- benefits - total
@@ -147,8 +128,6 @@ gb_appraise <- function(costs, benefits,
     optimism_bias_unmitigated = ob_used,
     ob_mitigation = if (!is.null(ob_used)) ob_mitigation,
     ob_category = if (is.character(ob)) ob,
-    metb_applied = metb,
-    metb_rate = if (metb) metb_rate,
     other_costs = other_costs
   )
   class(out) <- c("gb_appraisal", "list")

@@ -42,7 +42,6 @@ HM Treasury (2026). The Green Book, Table 10 and paragraph 6.99.
 Other appraisal:
 \code{\link[=gb_appraise]{gb_appraise()}},
 \code{\link[=gb_compare]{gb_compare()}},
-\code{\link[=gb_economic_case]{gb_economic_case()}},
 \code{\link[=gb_validate]{gb_validate()}}
 }
 \concept{appraisal}

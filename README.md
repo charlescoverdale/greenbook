@@ -74,7 +74,7 @@ devtools::install_github("charlescoverdale/greenbook")
 ```
 
 This page describes the development version. The version on CRAN, 0.3.0,
-has ten more functions and some errors: the [change
+has 13 more functions and some errors: the [change
 log](https://github.com/charlescoverdale/greenbook/blob/main/NEWS.md)
 lists them.
 
@@ -225,7 +225,6 @@ start. Effects that could not be given a price count as well.
 | `gb_compare()` | Two or more options side by side |
 | `gb_cost_per_unit()` | Cost per home, patient or tonne, when benefits have no price |
 | `gb_validate()` | Common mistakes in an appraisal |
-| `gb_economic_case()` | The appraisal laid out under the headings of a business case |
 
 ### Adjustments
 
@@ -234,8 +233,6 @@ start. Effects that could not be given a price count as well.
 | `gb_optimism_bias()` | HM Treasury’s allowance for overspending, by type of project |
 | `gb_apply_ob()` | Costs with that allowance added |
 | `gb_dist_weight()` | The weight for a gain to people on a given income |
-| `gb_dist_weighted_npv()` | The present value of one group’s gains and losses with that weight, beside the plain one |
-| `gb_metb()` | An uplift for the harm done by taxes, which the Green Book does not ask for |
 
 ### Prices
 

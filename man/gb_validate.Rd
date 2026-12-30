@@ -27,8 +27,7 @@ schedule is not known, the price year is not between 1900 and 2100, or the
 NPV is not finite or is not benefits less costs.
 
 \strong{Warnings:} there is no price year, the vintage is not known, a cost or
-benefit is negative, optimism bias is outside 0 to 300 percent, or a marginal
-excess tax burden was applied.
+benefit is negative, or optimism bias is outside 0 to 300 percent.
 
 \strong{Points to note:} the discount rates are those from before October 2026,
 the horizon is 100 years or more, or one of HM Treasury's optimism bias
@@ -42,7 +41,6 @@ gb_validate(app)
 Other appraisal:
 \code{\link[=gb_appraise]{gb_appraise()}},
 \code{\link[=gb_compare]{gb_compare()}},
-\code{\link[=gb_cost_per_unit]{gb_cost_per_unit()}},
-\code{\link[=gb_economic_case]{gb_economic_case()}}
+\code{\link[=gb_cost_per_unit]{gb_cost_per_unit()}}
 }
 \concept{appraisal}

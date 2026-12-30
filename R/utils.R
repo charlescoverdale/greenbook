@@ -73,13 +73,6 @@
   x
 }
 
-.check_flag <- function(x, arg, call = parent.frame()) {
-  if (!isTRUE(x) && !isFALSE(x)) {
-    cli::cli_abort("{.arg {arg}} must be {.code TRUE} or {.code FALSE}.", call = call)
-  }
-  invisible(x)
-}
-
 .check_appraisal <- function(x, arg = "appraisal", call = parent.frame()) {
   if (!inherits(x, "gb_appraisal")) {
     cli::cli_abort("{.arg {arg}} must be an appraisal, from {.fn gb_appraise} or {.fn gb_npv}, not {.obj_type_friendly {x}}.", call = call)
