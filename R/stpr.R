@@ -7,7 +7,8 @@
 #' are here too.
 #'
 #' @param years Whole numbers counted from the start of the appraisal, which is
-#'   year 0.
+#'   year 0. Year 0 returns the first rate, but nothing in year 0 is discounted:
+#'   use [gb_discount_factor()] rather than multiplying these rates up.
 #' @param schedule `"standard"` (default), `"health"` or `"reduced"`. The last
 #'   two exist only with `vintage = "2003"`. `"health"` is the rate that used to
 #'   apply to health effects: 1.500, 1.286 and 1.071 percent for years 1 to 30,
@@ -29,7 +30,9 @@
 #' "is not an analytically meaningful technique" after that (paragraph 3.10),
 #' so later years are an error. Effects after that still count. The same
 #' paragraph says to consider other methods for them, and to discuss the approach
-#' with HM Treasury. Transport appraisals differ. The Department for Transport's TAG
+#' with HM Treasury. The Green Book itself is less clear: it gives "2.25% for year
+#' 76 onwards", with no end (paragraph 6.54). This follows the more detailed
+#' guidance. Transport appraisals differ. The Department for Transport's TAG
 #' data book (version 2.04, table A1.1.1) keeps 2.25 percent from year 126 on, "in
 #' agreement with HM Treasury", so those years have to be added by hand.
 #'

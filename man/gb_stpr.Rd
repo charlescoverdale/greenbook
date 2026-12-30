@@ -8,7 +8,8 @@ gb_stpr(years, schedule = "standard", vintage = "2026-10")
 }
 \arguments{
 \item{years}{Whole numbers counted from the start of the appraisal, which is
-year 0.}
+year 0. Year 0 returns the first rate, but nothing in year 0 is discounted:
+use \code{\link[=gb_discount_factor]{gb_discount_factor()}} rather than multiplying these rates up.}
 
 \item{schedule}{\code{"standard"} (default), \code{"health"} or \code{"reduced"}. The last
 two exist only with \code{vintage = "2003"}. \code{"health"} is the rate that used to
@@ -40,7 +41,9 @@ The October 2026 rates stop at year 125. HM Treasury says that discounting
 "is not an analytically meaningful technique" after that (paragraph 3.10),
 so later years are an error. Effects after that still count. The same
 paragraph says to consider other methods for them, and to discuss the approach
-with HM Treasury. Transport appraisals differ. The Department for Transport's TAG
+with HM Treasury. The Green Book itself is less clear: it gives "2.25\% for year
+76 onwards", with no end (paragraph 6.54). This follows the more detailed
+guidance. Transport appraisals differ. The Department for Transport's TAG
 data book (version 2.04, table A1.1.1) keeps 2.25 percent from year 126 on, "in
 agreement with HM Treasury", so those years have to be added by hand.
 

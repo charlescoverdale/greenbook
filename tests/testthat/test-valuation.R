@@ -71,7 +71,8 @@ test_that("weights follow the Green Book formula", {
   expect_equal(gb_dist_weight(c(17500, 35000, 70000), reference = 35000), c(2, 1, 0.5)^1.25)
   expect_equal(gb_dist_weight(17500, income_data = c(10000, 35000, 90000)), 2^1.25)
   expect_equal(gb_dist_weight(17500, eta = 1.3, reference = 35000), 2^1.3)
-  expect_equal(gb_dist_weight(c(1, 2, 4)), c(2, 1, 0.5)^1.25)
+  expect_warning(alone <- gb_dist_weight(c(1, 2, 4)), "not with the country")
+  expect_equal(alone, c(2, 1, 0.5)^1.25)
 })
 
 test_that("a weighted NPV holds and shows the unweighted one too", {
@@ -84,6 +85,21 @@ test_that("a weighted NPV holds and shows the unweighted one too", {
   expect_match(shown, "distributionally weighted")
   expect_match(shown, "unweighted: \"GBP 141.5\"")
   expect_output(summary(app), "NPV unweighted: GBP 141.5")
+})
+
+test_that("only the group's own gains and losses are weighted", {
+  # Green Book (October 2026), paragraph 7.12: change in income for group x weight.
+  # The taxpayer pays 100, and people on 15,000 gain 22 a year for four years.
+  gains <- c(0, 22, 22, 22, 22)
+  gain <- gb_dist_weighted_npv(gains, rep(15000, 5), reference = 35000)
+  by_hand <- (35 / 15)^1.25 * sum(gains / 1.03^(0:4)) - 100
+  expect_equal(gain$npv - gb_npv(100)$npv, by_hand)
+  expect_gt(by_hand, 0)
+  # Net figures weight the taxpayer's 100 as well, and turn the sign round
+  expect_warning(net <- gb_dist_weighted_npv(c(-100, 22, 22, 22, 22), rep(15000, 5), reference = 35000),
+                 "1 figure in `cashflow` is below zero")
+  expect_lt(net$npv, 0)
+  expect_no_warning(gb_dist_weighted_npv(gains, rep(15000, 5), reference = 35000))
 })
 
 test_that("weights that do not follow the Green Book are flagged", {

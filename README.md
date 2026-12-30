@@ -190,6 +190,8 @@ hall <- gb_appraise(costs = c(15e6, rep(0, 30)), other_costs = c(0, rep(1.1e6, 3
                     benefits = c(0, rep(2.5e6, 30)),
                     ob = "non_standard_buildings", base_year = 2026)
 both <- gb_compare(new_centre = centre, old_hall = hall)
+#> i These options run for different lengths of time, so a higher NPV may only
+#>   mean a longer life. Compare eanc, the value for each year, as well.
 both$summary_table[c("option", "npv", "bcr", "eanc")]
 #>       option     npv      bcr     eanc
 #> 1 new_centre 6846890 1.087980 242595.8
@@ -232,7 +234,7 @@ start. Effects that could not be given a price count as well.
 | `gb_optimism_bias()` | HM Treasury’s allowance for overspending, by type of project |
 | `gb_apply_ob()` | Costs with that allowance added |
 | `gb_dist_weight()` | The weight for a gain to people on a given income |
-| `gb_dist_weighted_npv()` | A net present value with those weights, beside the plain one |
+| `gb_dist_weighted_npv()` | The present value of one group’s gains and losses with that weight, beside the plain one |
 | `gb_metb()` | An uplift for the harm done by taxes, which the Green Book does not ask for |
 
 ### Prices

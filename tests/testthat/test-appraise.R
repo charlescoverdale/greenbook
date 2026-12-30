@@ -87,8 +87,15 @@ test_that("options measured on different bases are flagged", {
   expect_warning(gb_compare(make(base_year = 2015), make(base_year = 2025)), "price year")
   expect_warning(gb_compare(make(base_year = 2025), make()), "no `base_year`")
   expect_warning(gb_compare(make(), make(vintage = "2003")), "discounting vintage")
-  weighted <- gb_dist_weighted_npv(c(-100, 150), c(15000, 15000), reference = 30000)
+  weighted <- gb_dist_weighted_npv(c(0, 150), c(15000, 15000), reference = 30000)
   expect_warning(gb_compare(make(), weighted), "distributional weights")
+})
+
+test_that("options of different lengths bring a message", {
+  short <- gb_npv(c(-100, rep(20, 10)), base_year = 2026)
+  long <- gb_npv(c(-100, rep(12, 60)), base_year = 2026)
+  expect_message(gb_compare(short, long), "different lengths of time")
+  expect_no_message(gb_compare(short, short))
 })
 
 checks <- function(x) vapply(x, `[[`, character(1), "check")

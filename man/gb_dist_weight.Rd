@@ -17,7 +17,8 @@ used \code{1}. \code{0} gives everyone a weight of 1.}
 
 \item{reference}{The income to compare with: a number, or \code{"median"}
 (default) for the median of \code{income_data}. Without \code{income_data} it is the
-median of \code{income}, which is not what the Green Book asks for.}
+median of \code{income}, which is not what the Green Book asks for, and a warning
+says so.}
 
 \item{income_data}{Incomes across the whole population, to take the median
 of.}

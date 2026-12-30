@@ -56,6 +56,18 @@ These faults are in version 0.3.0:
 * An appraisal now reports the optimism bias left after mitigation. It reported
   the figure before.
 
+## Weighted values and who pays
+
+* The help of `gb_dist_weighted_npv()` asked for benefits less costs, with the income
+  of the people who gain. That weights the taxpayer's costs as if the people helped had
+  paid them, and the poorer they are the worse a project looks. The Green Book weights
+  each group's own gains and losses (paragraphs 7.9 and 7.12). **Check any result with
+  costs in `cashflow`.** For GBP 100 of public money that gives people on GBP 15,000,
+  against a median of GBP 35,000, GBP 22 a year for four years, it gave -52.6 where the
+  Green Book's method gives 135.8. The help now asks for the group's own change in
+  income and shows how to take off costs that others pay, and a figure below zero brings
+  a warning.
+
 ## Values that rise with incomes
 
 * `gb_wellby()` and `gb_vpf()` gain `income_ratio`. A price year allows for inflation
@@ -117,10 +129,13 @@ These faults are in version 0.3.0:
 * `gb_compare()` with options in different price years, discount rates or
   weights.
 
-* `gb_dist_weighted_npv()` without a national median or `income_data`, because the
-  weights then compare the people affected only with each other. A weighted net
-  present value is now labelled, and shown beside the plain one, as the Green Book
-  asks.
+* `gb_dist_weight()` and `gb_dist_weighted_npv()` without a national median or
+  `income_data`, because the weights then compare the people affected only with each
+  other. A weighted net present value is now labelled, and shown beside the plain one,
+  as the Green Book asks.
+
+* `gb_compare()` with options that run for different lengths of time (a message, not a
+  warning).
 
 * `gb_cost_per_unit()` with an appraisal from `gb_npv()`, which has no separate
   costs.
@@ -135,7 +150,9 @@ These faults are in version 0.3.0:
 * `gb_wellby()` says to discount at the standard rate, as HM Treasury's guidance of
   October 2026 does for every proposal except overseas aid.
 
-* `gb_stpr()` says that transport appraisals keep 2.25 percent after year 125.
+* `gb_stpr()` says that transport appraisals keep 2.25 percent after year 125, and
+  that the Green Book gives that rate for "year 76 onwards" with no end. It also says
+  that nothing in year 0 is discounted.
 
 * The help for carbon values gives the government's rule for years after 2050,
   and says that one series has covered every sector since September 2021.

@@ -5,7 +5,8 @@
 #'
 #' @param ... Two or more appraisals from [gb_appraise()] or [gb_npv()]. Name
 #'   them to label the options: `gb_compare(small = a, large = b)`. A warning
-#'   says so if their price years, discount rates or weights differ.
+#'   says so if their price years, discount rates or weights differ, and a
+#'   message if they run for different lengths of time.
 #' @param by How to sort the printed table: `"npv"` (default) or `"bcr"`.
 #'
 #' @return A `gb_comparison`: a list with `options`, `summary_table`,
@@ -61,6 +62,11 @@ gb_compare <- function(..., by = "npv") {
   if (anyDuplicated(labels)) cli::cli_abort("Each option needs its own name.")
   names(options) <- labels
   .warn_basis(options)
+  if (length(unique(vapply(options, .horizon, integer(1)))) > 1L) {
+    cli::cli_inform(c(
+      "i" = "These options run for different lengths of time, so a higher NPV may only mean a longer life. Compare {.field eanc}, the value for each year, as well."
+    ))
+  }
 
   field <- function(name) {
     vapply(options, function(a) as.numeric(a[[name]] %||% NA_real_), numeric(1), USE.NAMES = FALSE)

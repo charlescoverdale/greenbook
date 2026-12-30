@@ -9,7 +9,8 @@ gb_compare(..., by = "npv")
 \arguments{
 \item{...}{Two or more appraisals from \code{\link[=gb_appraise]{gb_appraise()}} or \code{\link[=gb_npv]{gb_npv()}}. Name
 them to label the options: \code{gb_compare(small = a, large = b)}. A warning
-says so if their price years, discount rates or weights differ.}
+says so if their price years, discount rates or weights differ, and a
+message if they run for different lengths of time.}
 
 \item{by}{How to sort the printed table: \code{"npv"} (default) or \code{"bcr"}.}
 }

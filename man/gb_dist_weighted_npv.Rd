@@ -16,11 +16,12 @@ gb_dist_weighted_npv(
 )
 }
 \arguments{
-\item{cashflow}{Numbers: benefits less costs in each year from year 0, in
-real terms.}
+\item{cashflow}{The change in the income of one group in each year from year
+0, in real terms. A figure below zero is a loss to that group, and a
+warning says how it is weighted.}
 
-\item{recipient_income}{The income of the people affected in each year, as
-long as \code{cashflow}.}
+\item{recipient_income}{The income of that group in each year, as long as
+\code{cashflow}.}
 
 \item{eta, reference, income_data}{See \code{\link[=gb_dist_weight]{gb_dist_weight()}}. Give a national
 median in \code{reference}, or \code{income_data}. Without either, incomes are
@@ -38,18 +39,28 @@ A \code{gb_appraisal}, as from \code{\link[=gb_npv]{gb_npv()}}, that also holds 
 and \code{pv} are weighted too.
 }
 \description{
-Multiplies the net cash flow of each year by the weight for the people who
-receive it, then discounts it.
+Multiplies the change in one group's income in each year by the weight for
+that group, then discounts it.
 }
 \details{
+The Green Book weights each group's own gain or loss (paragraphs 7.9 and
+7.12). So leave out costs that other people pay, such as the taxpayer: work
+those out with \code{\link[=gb_npv]{gb_npv()}} and take them off, as in the example. Net figures
+for a whole project would weight the taxpayer's costs as if the people it
+helps had paid them, and the poorer they are the worse it would look.
+
 The Green Book says weighted results must be shown beside unweighted ones
 (paragraph 7.13). The result holds both, and printing it shows both.
 }
 \examples{
 # GBP 30 a year for people on GBP 15,000, against a national median of
 # GBP 35,000 (a made-up figure)
-gb_dist_weighted_npv(rep(30, 5), recipient_income = rep(15000, 5),
-                     reference = 35000)
+gain <- gb_dist_weighted_npv(rep(30, 5), recipient_income = rep(15000, 5),
+                             reference = 35000)
+gain
+
+# The taxpayer pays GBP 160 for it in year 0. That cost is not weighted.
+gain$npv - gb_npv(160)$npv
 }
 \references{
 HM Treasury (2026). The Green Book, paragraphs 7.9 to 7.15.

@@ -12,7 +12,8 @@
 #'   used `1`. `0` gives everyone a weight of 1.
 #' @param reference The income to compare with: a number, or `"median"`
 #'   (default) for the median of `income_data`. Without `income_data` it is the
-#'   median of `income`, which is not what the Green Book asks for.
+#'   median of `income`, which is not what the Green Book asks for, and a warning
+#'   says so.
 #' @param income_data Incomes across the whole population, to take the median
 #'   of.
 #'
@@ -44,10 +45,14 @@ gb_dist_weight <- function(income, eta = 1.25, reference = "median",
   if (eta < 0) cli::cli_abort("{.arg eta} cannot be negative: it would give poorer people a lower weight.")
 
   if (identical(reference, "median")) {
-    if (is.null(income_data) && length(unique(income)) == 1L) {
+    if (is.null(income_data)) {
       cli::cli_warn(c(
-        "All incomes are the same and there is nothing to compare them with, so every weight is 1.",
-        "i" = "Give a national median in {.arg reference}, or incomes across the population in {.arg income_data}."
+        if (length(unique(income)) == 1L) {
+          "All incomes are the same and there is nothing to compare them with, so every weight is 1."
+        } else {
+          "The weights compare these incomes with each other, not with the country."
+        },
+        "i" = "The Green Book compares with the national median (paragraph 7.11). Give it in {.arg reference}, or incomes across the population in {.arg income_data}."
       ))
     }
     if (!is.null(income_data)) .check_incomes(income_data, "income_data")
@@ -79,16 +84,23 @@ gb_dist_weight <- function(income, eta = 1.25, reference = "median",
 
 #' Net present value with distributional weights
 #'
-#' Multiplies the net cash flow of each year by the weight for the people who
-#' receive it, then discounts it.
+#' Multiplies the change in one group's income in each year by the weight for
+#' that group, then discounts it.
+#'
+#' The Green Book weights each group's own gain or loss (paragraphs 7.9 and
+#' 7.12). So leave out costs that other people pay, such as the taxpayer: work
+#' those out with [gb_npv()] and take them off, as in the example. Net figures
+#' for a whole project would weight the taxpayer's costs as if the people it
+#' helps had paid them, and the poorer they are the worse it would look.
 #'
 #' The Green Book says weighted results must be shown beside unweighted ones
 #' (paragraph 7.13). The result holds both, and printing it shows both.
 #'
-#' @param cashflow Numbers: benefits less costs in each year from year 0, in
-#'   real terms.
-#' @param recipient_income The income of the people affected in each year, as
-#'   long as `cashflow`.
+#' @param cashflow The change in the income of one group in each year from year
+#'   0, in real terms. A figure below zero is a loss to that group, and a
+#'   warning says how it is weighted.
+#' @param recipient_income The income of that group in each year, as long as
+#'   `cashflow`.
 #' @param eta,reference,income_data See [gb_dist_weight()]. Give a national
 #'   median in `reference`, or `income_data`. Without either, incomes are
 #'   compared with each other, with a warning. `eta` is `1.25` whatever the
@@ -109,8 +121,12 @@ gb_dist_weight <- function(income, eta = 1.25, reference = "median",
 #' @examples
 #' # GBP 30 a year for people on GBP 15,000, against a national median of
 #' # GBP 35,000 (a made-up figure)
-#' gb_dist_weighted_npv(rep(30, 5), recipient_income = rep(15000, 5),
-#'                      reference = 35000)
+#' gain <- gb_dist_weighted_npv(rep(30, 5), recipient_income = rep(15000, 5),
+#'                              reference = 35000)
+#' gain
+#'
+#' # The taxpayer pays GBP 160 for it in year 0. That cost is not weighted.
+#' gain$npv - gb_npv(160)$npv
 gb_dist_weighted_npv <- function(cashflow, recipient_income, eta = 1.25,
                                  schedule = "standard",
                                  reference = "median",
@@ -120,20 +136,19 @@ gb_dist_weighted_npv <- function(cashflow, recipient_income, eta = 1.25,
   .check_numbers(cashflow, "cashflow")
   .check_incomes(recipient_income, "recipient_income")
   .check_same_length(cashflow, recipient_income, "cashflow", "recipient_income")
+  losses <- which(cashflow < 0)
+  if (length(losses) > 0L) {
+    cli::cli_warn(c(
+      "{length(losses)} figure{?s} in {.arg cashflow} {?is/are} below zero, and {?is/are} weighted as a loss to the people in {.arg recipient_income}.",
+      "i" = "If someone else pays, such as the taxpayer, leave those costs out and take them off unweighted: see the example in {.help gb_dist_weighted_npv}."
+    ))
+  }
   if (missing(eta) && .stpr_vintage(vintage) == "2003") {
     cli::cli_warn(c(
       "{.arg eta} is 1.25, the October 2026 value, but the discount rates are from an earlier edition.",
       "i" = "Editions from 2018 used 1.3: pass {.code eta = 1.3}. The 2003 edition used 1."
     ))
   }
-  if (identical(reference, "median") && is.null(income_data) &&
-      length(unique(recipient_income)) > 1L) {
-    cli::cli_warn(c(
-      "The weights compare the people affected with each other, not with the country.",
-      "i" = "The Green Book compares with the national median (paragraph 7.11). Give it in {.arg reference}, or use {.arg income_data}."
-    ))
-  }
-
   weights <- gb_dist_weight(recipient_income, eta = eta, reference = reference,
                             income_data = income_data)
   npv <- function(x) gb_npv(x, schedule = schedule, base_year = base_year, vintage = vintage)

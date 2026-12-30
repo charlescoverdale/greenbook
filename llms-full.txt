@@ -197,7 +197,7 @@ gb_compare(..., by = "npv")
 
 **Arguments**
 
-- `...`: Two or more appraisals from `gb_appraise()` or `gb_npv()`. Name them to label the options: `gb_compare(small = a, large = b)`. A warning says so if their price years, discount rates or weights differ.
+- `...`: Two or more appraisals from `gb_appraise()` or `gb_npv()`. Name them to label the options: `gb_compare(small = a, large = b)`. A warning says so if their price years, discount rates or weights differ, and a message if they run for different lengths of time.
 - `by`: How to sort the printed table: `"npv"` (default) or `"bcr"`.
 
 **Returns**
@@ -388,7 +388,7 @@ gb_dist_weight(income, eta = 1.25, reference = "median", income_data = NULL)
 
 - `income`: One or more incomes, above zero. The Green Book asks for median household income, equivalised: adjusted for the size of the household.
 - `eta`: How fast a pound loses value as income rises: the elasticity of the marginal utility of consumption. Default `1.25`, the Green Book's value since 28 October 2026. Editions from 2018 used `1.3`, and the 2003 edition used `1`. `0` gives everyone a weight of 1.
-- `reference`: The income to compare with: a number, or `"median"` (default) for the median of `income_data`. Without `income_data` it is the median of `income`, which is not what the Green Book asks for.
+- `reference`: The income to compare with: a number, or `"median"` (default) for the median of `income_data`. Without `income_data` it is the median of `income`, which is not what the Green Book asks for, and a warning says so.
 - `income_data`: Incomes across the whole population, to take the median of.
 
 **Returns**
@@ -408,7 +408,7 @@ gb_dist_weight(c(15000, 35000, 70000), reference = 35000)
 
 **Net present value with distributional weights**
 
-Multiplies the net cash flow of each year by the weight for the people who receive it, then discounts it.
+Multiplies the change in one group's income in each year by the weight for that group, then discounts it.
 
 **Usage**
 
@@ -427,8 +427,8 @@ gb_dist_weighted_npv(
 
 **Arguments**
 
-- `cashflow`: Numbers: benefits less costs in each year from year 0, in real terms.
-- `recipient_income`: The income of the people affected in each year, as long as `cashflow`.
+- `cashflow`: The change in the income of one group in each year from year 0, in real terms. A figure below zero is a loss to that group, and a warning says how it is weighted.
+- `recipient_income`: The income of that group in each year, as long as `cashflow`.
 - `eta, reference, income_data`: See `gb_dist_weight()`. Give a national median in `reference`, or `income_data`. Without either, incomes are compared with each other, with a warning. `eta` is `1.25` whatever the `vintage`: with `vintage = "2003"`, give the `eta` of the edition you want.
 - `schedule, vintage`: Which discount rates to use. See `gb_stpr()`.
 - `base_year`: The price year of the cash flow, such as `2026`. It is a label, kept with the result: no value is changed.
@@ -442,8 +442,12 @@ A `gb_appraisal`, as from `gb_npv()`, that also holds `weights`, `eta` and `unwe
 ```r
 # GBP 30 a year for people on GBP 15,000, against a national median of
 # GBP 35,000 (a made-up figure)
-gb_dist_weighted_npv(rep(30, 5), recipient_income = rep(15000, 5),
-                     reference = 35000)
+gain <- gb_dist_weighted_npv(rep(30, 5), recipient_income = rep(15000, 5),
+                             reference = 35000)
+gain
+
+# The taxpayer pays GBP 160 for it in year 0. That cost is not weighted.
+gain$npv - gb_npv(160)$npv
 ```
 
 ---
@@ -766,7 +770,7 @@ gb_stpr(years, schedule = "standard", vintage = "2026-10")
 
 **Arguments**
 
-- `years`: Whole numbers counted from the start of the appraisal, which is year 0.
+- `years`: Whole numbers counted from the start of the appraisal, which is year 0. Year 0 returns the first rate, but nothing in year 0 is discounted: use `gb_discount_factor()` rather than multiplying these rates up.
 - `schedule`: `"standard"` (default), `"health"` or `"reduced"`. The last two exist only with `vintage = "2003"`. `"health"` is the rate that used to apply to health effects: 1.500, 1.286 and 1.071 percent for years 1 to 30, 31 to 75 and 76 to 125, and nothing after that. `"reduced"` leaves out pure time preference, for a sensitivity test the guidance used to ask for: 3.00 percent, falling to 0.86 percent. (`"catastrophic"` is its old name. It works, with a warning.)
 - `vintage`: `"2026-10"` (default) for the rates HM Treasury published on 28 October 2026, or `"2003"` for those in force from 2003 until then: 3.5 percent, falling to 1.0 percent. The name of an edition works as well: `"2026"` means `"2026-10"`, and `"2018"`, `"2020"`, `"2022"` and `"2026-02"` mean `"2003"`.
 
